@@ -1,0 +1,62 @@
+schema_version = 4
+id = "world_entry"
+behavior = "world_entry"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Away from an inn, logout takes 20 seconds and can be cancelled. The last step opens a new World
+# Session and enters the world again.
+#
+# Champions' Hall (map 449) has no transports. vmangos announces a transport to every player of
+# its map, which would break a long quiet window.
+[[characters]]
+id = "traveler"
+fixtures = [{ verb = "character", name = "Traveler", race = "human", class = "warrior", level = 1, at = { map = 449, x = 16300.0, y = 13500.0, z = 500.0, orientation = 0.0 } }]
+
+[[steps]]
+id = "logout"
+character = "traveler"
+send = { opcode = "CMSG_LOGOUT_REQUEST" }
+[steps.checkpoint]
+window_ms = 2000
+[[steps.checkpoint.characters]]
+character = "traveler"
+replies = [669, 794, 76]
+broadcasts = [{ opcode = 169, stream = "values" }]
+
+[[steps]]
+id = "cancel"
+character = "traveler"
+send = { opcode = "CMSG_LOGOUT_CANCEL" }
+[steps.checkpoint]
+window_ms = 2000
+[[steps.checkpoint.characters]]
+character = "traveler"
+replies = [79, 772, 669]
+broadcasts = [{ opcode = 169, stream = "values" }]
+
+[[steps]]
+id = "logout_again"
+character = "traveler"
+send = { opcode = "CMSG_LOGOUT_REQUEST" }
+[steps.checkpoint]
+window_ms = 23000
+[[steps.checkpoint.characters]]
+character = "traveler"
+replies = [669, 794, 76, 334, 334, 77]
+broadcasts = [{ opcode = 169, stream = "values" }]
+
+[[steps]]
+id = "enter_again"
+character = "traveler"
+action = { kind = "reconnect" }
+[steps.checkpoint]
+window_ms = 3000
+[[steps.checkpoint.characters]]
+character = "traveler"
+replies = [566]

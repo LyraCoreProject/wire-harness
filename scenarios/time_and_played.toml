@@ -1,0 +1,48 @@
+schema_version = 3
+id = "time_and_played"
+behavior = "time_and_played"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Played time counts whole seconds from creation, so its absolute value depends on how long fixture
+# setup took. The two queries are five seconds apart and the clock rules compare that advance.
+[[fixtures]]
+verb = "character"
+name = "Timekeeper"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 15500.0, y = 13500.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "played"
+send = { opcode = "CMSG_PLAYED_TIME" }
+[steps.checkpoint]
+window_ms = 5000
+replies = [461]
+
+[[steps]]
+id = "played_again"
+send = { opcode = "CMSG_PLAYED_TIME" }
+[steps.checkpoint]
+window_ms = 1000
+replies = [461]
+
+[[rules.clocks]]
+name = "played_total_seconds"
+reason = "Seconds played depend on fixture setup duration; the advance from the first reply stays exact to one second of rounding."
+opcode = 461
+path = ["total"]
+tolerance_ms = 1
+
+[[rules.clocks]]
+name = "played_level_seconds"
+reason = "Seconds at this level depend on fixture setup duration; the advance from the first reply stays exact to one second of rounding."
+opcode = 461
+path = ["level"]
+tolerance_ms = 1

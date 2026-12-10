@@ -308,6 +308,31 @@ use catches a late update from a Refusal. `gameobject_interaction` opens an Iron
 away, refuses a gate 5.25 yards away and a second use of the open gate, which has no auto-close
 time, then opens a third gate as that barrier. The offsets pin reach to [4.75, 5.25) yards.
 
+World and Character requests are `CMSG_PLAYED_TIME`, `CMSG_AREATRIGGER` (`trigger_id`),
+`CMSG_ZONEUPDATE` (`zone_id`), `CMSG_BINDER_ACTIVATE` (`target`), `CMSG_LEARN_TALENT`
+(`talent_id`, zero-based `rank`) and `MSG_TALENT_WIPE_CONFIRM` (`target`). Preference requests are
+`CMSG_SET_FACTION_ATWAR` and `CMSG_SET_FACTION_INACTIVE` (`rep_list_id` with `at_war` or
+`inactive`), `CMSG_SET_WATCHED_FACTION` (`rep_list_id`, -1 for none), `CMSG_UPDATE_ACCOUNT_DATA`
+(`data_type`, `text`, sent compressed), `CMSG_REQUEST_ACCOUNT_DATA` (`data_type`),
+`CMSG_TUTORIAL_FLAG` (`flag`), `CMSG_TUTORIAL_RESET` and `CMSG_SET_ACTIONBAR_TOGGLES` (`bars`).
+Connection requests are `CMSG_LOGOUT_REQUEST`, `CMSG_LOGOUT_CANCEL`, `CMSG_CHAR_ENUM`,
+`CMSG_CHAR_CREATE` (`name`, `race`, `class`), `CMSG_CHAR_DELETE` (`target`) and `CMSG_CHAR_RENAME`
+(`target`, `name`). An accepted bind's `SMSG_PLAYERBOUND` must name the step's innkeeper fixture
+from opening.
+
+vmangos refuses an area trigger, bind, talent or faction request without a reply, and stores a zone
+update, account data or a tutorial flag without one. Such a step may declare no reply and no
+broadcast: `CMSG_AREATRIGGER`, `CMSG_ZONEUPDATE`, `CMSG_BINDER_ACTIVATE`, `CMSG_LEARN_TALENT`,
+`CMSG_SET_FACTION_ATWAR`, `CMSG_SET_FACTION_INACTIVE`, `CMSG_UPDATE_ACCOUNT_DATA`,
+`CMSG_TUTORIAL_FLAG` and `CMSG_TUTORIAL_RESET`. As for a refused use, its window must be at least
+1,000 ms and no unexpected-packet rule may name it. A later reply or a new World Session shows what
+was stored. vmangos reads tutorial flags when the Account authenticates, so log out before that new
+World Session.
+
+vmangos announces a transport to every player of its map when the transport arrives or leaves,
+which breaks a long quiet window on map 0 or 1. `world_entry`, `character_management` and
+`account_preferences` wait out the 20-second logout in Champions' Hall (map 449), which has none.
+
 ## Opening and checkpoints
 
 `[opening].window_ms` is 1 through 30,000 ms. The adapter retains frames from final player login
