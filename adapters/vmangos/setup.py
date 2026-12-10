@@ -9,15 +9,27 @@ import secrets
 import shutil
 import socket
 import subprocess
+import sys
 import tarfile
 import time
 import zipfile
 
 ADAPTER = Path(__file__).resolve().parent
-ROOT = Path.home() / '.cache/lyracore-scratch/reference-server'
+if (__name__ == '__main__' and os.environ.get('REFERENCE_INSTANCE', '1') not in ('', '1')
+        and 'REFERENCE_ROOT' not in os.environ):
+    # reference.sh maps REFERENCE_INSTANCE to the runtime directories, ports and compose project.
+    os.execv(ADAPTER / 'reference.sh', [str(ADAPTER / 'reference.sh'), 'setup', *sys.argv[1:]])
+# reference.sh exports these for the instance it runs; without them this is instance 1, whose
+# runtime directory doubles as the shared one. Another instance only has its own ROOT.
+ROOT = Path(os.environ.get('REFERENCE_ROOT', Path.home() / '.cache/lyracore-scratch/reference-server'))
+SHARED = Path(os.environ.get('REFERENCE_SHARED', ROOT))
+LOGON_PORT = int(os.environ.get('REFERENCE_LOGON_PORT', 13724))
+WORLD_PORT = int(os.environ.get('REFERENCE_WORLD_PORT', 18085))
 PINS = json.loads((ADAPTER / 'pins.json').read_text())
 IMAGE = 'ubuntu:24.04@sha256:24737cef17f4e22b1977df7d9a05e77c4e28b7da5b8911f8d8ccda136bf3573c'
-ENV = dict(os.environ, REFERENCE_ROOT=str(ROOT), REFERENCE_UID=str(os.getuid()), REFERENCE_GID=str(os.getgid()))
+ENV = dict(os.environ, REFERENCE_ROOT=str(ROOT), REFERENCE_SHARED=str(SHARED),
+           REFERENCE_LOGON_PORT=str(LOGON_PORT), REFERENCE_WORLD_PORT=str(WORLD_PORT),
+           REFERENCE_UID=str(os.getuid()), REFERENCE_GID=str(os.getgid()))
 COMPOSE = ['docker', 'compose', '-f', str(ADAPTER / 'compose.yml')]
 
 
@@ -40,13 +52,13 @@ def digest(path):
 def asset(kind):
     name = PINS[f'{kind}_asset']
     checksum = PINS[f'{kind}_sha256']
-    path = ROOT / 'cache/sha256' / checksum
+    path = SHARED / 'cache/sha256' / checksum
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         if digest(path) != checksum:
             raise RuntimeError(f'{kind} cached archive checksum mismatch')
         return path
-    candidates = [ROOT / 'downloads' / name,
+    candidates = [SHARED / 'downloads' / name,
                   Path.home() / '.cache/lyracore-scratch/vmangos-db' / name]
     partial = path.with_suffix('.partial')
     try:
@@ -65,23 +77,34 @@ def asset(kind):
     return path
 
 
-def prepare():
-    ROOT.mkdir(parents=True, exist_ok=True)
-    ROOT.chmod(0o700)
-    for name in ['downloads', 'binaries', 'config', 'init', 'imports', 'data', 'logs', 'credentials', 'diagnostics']:
-        (ROOT / name).mkdir(exist_ok=True)
-    pin_file = ROOT / 'runtime-pins.json'
+def check_pins():
+    pin_file = SHARED / 'runtime-pins.json'
     if pin_file.exists():
         old = json.loads(pin_file.read_text())
         if any(old.get(key) != value for key, value in PINS.items() if not key.endswith('_asset_id')):
             raise RuntimeError('runtime pins changed; prepare a fresh Reference Server before recording')
-    pin_file.write_text(json.dumps(PINS, indent=2) + '\n')
+    return pin_file
+
+
+def prepare():
+    if ROOT != SHARED and not (SHARED / 'data/.extracted').exists():
+        raise RuntimeError('provision instance 1 first; other instances share its binaries, imports and client extracts')
+    for root, names in [(SHARED, ['downloads', 'binaries', 'imports', 'data']),
+                        (ROOT, ['config', 'init', 'logs', 'credentials', 'diagnostics'])]:
+        root.mkdir(parents=True, exist_ok=True)
+        root.chmod(0o700)
+        for name in names:
+            (root / name).mkdir(exist_ok=True)
+    if ROOT != SHARED:
+        check_pins()
+        return
+    check_pins().write_text(json.dumps(PINS, indent=2) + '\n')
     archive = asset('binary')
-    if not (ROOT / 'binaries/.verified').exists():
+    if not (SHARED / 'binaries/.verified').exists():
         with tarfile.open(archive) as tar:
-            tar.extractall(ROOT / 'binaries', filter='data')
-        (ROOT / 'binaries/.verified').write_text(PINS['binary_sha256'])
-    elif (ROOT / 'binaries/.verified').read_text() != PINS['binary_sha256']:
+            tar.extractall(SHARED / 'binaries', filter='data')
+        (SHARED / 'binaries/.verified').write_text(PINS['binary_sha256'])
+    elif (SHARED / 'binaries/.verified').read_text() != PINS['binary_sha256']:
         raise RuntimeError('binary pin changed; use a reviewed fresh runtime directory')
     archive = asset('database')
     with zipfile.ZipFile(archive) as zip:
@@ -89,8 +112,12 @@ def prepare():
             matches = [n for n in zip.namelist() if Path(n).name == name + '.sql']
             if len(matches) != 1:
                 raise RuntimeError(f'database archive does not contain one {name}.sql')
-            with zip.open(matches[0]) as source, (ROOT / 'imports' / f'{name}.sql').open('wb') as target:
-                shutil.copyfileobj(source, target)
+            # Another instance's database may be importing this file; replace it, never rewrite it.
+            target = SHARED / 'imports' / f'{name}.sql'
+            partial = target.with_suffix('.partial')
+            with zip.open(matches[0]) as source, partial.open('wb') as output:
+                shutil.copyfileobj(source, output)
+            partial.replace(target)
 
 
 def client_data(args):
@@ -106,8 +133,8 @@ def client_data(args):
 
 def extractor(executable, args=(), data=None, input_text=None):
     command = ['docker', 'run', '--rm', '--user', f'{os.getuid()}:{os.getgid()}', '--cpus', '2', '--memory', '4g',
-               '--mount', f'type=bind,src={ROOT}/binaries/vmangos-linux-amd64,dst=/opt/vmangos,readonly',
-               '--mount', f'type=bind,src={ROOT}/data,dst=/work', '-w', '/work', '-e', 'LD_LIBRARY_PATH=/opt/vmangos/lib']
+               '--mount', f'type=bind,src={SHARED}/binaries/vmangos-linux-amd64,dst=/opt/vmangos,readonly',
+               '--mount', f'type=bind,src={SHARED}/data,dst=/work', '-w', '/work', '-e', 'LD_LIBRARY_PATH=/opt/vmangos/lib']
     if data:
         command += ['--mount', f'type=bind,src={data},dst=/work/Data,readonly']
     command += [IMAGE, f'/opt/vmangos/bin/Extractors/{executable}', *args]
@@ -115,30 +142,31 @@ def extractor(executable, args=(), data=None, input_text=None):
         run(command, input=input_text, text=True, stdout=log, stderr=subprocess.STDOUT)
 
 
-def extract(data):
-    marker = ROOT / 'data/.extracted'
+def extract(args):
+    marker = SHARED / 'data/.extracted'
     if marker.exists():
         if marker.read_text() != PINS['binary_sha256']:
             raise RuntimeError('extractor pin changed; regenerate client extracts')
         return
+    data = client_data(args)
     print('Extracting maps, DBCs and collision models; logs are in the runtime directory.', flush=True)
     extractor('MapExtractor', data=data, input_text='y\nn\n\n')
-    buildings = ROOT / 'data/Buildings'
+    buildings = SHARED / 'data/Buildings'
     if buildings.exists():
         shutil.rmtree(buildings)
     extractor('VMapExtractor', data=data, input_text='\n\n')
-    (ROOT / 'data/vmaps').mkdir(exist_ok=True)
+    (SHARED / 'data/vmaps').mkdir(exist_ok=True)
     extractor('VMapAssembler', ['Buildings', 'vmaps'], input_text='\n\n')
-    (ROOT / 'data/mmaps').mkdir(exist_ok=True)
+    (SHARED / 'data/mmaps').mkdir(exist_ok=True)
     extractor('MoveMapGenerator', ['0', '--tile', '32,48', '--threads', '2', '--silent',
               '--offMeshInput', '/opt/vmangos/bin/Extractors/offmesh.txt',
               '--configInputPath', '/opt/vmangos/bin/Extractors/config.json'])
-    (ROOT / 'data/5875').mkdir(exist_ok=True)
-    dbc = ROOT / 'data/5875/dbc'
+    (SHARED / 'data/5875').mkdir(exist_ok=True)
+    dbc = SHARED / 'data/5875/dbc'
     if not dbc.exists():
         dbc.symlink_to('../dbc')
     for relative in ['maps/0004832.map', 'vmaps/000.vmtree', 'mmaps/000.mmap', 'mmaps/0004832.mmtile', '5875/dbc/Map.dbc']:
-        if not (ROOT / 'data' / relative).is_file():
+        if not (SHARED / 'data' / relative).is_file():
             raise RuntimeError(f'extractor did not produce {relative}')
     marker.write_text(PINS['binary_sha256'])
 
@@ -188,12 +216,12 @@ GRANT ALL ON realmd.* TO 'conformance'@'%';
 GRANT ALL ON mangos.* TO 'conformance'@'%';
 GRANT ALL ON characters.* TO 'conformance'@'%';
 GRANT ALL ON logs.* TO 'conformance'@'%';
-INSERT INTO realmd.realmlist (id,name,address,localAddress,port,icon,realmflags,timezone,allowedSecurityLevel,gamebuild_min,gamebuild_max) VALUES (1,'Conformance','127.0.0.1','127.0.0.1',18085,0,0,1,0,5875,5875);
+INSERT INTO realmd.realmlist (id,name,address,localAddress,port,icon,realmflags,timezone,allowedSecurityLevel,gamebuild_min,gamebuild_max) VALUES (1,'Conformance','127.0.0.1','127.0.0.1',WORLD_PORT,0,0,1,0,5875,5875);
 SQL
-'''.replace('DB_PASSWORD', password)
+'''.replace('DB_PASSWORD', password).replace('WORLD_PORT', str(WORLD_PORT))
     (ROOT / 'init/10-import.sh').write_text(init)
     for server in ['realmd', 'mangosd']:
-        source = ROOT / f'binaries/vmangos-linux-amd64/etc/{server}.conf.dist'
+        source = SHARED / f'binaries/vmangos-linux-amd64/etc/{server}.conf.dist'
         text = source.read_text()
         values = {'BindIP': '"0.0.0.0"', 'LogsDir': '"/runtime/logs"'}
         if server == 'realmd':
@@ -267,6 +295,8 @@ def main():
     parser.add_argument('--ensure-peers', type=int)
     parser.add_argument('--taxi-node', type=int)
     args = parser.parse_args()
+    if not all(0 < port < 65536 for port in (LOGON_PORT, WORLD_PORT)):
+        parser.error('REFERENCE_LOGON_PORT and REFERENCE_WORLD_PORT must be ports')
     if args.taxi_node is not None:
         if not 1 <= args.taxi_node <= 256:
             parser.error('taxi node must be 1 through 256')
@@ -291,12 +321,11 @@ def main():
         for peer in range(2, args.ensure_peers + 2):
             account(f'CONFORMANCE{peer}', 0, f'peer{peer}')
         return
-    if not args.lyracore_checkout or not args.lyracore_cli:
+    if ROOT == SHARED and (not args.lyracore_checkout or not args.lyracore_cli):
         parser.error('setup requires --lyracore-checkout and --lyracore-cli')
     run(['docker', 'info'], stdout=subprocess.DEVNULL)
-    data = client_data(args)
     prepare()
-    extract(data)
+    extract(args)
     configure()
     run([*COMPOSE, 'up', '-d', '--wait', '--wait-timeout', '180', 'database'])
     old_account = ROOT / 'credentials/gm-account'
@@ -307,12 +336,12 @@ def main():
     account('CONFORMANCEGM', 5, 'gm')
     verify_configuration()
     run([*COMPOSE, 'up', '-d', '--force-recreate', 'auth', 'world'])
-    wait_for_port(13724)
-    wait_for_port(18085)
+    wait_for_port(LOGON_PORT)
+    wait_for_port(WORLD_PORT)
     provenance = {key: PINS[key] for key in ['binary_sha256', 'source_commit', 'database_commit']}
     provenance.update(server='vmangos', binary_release=PINS['binary_tag'] + '/' + PINS['binary_asset'])
     (ROOT / 'provenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
-    print(f'Reference Server ready on 127.0.0.1:13724 and :18085. Runtime: {ROOT}')
+    print(f'Reference Server ready on 127.0.0.1:{LOGON_PORT} and :{WORLD_PORT}. Runtime: {ROOT}')
 
 
 if __name__ == '__main__':

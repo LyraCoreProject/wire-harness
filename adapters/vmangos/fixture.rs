@@ -35,9 +35,14 @@ fn retry_proof<T>(mut attempt: impl FnMut() -> Result<T>) -> Result<T> {
 impl FixtureAdapter for Adapter {
     fn prepare(&mut self, fixtures: &[FixtureVerb]) -> Result<PreparedClient> {
         ensure!(!fixtures.is_empty(), "Character fixture is required");
+        // reference.sh exports the ports of the instance it records on; instance 1 has the defaults.
+        let port =
+            |name: &str, default: &str| std::env::var(name).unwrap_or_else(|_| default.to_owned());
+        let logon = format!("127.0.0.1:{}", port("REFERENCE_LOGON_PORT", "13724"));
+        let world = format!("127.0.0.1:{}", port("REFERENCE_WORLD_PORT", "18085"));
         ensure!(
-            self.0.endpoints.logon_addr == "127.0.0.1:13724"
-                && self.0.endpoints.world_addr_override.as_deref() == Some("127.0.0.1:18085"),
+            self.0.endpoints.logon_addr == logon
+                && self.0.endpoints.world_addr_override.as_deref() == Some(world.as_str()),
             "vmangos fixtures require the local Reference Server endpoints"
         );
         let checked = Command::new("python3")
