@@ -1,0 +1,94 @@
+schema_version = 4
+id = "chat_emotes"
+behavior = "chat_emotes"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Text emotes with and without a target, the one animation emote a client sends by number, and
+# an animation number vmangos accepts from no client.
+[[characters]]
+id = "emoter"
+fixtures = [{ verb = "character", name = "Emoter", race = "human", class = "warrior", level = 1, at = { map = 1, x = 15600.0, y = 14700.0, z = 500.0, orientation = 0.0 } }]
+
+[[characters]]
+id = "viewer"
+fixtures = [{ verb = "character", name = "Emotee", race = "human", class = "warrior", level = 1, at = { map = 1, x = 15605.0, y = 14700.0, z = 500.0, orientation = 0.0 } }]
+
+# vmangos sends the animation before the text, in one ordered stream here.
+[[steps]]
+id = "wave_at"
+character = "emoter"
+send = { opcode = "CMSG_TEXT_EMOTE", text_emote = 101, emote_num = 0, target = { named_character = "viewer" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "emoter"
+broadcasts = [{ opcode = 259, stream = "emote" }, { opcode = 261, stream = "emote" }]
+
+[[steps.checkpoint.characters]]
+character = "viewer"
+broadcasts = [{ opcode = 259, stream = "emote" }, { opcode = 261, stream = "emote" }]
+expect = [
+  { opcode = 261, path = ["text_emote"], value = { type = "unsigned", value = 101 }, count = 1 },
+  { opcode = 259, path = ["emote"], value = { type = "unsigned", value = 3 }, count = 1 },
+]
+
+[[steps]]
+id = "bow"
+character = "emoter"
+send = { opcode = "CMSG_TEXT_EMOTE", text_emote = 17, emote_num = 0 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "emoter"
+broadcasts = [{ opcode = 259, stream = "emote" }, { opcode = 261, stream = "emote" }]
+
+[[steps.checkpoint.characters]]
+character = "viewer"
+broadcasts = [{ opcode = 259, stream = "emote" }, { opcode = 261, stream = "emote" }]
+expect = [
+  { opcode = 261, path = ["text_emote"], value = { type = "unsigned", value = 17 }, count = 1 },
+]
+
+[[steps]]
+id = "wave"
+character = "emoter"
+send = { opcode = "CMSG_EMOTE", emote = 3 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "emoter"
+broadcasts = [{ opcode = 259, stream = "emote" }]
+
+[[steps.checkpoint.characters]]
+character = "viewer"
+broadcasts = [{ opcode = 259, stream = "emote" }]
+expect = [
+  { opcode = 259, path = ["emote"], value = { type = "unsigned", value = 3 }, count = 1 },
+]
+
+# Refusal: vmangos accepts only 0 and 3 from CMSG_EMOTE and sends nothing.
+[[steps]]
+id = "talk_refused"
+character = "emoter"
+send = { opcode = "CMSG_EMOTE", emote = 1 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "emoter"
+
+[[steps.checkpoint.characters]]
+character = "viewer"

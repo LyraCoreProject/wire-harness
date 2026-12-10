@@ -4,7 +4,11 @@ use std::time::{Duration, Instant};
 
 use anyhow::{ensure, Context, Result};
 
-use crate::scenario::{ClientPacket, FixtureVerb, Observation, Position, Scenario, SessionAction};
+use crate::decode::Field;
+use crate::scenario::{
+    ClientPacket, FixtureVerb, Observation, Position, Scenario, SessionAction, CHARTER_HANDLE,
+    DUEL_FLAG, GUILD_ID_HANDLE, PETITION_ID_HANDLE,
+};
 use crate::{is_read_timeout, WireClient};
 
 pub trait FixtureAdapter {
@@ -176,7 +180,6 @@ pub fn run_on(scenario: &Scenario, transport: &mut impl Transport) -> Result<Vec
                     .try_into()?,
             );
             if opcode == 0x00c7 {
-                use crate::decode::Field;
                 let fields = &observation.packet.fields;
                 if let (
                     Some(Field::Guid(guid)),
@@ -217,6 +220,19 @@ pub trait MultiTransport {
     fn receive_ready(&mut self, character: &str) -> Result<Option<(u16, Vec<u8>)>> {
         self.receive(character, Duration::ZERO)
     }
+}
+
+/// The flag of the last `SMSG_DUEL_REQUESTED` that `character` received.
+fn duel_flag(observations: &[Observation], character: &str) -> Option<u64> {
+    observations
+        .iter()
+        .rev()
+        .filter(|frame| frame.character.as_deref() == Some(character))
+        .filter(|frame| frame.packet.opcode == 0x0167)
+        .find_map(|frame| match frame.packet.fields.get("flag") {
+            Some(Field::Guid(flag)) => Some(*flag),
+            _ => None,
+        })
 }
 
 pub fn run_multi_on(
@@ -272,11 +288,13 @@ pub fn run_multi_on(
                     ))
                 })
                 .collect::<Result<BTreeMap<_, _>>>()?;
-            let (opcode, body) = send.encode_with(
-                transport.character_guid(actor)?,
-                &transport.fixture_guids(actor)?,
-                &characters,
-            )?;
+            let guid = transport.character_guid(actor)?;
+            let mut fixtures = transport.fixture_guids(actor)?;
+            reply_handles(&observations, guid, &mut fixtures);
+            if let Some(flag) = duel_flag(&observations, actor) {
+                fixtures.insert(DUEL_FLAG.into(), flag);
+            }
+            let (opcode, body) = send.encode_with(guid, &fixtures, &characters)?;
             transport.send(actor, opcode, &body)?;
         } else if let Some(action) = &step.action {
             match action {
@@ -401,6 +419,40 @@ pub fn run_multi_on(
         )?;
     }
     Ok(observations)
+}
+
+/// The guild charter item (entry 5863), the petition id its signature list named, and the guild
+/// the Character's own PLAYER_GUILDID update named, from the replies seen so far.
+fn reply_handles(observations: &[Observation], guid: u64, handles: &mut BTreeMap<String, u64>) {
+    for observation in observations {
+        let fields = &observation.packet.fields;
+        if observation.packet.opcode == 0x01bf {
+            if let Some(Field::Unsigned(id)) = fields.get("petition") {
+                handles.insert(PETITION_ID_HANDLE.into(), *id);
+            }
+        }
+        let Some(Field::List(objects)) = fields.get("objects") else {
+            continue;
+        };
+        for object in objects {
+            let Field::Object(object) = object else {
+                continue;
+            };
+            let (Some(Field::Guid(subject)), Some(Field::Object(values))) =
+                (object.get("guid"), object.get("values"))
+            else {
+                continue;
+            };
+            if values.get("field_3") == Some(&Field::Unsigned(5863)) {
+                handles.insert(CHARTER_HANDLE.into(), *subject);
+            }
+            if let Some(Field::Unsigned(guild)) = values.get("field_191") {
+                if *subject == guid && *guild != 0 {
+                    handles.insert(GUILD_ID_HANDLE.into(), *guild);
+                }
+            }
+        }
+    }
 }
 
 fn take_step_opening(
@@ -667,7 +719,6 @@ fn record_multi_frame(
             .try_into()?,
     );
     if opcode == 0x00c7 {
-        use crate::decode::Field;
         let fields = &observation.packet.fields;
         if let (
             Some(Field::Guid(guid)),

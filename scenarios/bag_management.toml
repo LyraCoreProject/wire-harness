@@ -1,0 +1,148 @@
+schema_version = 3
+id = "bag_management"
+behavior = "bag_management"
+
+[opening]
+window_ms = 5000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "bag_item_updates"
+reason = "Compare every update field of the Character and its items, each field on its own."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Bagkeeper"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 16000.0, y = 13600.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "item"
+id = "pouch"
+entry = 4496
+count = 1
+
+[[fixtures]]
+verb = "item"
+id = "cloth"
+entry = 2589
+count = 10
+
+[[steps]]
+id = "equip_bag"
+send = { opcode = "CMSG_AUTOEQUIP_ITEM", bag = 255, slot = 25 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [275]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_536"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+# vmangos creates the original stack again, then sends its new count as a value update.
+[[steps]]
+id = "split"
+send = { opcode = "CMSG_SPLIT_ITEM", source_bag = 255, source_slot = 26, destination_bag = 19, destination_slot = 0, count = 3 }
+[steps.checkpoint]
+window_ms = 1000
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_14"], value = { type = "unsigned", value = 7 }, count = 2 },
+  { opcode = 169, path = ["objects", "0", "values", "field_14"], value = { type = "unsigned", value = 3 }, count = 1 },
+]
+
+# vmangos creates the moved stack again, then sends its new container as a value update.
+[[steps]]
+id = "take_out"
+send = { opcode = "CMSG_SWAP_ITEM", destination_bag = 255, destination_slot = 27, source_bag = 19, source_slot = 0 }
+[steps.checkpoint]
+window_ms = 1000
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_9"], value = { type = "unsigned", value = 0 }, count = 2 },
+  { opcode = 169, path = ["objects", "0", "values", "field_50"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps]]
+id = "move"
+send = { opcode = "CMSG_SWAP_INV_ITEM", source_slot = 23, destination_slot = 30 }
+[steps.checkpoint]
+window_ms = 1000
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_532"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+# Refusal: a Hearthstone cannot go on the head.
+[[steps]]
+id = "wrong_slot"
+send = { opcode = "CMSG_SWAP_INV_ITEM", source_slot = 24, destination_slot = 0 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [274]
+expect = [
+  { opcode = 274, path = ["reason"], value = { type = "unsigned", value = 20 }, count = 1 },
+]
+
+[[steps]]
+id = "destroy"
+send = { opcode = "CMSG_DESTROYITEM", bag = 255, slot = 27, count = 0 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [170]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_540"], value = { type = "guid", value = 0 }, count = 1 },
+]
+
+[[rules.identities]]
+name = "item_low_word"
+reason = "The low word of a server-allocated item GUID differs between fixtures; require a 32-bit bijection."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "owner_low_word"
+reason = "An item's owner repeats the server-assigned Character GUID word; require a 32-bit bijection."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
+
+[[rules.identities]]
+name = "contained_low_word"
+reason = "An item's container is the Character or a bag, both server-assigned GUID words; require a 32-bit bijection."
+opcode = 169
+path = ["objects", "0", "values", "field_8"]
+
+[[rules.identities]]
+name = "bag_slot_word"
+reason = "The first bag slot links the pouch's server-allocated GUID; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_524"]
+
+[[rules.identities]]
+name = "backpack_slot_27_word"
+reason = "Backpack slot 27 links the split stack's server-allocated GUID; require a 32-bit bijection."
+opcode = 169
+path = ["objects", "0", "values", "field_540"]
+
+[[rules.identities]]
+name = "backpack_slot_30_word"
+reason = "Backpack slot 30 links a server-allocated item GUID; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_546"]
+
+[[rules.identities]]
+name = "pouch_first_slot_word"
+reason = "The pouch's first slot links the split stack's server-allocated GUID; require a 32-bit bijection."
+opcode = 169
+path = ["objects", "0", "values", "field_50"]

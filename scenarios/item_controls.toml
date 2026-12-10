@@ -1,0 +1,50 @@
+# vmangos discards these requests on receipt and sends nothing (docs/scenarios.md, "Silent
+# checkpoints"). Reply 81 is the barrier's SMSG_NAME_QUERY_RESPONSE, not a reply to the request.
+# No build-5875 layout source was found. Each non-empty body is a plausible argument a handler
+# would take, so a server that acts on the request for an ordinary Account differs. Item 6948 is
+# the Hearthstone; money is 10000 copper and durability 0.
+schema_version = 3
+id = "item_controls"
+behavior = "item_controls"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Each silent scenario has its own point, 500 yd above open sea and at least 100 yd from any other
+# scenario point, so no creature or other scenario fixture is in view.
+[[fixtures]]
+verb = "character"
+name = "Conformant"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 16000.0, y = 15400.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "createitem"
+send = { opcode = "unhandled", name = "CMSG_CREATEITEM", body = [36, 27, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "undressplayer"
+send = { opcode = "unhandled", name = "CMSG_UNDRESSPLAYER", body = [67, 111, 110, 102, 111, 114, 109, 97, 110, 116, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "cheat_setmoney"
+send = { opcode = "unhandled", name = "CMSG_CHEAT_SETMONEY", body = [16, 39, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "gm_create_item_target"
+send = { opcode = "unhandled", name = "CMSG_GM_CREATE_ITEM_TARGET", body = [36, 27, 0, 0, 67, 111, 110, 102, 111, 114, 109, 97, 110, 116, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "set_durability_cheat"
+send = { opcode = "unhandled", name = "CMSG_SET_DURABILITY_CHEAT", body = [0, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }

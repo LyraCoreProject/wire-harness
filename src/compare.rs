@@ -181,6 +181,14 @@ pub struct CharacterScope {
     /// batches several objects into packets is not compared.
     #[serde(default)]
     pub all_objects: bool,
+    /// One server tick names the Characters it updates in no fixed order, so each Character's
+    /// VALUES updates form their own ordered sequence.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub unordered_characters: bool,
+    /// A boat or zeppelin enters and leaves a map on the world's clock, whatever the Characters
+    /// do, so the updates for these moving transports are left out.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub exclude_transports: bool,
     #[serde(default)]
     pub creates_only: bool,
     #[serde(default)]
@@ -188,6 +196,13 @@ pub struct CharacterScope {
     #[serde(default)]
     pub exclude_create_values: Vec<CreateValueExclusion>,
     pub packets: Vec<PacketSubjects>,
+}
+
+impl CharacterScope {
+    pub(crate) fn excludes(&self, guid: u64) -> bool {
+        // HIGHGUID_MO_TRANSPORT
+        self.exclude_transports && guid >> 48 == 0x1fc0
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -1261,10 +1276,11 @@ pub(crate) fn scoped_trace(
             .copied()
             .unwrap_or(trace.header.character_guid);
         let in_scope = |guid: u64| {
-            scope.all_objects
-                || guid == character_guid
-                || (scope.all_characters
-                    && trace.header.characters.values().any(|value| *value == guid))
+            !scope.excludes(guid)
+                && (scope.all_objects
+                    || guid == character_guid
+                    || (scope.all_characters
+                        && trace.header.characters.values().any(|value| *value == guid)))
         };
         let exclude_self = scope.creates_only
             || packet
@@ -1558,8 +1574,15 @@ pub(crate) fn validate_rule_samples(scenario: &Scenario, trace: &Trace) -> Resul
     Ok(())
 }
 
-type Streams<'a> =
-    BTreeMap<(String, Option<String>, Stream, Option<String>), Vec<&'a RecordedPacket>>;
+/// Checkpoint, recipient, stream, split VALUES field and the Character that field belongs to.
+type StreamKey = (
+    String,
+    Option<String>,
+    Stream,
+    Option<String>,
+    Option<String>,
+);
+type Streams<'a> = BTreeMap<StreamKey, Vec<&'a RecordedPacket>>;
 
 impl Comparator<'_> {
     fn packets<'a>(
@@ -1714,15 +1737,23 @@ impl Comparator<'_> {
                     }
                 }
             }
+            let scope = self.rules.character_scope.as_ref();
+            let field = scope.and_then(|_| update_field(packet));
+            let owner = scope
+                .filter(|scope| scope.unordered_characters && field.is_some())
+                .and_then(|_| subject(&packet.fields))
+                .and_then(|guid| {
+                    let mut characters = trace.header.characters.iter();
+                    characters.find(|(_, value)| **value == guid)
+                })
+                .map(|(id, _)| id.clone());
             streams
                 .entry((
                     packet.checkpoint.clone(),
                     packet.character.clone(),
                     stream,
-                    self.rules
-                        .character_scope
-                        .as_ref()
-                        .and_then(|_| update_field(packet)),
+                    field,
+                    owner,
                 ))
                 .or_insert_with(Vec::new)
                 .push(packet);

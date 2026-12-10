@@ -71,6 +71,26 @@ The same runner accepts a virtual-clock `MultiTransport`; `receive` advances tha
 when it has no packet. A core tier 1 Transport can use one fixture connection per Character and
 route each delivery instruction to the recipient's stream.
 
+A request the server answers only to other Characters, such as a guild invite or a minimap ping,
+needs no assertion for the actor when another Character in the checkpoint expects a packet.
+
+Guild petition requests take no handle: the runner uses the charter, petition id and guild id last
+sent to any Character in the scenario, since signers never receive the charter themselves. It reads the charter from an object update of entry 5863, the petition id from
+`SMSG_PETITION_SHOW_SIGNATURES` and the guild id from the actor's own guild id field.
+
+### Social requests
+
+Chat (`CMSG_MESSAGECHAT`, `CMSG_CHAT_IGNORED`, both emote requests), `CMSG_WHO`, the friend and
+ignore requests, the Chat Channel requests, `CMSG_INSPECT` and the duel answers are typed. Request
+strings hold 1 through 64 bytes on one line, and chat text cannot start with `.` or `!`, which the
+Reference Server reads as a command. `CMSG_DUEL_ACCEPTED` and `CMSG_DUEL_CANCELLED` take no
+argument: the runner names the flag of the last `SMSG_DUEL_REQUESTED` the acting Character received.
+The same string limit holds for `CMSG_TELEPORT_TO_UNIT` and the party, guild and petition requests.
+
+Several of these requests answer with different packets, or with none, so they need no `expect`
+assertion: the checkpoint's exact reply list and its broadcasts state the outcome. A Refusal that
+vmangos does not answer is a checkpoint that declares nothing.
+
 ## Generated variants
 
 Keep the base TOML and Golden Trace unchanged. A companion `variants/<base-id>.toml` declares
@@ -271,6 +291,11 @@ The commands were checked at vmangos source `d9173eca3ea08dd985c52dabbcc826898d1
 and [TeleportCommands.cpp](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Commands/TeleportCommands.cpp).
 Setup and recording instructions are in [adapters/vmangos/](../adapters/vmangos/README.md).
 
+`CMSG_TELEPORT_TO_UNIT` takes `name`, the Character to move to. vmangos runs it as `.goname NAME`,
+so an ordinary Account gets the command Refusal as `SMSG_MESSAGECHAT` and the step declares reply 150.
+The command runs on the world thread, so the checkpoint cannot be silent. `world_controls` pairs it
+with the unhandled world requests.
+
 Gossip requests are `CMSG_GOSSIP_HELLO`, `CMSG_GOSSIP_SELECT_OPTION` (`index`, the option's
 position in the last menu) and `CMSG_NPC_TEXT_QUERY` (`text_id`), each naming a `target`. vmangos
 answers nothing when it refuses a hello out of range or an option the menu does not offer, so write
@@ -307,6 +332,14 @@ map queue and sends a gameobject's field changes at the end of the map tick, so 
 use catches a late update from a Refusal. `gameobject_interaction` opens an Iron Gate 4.75 yards
 away, refuses a gate 5.25 yards away and a second use of the open gate, which has no auto-close
 time, then opens a third gate as that barrier. The offsets pin reach to [4.75, 5.25) yards.
+
+### Inventory, action and query requests
+
+Item requests name bag and slot bytes (the backpack is bag 255). A level 1 starting Character holds
+the first granted `item` fixture in slot 25 or later, after its own starting items. `CMSG_USE_ITEM`
+sends an empty target mask. The stand state, action button, ammunition, display toggle, page text
+and entry queries are typed too. `CMSG_SET_ACTION_BUTTON` and a refused
+`CMSG_ITEM_NAME_QUERY` have no reply, so their checkpoints may declare nothing.
 
 ## Opening and checkpoints
 
@@ -354,6 +387,7 @@ use this form, so it still needs a typed packet. The `unhandled` form requires `
 | `unhandled` | Discarded before it reaches a queue. |
 | `CMSG_GOSSIP_HELLO` | Queued for the map thread ([`Opcodes.cpp:464`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L464)), as the barrier is. |
 | `CMSG_GOSSIP_SELECT_OPTION` | The same queue ([`Opcodes.cpp:465`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L465)). |
+| `CMSG_STANDSTATECHANGE` | The same queue ([`Opcodes.cpp:338`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L338)). A refused state returns before it changes anything. |
 
 `CMSG_NPC_TEXT_QUERY` is queued for the database query thread
 ([`Opcodes.cpp:468`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L468)), so it cannot be silent. Add a

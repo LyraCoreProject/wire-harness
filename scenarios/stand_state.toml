@@ -1,0 +1,76 @@
+schema_version = 3
+id = "stand_state"
+behavior = "stand_state"
+
+[opening]
+window_ms = 5000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "own_character_updates"
+reason = "Compare every update field of the Character, each field on its own. Ships and zeppelins cross the map on their own schedule."
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Standsitter"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 15600.0, y = 13600.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "sit"
+send = { opcode = "CMSG_STANDSTATECHANGE", state = 1 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [669]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 669, path = ["state"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
+
+[[steps]]
+id = "kneel"
+send = { opcode = "CMSG_STANDSTATECHANGE", state = 8 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [669]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 669, path = ["state"], value = { type = "unsigned", value = 8 }, count = 1 },
+]
+
+[[steps]]
+id = "sleep"
+send = { opcode = "CMSG_STANDSTATECHANGE", state = 3 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [669]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 669, path = ["state"], value = { type = "unsigned", value = 3 }, count = 1 },
+]
+
+[[steps]]
+id = "stand"
+send = { opcode = "CMSG_STANDSTATECHANGE", state = 0 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [669]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 669, path = ["state"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+# Refusal: a client may not choose a chair state. vmangos answers nothing.
+[[steps]]
+id = "refused_chair"
+send = { opcode = "CMSG_STANDSTATECHANGE", state = 2 }
+[steps.checkpoint]
+window_ms = 1000
+silent = true
+replies = [81]
