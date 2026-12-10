@@ -10,6 +10,16 @@ pub struct Entry {
 
 pub const ENTRIES: &[Entry] = &[
     Entry {
+        id: "action_buttons",
+        scenario: include_str!("../scenarios/action_buttons.toml"),
+        trace: include_str!("../traces/action_buttons.json"),
+    },
+    Entry {
+        id: "ammunition",
+        scenario: include_str!("../scenarios/ammunition.toml"),
+        trace: include_str!("../traces/ammunition.json"),
+    },
+    Entry {
         id: "bank_slot_purchase",
         scenario: include_str!("../scenarios/bank_slot_purchase.toml"),
         trace: include_str!("../traces/bank_slot_purchase.json"),
@@ -40,6 +50,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "corpse_loot",
         scenario: include_str!("../scenarios/corpse_loot.toml"),
         trace: include_str!("../traces/corpse_loot.json"),
+    },
+    Entry {
+        id: "equipment_display",
+        scenario: include_str!("../scenarios/equipment_display.toml"),
+        trace: include_str!("../traces/equipment_display.json"),
     },
     Entry {
         id: "faction_debug_controls",
@@ -102,6 +117,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/quest_reward.json"),
     },
     Entry {
+        id: "readable_pages",
+        scenario: include_str!("../scenarios/readable_pages.toml"),
+        trace: include_str!("../traces/readable_pages.json"),
+    },
+    Entry {
         id: "spell_cast_channel",
         scenario: include_str!("../scenarios/spell_cast_channel.toml"),
         trace: include_str!("../traces/spell_cast_channel.json"),
@@ -115,6 +135,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "spell_direct_damage_outcomes",
         scenario: include_str!("../scenarios/spell_direct_damage_outcomes.toml"),
         trace: include_str!("../traces/spell_direct_damage_outcomes.json"),
+    },
+    Entry {
+        id: "stand_state",
+        scenario: include_str!("../scenarios/stand_state.toml"),
+        trace: include_str!("../traces/stand_state.json"),
     },
     Entry {
         id: "taxi_single_hop",
@@ -172,6 +197,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "white_melee_outcomes",
         scenario: include_str!("../scenarios/white_melee_outcomes.toml"),
         trace: include_str!("../traces/white_melee_outcomes.json"),
+    },
+    Entry {
+        id: "world_queries",
+        scenario: include_str!("../scenarios/world_queries.toml"),
+        trace: include_str!("../traces/world_queries.json"),
     },
 ];
 

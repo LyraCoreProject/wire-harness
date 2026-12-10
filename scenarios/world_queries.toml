@@ -1,0 +1,163 @@
+schema_version = 3
+id = "world_queries"
+behavior = "world_queries"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Worldasker"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 16300.0, y = 13600.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "time"
+send = { opcode = "CMSG_QUERY_TIME" }
+[steps.checkpoint]
+window_ms = 1000
+replies = [463]
+
+[[steps]]
+id = "item"
+send = { opcode = "CMSG_ITEM_QUERY_SINGLE", entry = 25 }
+[steps.checkpoint]
+window_ms = 5000
+replies = [88]
+expect = [
+  { opcode = 88, path = ["entry"], value = { type = "unsigned", value = 25 }, count = 1 },
+]
+
+[[steps]]
+id = "item_with_spell"
+send = { opcode = "CMSG_ITEM_QUERY_SINGLE", entry = 6948 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [88]
+expect = [
+  { opcode = 88, path = ["entry"], value = { type = "unsigned", value = 6948 }, count = 1 },
+]
+
+# Refusal: an unknown entry.
+[[steps]]
+id = "item_unknown"
+send = { opcode = "CMSG_ITEM_QUERY_SINGLE", entry = 999999 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [88]
+expect = [
+  { opcode = 88, path = ["missing"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
+
+[[steps]]
+id = "item_name"
+send = { opcode = "CMSG_ITEM_NAME_QUERY", entry = 25 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [709]
+
+# Refusal: vmangos answers nothing for an unknown item name.
+[[steps]]
+id = "item_name_unknown"
+send = { opcode = "CMSG_ITEM_NAME_QUERY", entry = 999999 }
+[steps.checkpoint]
+window_ms = 1000
+replies = []
+
+[[steps]]
+id = "creature"
+send = { opcode = "CMSG_CREATURE_QUERY", entry = 295 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [97]
+expect = [
+  { opcode = 97, path = ["entry"], value = { type = "unsigned", value = 295 }, count = 1 },
+]
+
+# Refusal: an unknown entry.
+[[steps]]
+id = "creature_unknown"
+send = { opcode = "CMSG_CREATURE_QUERY", entry = 999999 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [97]
+expect = [
+  { opcode = 97, path = ["missing"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
+
+[[steps]]
+id = "gameobject"
+send = { opcode = "CMSG_GAMEOBJECT_QUERY", entry = 1731 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [95]
+expect = [
+  { opcode = 95, path = ["entry"], value = { type = "unsigned", value = 1731 }, count = 1 },
+]
+
+# Refusal: an unknown entry.
+[[steps]]
+id = "gameobject_unknown"
+send = { opcode = "CMSG_GAMEOBJECT_QUERY", entry = 999999 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [95]
+expect = [
+  { opcode = 95, path = ["missing"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
+
+[[rules.unexpected_packets]]
+name = "first_regeneration_tick_time"
+reason = "A new Character's first regeneration tick reaches the owner up to 2 s after login and does not answer the query."
+checkpoint = "time"
+opcode = 169
+subject_guid_high = 0
+
+[[rules.unexpected_packets]]
+name = "later_regeneration_ticks"
+reason = "A new Character's energy fills in ticks during the first seconds after login. The ticks do not answer the query."
+checkpoint = "item"
+opcode = 169
+subject_guid_high = 0
+
+[[rules.data_fields]]
+name = "world_text_88_name"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 88
+path = ["name"]
+
+[[rules.data_fields]]
+name = "world_text_88_description"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 88
+path = ["description"]
+
+[[rules.data_fields]]
+name = "world_text_97_name"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 97
+path = ["name"]
+
+[[rules.data_fields]]
+name = "world_text_97_subname"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 97
+path = ["subname"]
+
+[[rules.data_fields]]
+name = "world_text_95_name"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 95
+path = ["name"]
+
+[[rules.data_fields]]
+name = "world_text_709_name"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 709
+path = ["name"]

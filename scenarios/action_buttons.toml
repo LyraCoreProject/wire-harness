@@ -1,0 +1,118 @@
+schema_version = 4
+id = "action_buttons"
+behavior = "action_buttons"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[characters]]
+id = "actor"
+fixtures = [{ verb = "character", name = "Buttonsetter", race = "human", class = "warrior", level = 1, at = { map = 1, x = 16400.0, y = 13600.0, z = 500.0, orientation = 0.0 } }]
+
+# CMSG_SET_ACTION_BUTTON has no reply. The stored buttons are read back from the login
+# SMSG_ACTION_BUTTONS after a reconnect. Type 0 is a spell and 128 an item.
+
+# Heroic Strike on button 20.
+[[steps]]
+id = "set_spell"
+character = "actor"
+send = { opcode = "CMSG_SET_ACTION_BUTTON", button = 20, packed = 78 }
+
+[steps.checkpoint]
+window_ms = 500
+
+[[steps.checkpoint.characters]]
+character = "actor"
+
+# Tough Jerky (item 117) on button 21.
+[[steps]]
+id = "set_item"
+character = "actor"
+send = { opcode = "CMSG_SET_ACTION_BUTTON", button = 21, packed = 2147483765 }
+
+[steps.checkpoint]
+window_ms = 500
+
+[[steps.checkpoint.characters]]
+character = "actor"
+
+# Attack on button 22, cleared by the next step.
+[[steps]]
+id = "set_extra"
+character = "actor"
+send = { opcode = "CMSG_SET_ACTION_BUTTON", button = 22, packed = 6603 }
+
+[steps.checkpoint]
+window_ms = 500
+
+[[steps.checkpoint.characters]]
+character = "actor"
+
+[[steps]]
+id = "clear"
+character = "actor"
+send = { opcode = "CMSG_SET_ACTION_BUTTON", button = 22, packed = 0 }
+
+[steps.checkpoint]
+window_ms = 500
+
+[[steps.checkpoint.characters]]
+character = "actor"
+
+# Refusal: Fireball is not a spell the warrior knows.
+[[steps]]
+id = "unknown_spell"
+character = "actor"
+send = { opcode = "CMSG_SET_ACTION_BUTTON", button = 23, packed = 133 }
+
+[steps.checkpoint]
+window_ms = 500
+
+[[steps.checkpoint.characters]]
+character = "actor"
+
+# Refusal: button type 5 does not exist.
+[[steps]]
+id = "bad_type"
+character = "actor"
+send = { opcode = "CMSG_SET_ACTION_BUTTON", button = 24, packed = 83886158 }
+
+[steps.checkpoint]
+window_ms = 500
+
+[[steps.checkpoint.characters]]
+character = "actor"
+
+# Refusal: there are 120 buttons, numbered from 0.
+[[steps]]
+id = "out_of_range"
+character = "actor"
+send = { opcode = "CMSG_SET_ACTION_BUTTON", button = 120, packed = 78 }
+
+[steps.checkpoint]
+window_ms = 500
+
+[[steps.checkpoint.characters]]
+character = "actor"
+
+[[steps]]
+id = "relogin"
+character = "actor"
+action = { kind = "reconnect" }
+
+[steps.checkpoint]
+window_ms = 3000
+
+[[steps.checkpoint.characters]]
+character = "actor"
+# vmangos sends the buttons twice on this login.
+broadcasts = [{ opcode = 297, stream = "buttons" }]
+expect = [
+  { opcode = 297, path = ["buttons", "button_20", "action"], value = { type = "unsigned", value = 78 }, count = 2 },
+  { opcode = 297, path = ["buttons", "button_21", "action"], value = { type = "unsigned", value = 117 }, count = 2 },
+  { opcode = 297, path = ["buttons", "button_21", "type"], value = { type = "unsigned", value = 128 }, count = 2 },
+]
