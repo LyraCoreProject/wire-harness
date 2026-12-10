@@ -38,6 +38,14 @@ The fixture adapter calls these existing debug reducers as the Operator: `debug_
 `debug_teleport(character_guid, map_id, x, y, z, orientation)`,
 `debug_set_money(character_guid: u64, copper: u32)` and
 `debug_spawn_at_feet(character_guid: u64, creature_entry: u32, offset: f32)`.
+The `creature_corpse` verb calls
+`debug_spawn_corpse_at_feet(character_guid: u64, creature_entry: u32, offset: f32)`. That reducer
+is not in core yet; the adapter needs a core revision that has it. In one transaction it spawns the
+creature, records the Character's Loot Tag and kills the creature for the Character, with no threat
+or engagement, so the creature never acts. The adapter binds the GUID from the dead creature's
+CREATE. Separate `debug_apply_damage` and `debug_kill_creature` calls would leave a hostile creature
+live between calls, and the damage reducer leaves it at 1 health or more because armour applies
+after its cap.
 Creature offsets follow the Character's orientation. Captured CREATE updates bind each scenario
 creature id to the spawned GUID and verify its entry and position.
 

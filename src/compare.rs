@@ -53,6 +53,10 @@ pub struct RandomRule {
     pub opcode: u16,
     pub path: Vec<String>,
     pub range: RandomRange,
+    /// Another random rule whose matched value this field must repeat, in both traces, for the
+    /// same Character: for example, the coinage credited from a loot window's rolled gold.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub same_as: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -245,6 +249,19 @@ impl EquivalenceRules {
                 "duplicate random field rule"
             );
             ensure!(rule.range.valid(), "invalid random range");
+        }
+        for rule in &self.random {
+            if let Some(linked) = &rule.same_as {
+                ensure!(
+                    linked != &rule.name
+                        && self
+                            .random
+                            .iter()
+                            .any(|other| &other.name == linked && other.same_as.is_none()),
+                    "random rule {} same_as must name another random rule without same_as",
+                    rule.name
+                );
+            }
         }
         for (name, reason, opcode, path, character) in self
             .identities
@@ -481,6 +498,7 @@ struct Comparator<'a> {
     expected_guids: BTreeMap<u64, u64>,
     actual_guids: BTreeMap<u64, u64>,
     used_random: BTreeSet<usize>,
+    random_values: Vec<(usize, Location, Field, Field)>,
     identities: BTreeMap<(usize, Option<String>, u64), u64>,
     reverse_identities: BTreeMap<(usize, Option<String>, u64), u64>,
     used_identities: BTreeSet<usize>,
@@ -901,6 +919,8 @@ impl Comparator<'_> {
                     .map_or(true, |id| location.character.as_ref() == Some(id))
         }) {
             self.used_random.insert(index);
+            self.random_values
+                .push((index, location.clone(), expected.clone(), actual.clone()));
             if !rule.range.contains(expected) || !rule.range.contains(actual) {
                 self.difference(
                     location,
@@ -1796,6 +1816,7 @@ fn comparator(rules: &EquivalenceRules, recorded_at: (u64, u64)) -> Comparator<'
         expected_guids: BTreeMap::new(),
         actual_guids: BTreeMap::new(),
         used_random: BTreeSet::new(),
+        random_values: Vec::new(),
         identities: BTreeMap::new(),
         reverse_identities: BTreeMap::new(),
         used_identities: BTreeSet::new(),
@@ -1962,6 +1983,12 @@ pub(crate) fn compare_with_rules(
             Some(ClientPacket::BankerActivate {
                 target: Target::Fixture(id),
             }) => (id, 440),
+            Some(ClientPacket::Loot {
+                target: Target::Fixture(id),
+            }) => (id, 352),
+            Some(ClientPacket::LootRelease {
+                target: Target::Fixture(id),
+            }) => (id, 353),
             Some(ClientPacket::QuestgiverStatus {
                 target: Target::Fixture(id),
             }) => (id, 387),
@@ -2090,6 +2117,11 @@ pub(crate) fn compare_with_rules(
                 .iter()
                 .find_map(|fixture| match fixture {
                     FixtureVerb::Creature {
+                        id: fixture_id,
+                        entry,
+                        ..
+                    }
+                    | FixtureVerb::CreatureCorpse {
                         id: fixture_id,
                         entry,
                         ..
@@ -2329,6 +2361,28 @@ pub(crate) fn compare_with_rules(
                 "random rule did not match a compared field",
                 None,
                 None,
+            );
+        }
+    }
+    let random_values = std::mem::take(&mut comparator.random_values);
+    for (index, location, expected, actual) in &random_values {
+        let rule = &rules.random[*index];
+        let Some(linked) = &rule.same_as else {
+            continue;
+        };
+        let linked = rules.random.iter().position(|other| &other.name == linked);
+        if !random_values.iter().any(|(other, other_location, e, a)| {
+            Some(*other) == linked
+                && other_location.character == location.character
+                && e == expected
+                && a == actual
+        }) {
+            comparator.difference(
+                location,
+                &rule.name,
+                "random value differs from the value its same_as rule matched",
+                Some(expected),
+                Some(actual),
             );
         }
     }
