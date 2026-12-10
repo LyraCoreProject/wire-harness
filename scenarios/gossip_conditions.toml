@@ -1,0 +1,95 @@
+schema_version = 3
+id = "gossip_conditions"
+behavior = "gossip_conditions"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Gossipgate"
+race = "human"
+class = "warrior"
+level = 10
+at = { map = 1, x = 16200.0, y = 16500.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "warrior_trainer"
+entry = 914
+offset = 2.0
+
+[[fixtures]]
+verb = "creature"
+id = "priest_trainer"
+entry = 5484
+offset = -2.0
+
+# A level 10 warrior meets both conditions: warrior greeting, training and talent options.
+[[steps]]
+id = "met_conditions"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "warrior_trainer" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 1216 }, count = 1 },
+  { opcode = 381, path = ["options", "1", "index"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
+
+# The class and level gated option opens menu 4461.
+[[steps]]
+id = "conditional_option"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "warrior_trainer" }, index = 1 }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 5673 }, count = 1 },
+]
+
+# Its option closes the window and asks to confirm the talent reset.
+[[steps]]
+id = "option_result"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "warrior_trainer" }, index = 0 }
+[steps.checkpoint]
+window_ms = 500
+replies = [382, 682]
+expect = [
+  { opcode = 682, path = ["cost"], value = { type = "unsigned", value = 10000 }, count = 1 },
+]
+
+# A priest trainer shows a warrior its other greeting and no options.
+[[steps]]
+id = "unmet_conditions"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "priest_trainer" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 4434 }, count = 1 },
+]
+
+# Refusal: the hidden training option cannot be selected.
+[[steps]]
+id = "hidden_option"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "priest_trainer" }, index = 0 }
+[steps.checkpoint]
+window_ms = 500
+replies = []
+
+[[rules.data_fields]]
+name = "world_text_381_option_0"
+reason = "Tier 1 authors fixture menu text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 381
+path = ["options", "0", "text"]
+
+[[rules.data_fields]]
+name = "world_text_381_option_1"
+reason = "Tier 1 authors fixture menu text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 381
+path = ["options", "1", "text"]
