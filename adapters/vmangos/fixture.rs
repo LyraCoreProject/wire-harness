@@ -148,7 +148,8 @@ impl FixtureAdapter for Adapter {
                 }
                 FixtureVerb::Creature { .. }
                 | FixtureVerb::CreatureCorpse { .. }
-                | FixtureVerb::Gameobject { .. } => (),
+                | FixtureVerb::Gameobject { .. }
+                | FixtureVerb::Pet { .. } => (),
                 FixtureVerb::Character { .. } => anyhow::bail!("duplicate Character fixture"),
             }
         }
@@ -196,6 +197,31 @@ impl FixtureAdapter for Adapter {
             self.1.push(guid);
             bindings.insert(id.clone(), guid);
         }
+        for verb in &fixtures[1..] {
+            let FixtureVerb::Pet { entry } = verb else {
+                continue;
+            };
+            command(gm, position_command(at, PET_BEAST_OFFSET))?;
+            drain(gm, &mut client)?;
+            let before = client.seen_guids.clone();
+            command(gm, format!(".npc spawn add {entry}"))?;
+            let beast =
+                super::new_creature(&mut client, &before, *entry, &at.offset(PET_BEAST_OFFSET))?;
+            self.1.push(beast);
+            gm.set_selection(client.self_guid)?;
+            drain(gm, &mut client)?;
+            command(gm, spell_command(INSTANT_TAME_SPELL))?;
+            drain(gm, &mut client)?;
+            tame(&mut client, beast)?;
+            // The tamed spawn stays saved in the world database and would return later.
+            command(gm, delete_command(beast))?;
+            drain(gm, &mut client)?;
+            self.1.pop();
+            gm.set_selection(client.self_guid)?;
+            drain(gm, &mut client)?;
+            command(gm, format!(".unlearn {INSTANT_TAME_SPELL}"))?;
+            drain(gm, &mut client)?;
+        }
         drop(client);
 
         let mut prepared = super::reconnect_checked(&self.0, fixture)?;
@@ -204,6 +230,7 @@ impl FixtureAdapter for Adapter {
         super::verify_spell_fixtures(&mut prepared, fixtures)?;
         super::verify_corpse_fixtures(&mut prepared, fixtures, &bindings)?;
         super::verify_gameobject_fixtures(&mut prepared, fixtures, &bindings)?;
+        super::verify_pet_fixture(&mut prepared, fixtures)?;
         prepared.fixtures = bindings;
         Ok(prepared)
     }
@@ -295,6 +322,37 @@ fn names_removed(packet: &wire_client::decode::Packet, guid: u64) -> bool {
                         if guids.contains(&Field::Guid(guid)))))),
         _ => false,
     }
+}
+
+/// The effect Tame Beast casts when its channel ends. It tames its target at once.
+const INSTANT_TAME_SPELL: u32 = 13481;
+/// Where the beast of a pet fixture stands to be tamed, in yards ahead of the Character.
+const PET_BEAST_OFFSET: f32 = 3.0;
+
+/// The Character tames `beast` and waits for its new pet bar.
+fn tame(client: &mut WireClient, beast: u64) -> Result<()> {
+    use wire_client::scenario::{ClientPacket, Target};
+    let cast = ClientPacket::CastSpell {
+        target: Some(Target::Fixture("beast".into())),
+        spell_id: INSTANT_TAME_SPELL,
+    };
+    let (opcode, body) = cast.encode(
+        client.self_guid,
+        &std::collections::BTreeMap::from([("beast".to_owned(), beast)]),
+    )?;
+    client.send_raw(opcode, &body)?;
+    client.set_recv_timeout(Duration::from_millis(100))?;
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < deadline {
+        match client.recv_raw() {
+            Ok((0x0179, body)) if body.len() > 8 => return Ok(()),
+            Ok((0x0173, body)) => anyhow::bail!("taming the pet fixture failed: reason {body:?}"),
+            Ok(_) => (),
+            Err(error) if is_read_timeout(&error) => (),
+            Err(error) => return Err(error),
+        }
+    }
+    anyhow::bail!("the Character never tamed its pet fixture")
 }
 
 fn item_command(entry: u32, count: u32) -> String {
@@ -561,6 +619,42 @@ mod tests {
                 ".namego Looter".to_owned(),
             ]
         );
+    }
+
+    #[test]
+    fn pet_fixture_check_needs_the_bar_and_the_create_of_the_entry() {
+        use wire_client::decode::{Field, Packet};
+        use wire_client::scenario::{Observation, Stream};
+        let observation = |opcode, field: &str, value| Observation {
+            character: None,
+            received_after_ms: None,
+            checkpoint: "opening".into(),
+            stream: Stream::Opening,
+            packet: Packet {
+                opcode,
+                fields: [(field.to_owned(), value)].into(),
+            },
+        };
+        let pet = 0xF140_0000_0100_0001;
+        let bar = |guid| observation(0x0179, "guid", Field::Guid(guid));
+        assert_eq!(super::super::pet_bar_guid(&bar(pet)), Some(pet));
+        assert_eq!(super::super::pet_bar_guid(&bar(0)), None);
+        let values = [("field_3".to_owned(), Field::Unsigned(299))].into();
+        let create = observation(
+            0x00a9,
+            "objects",
+            Field::List(vec![Field::Object(
+                [
+                    ("guid".to_owned(), Field::Guid(pet)),
+                    ("kind".to_owned(), Field::Unsigned(3)),
+                    ("values".to_owned(), Field::Object(values)),
+                ]
+                .into(),
+            )]),
+        );
+        assert!(super::super::pet_created(&create, pet, 299));
+        assert!(!super::super::pet_created(&create, pet, 1979));
+        assert!(!super::super::pet_created(&create, pet + 1, 299));
     }
 
     #[test]

@@ -538,6 +538,22 @@ fn quest_fixtures_reject_invalid_entries_states_and_duplicates() {
 }
 
 #[test]
+fn pet_fixtures_need_one_hunter_and_a_nonzero_entry() {
+    let text = include_str!("../scenarios/pet_commands.toml");
+    assert!(Scenario::parse(text).is_ok());
+    for invalid in [
+        text.replace("entry = 299", "entry = 0"),
+        text.replace(r#"class = "hunter""#, r#"class = "warrior""#),
+        text.replace(
+            "entry = 299",
+            "entry = 299\n\n[[fixtures]]\nverb = \"pet\"\nentry = 299",
+        ),
+    ] {
+        assert!(Scenario::parse(&invalid).is_err());
+    }
+}
+
+#[test]
 fn quest_log_requests_encode_slots_in_wire_order() {
     use wire_client::scenario::ClientPacket;
     let fixtures = Default::default();

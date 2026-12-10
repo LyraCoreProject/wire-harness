@@ -107,6 +107,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/character_progression.json"),
     },
     Entry {
+        id: "charm",
+        scenario: include_str!("../scenarios/charm.toml"),
+        trace: include_str!("../traces/charm.json"),
+    },
+    Entry {
         id: "chat_emotes",
         scenario: include_str!("../scenarios/chat_emotes.toml"),
         trace: include_str!("../traces/chat_emotes.json"),
@@ -227,6 +232,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/home_binding.json"),
     },
     Entry {
+        id: "hunter_pet_rename",
+        scenario: include_str!("../scenarios/hunter_pet_rename.toml"),
+        trace: include_str!("../traces/hunter_pet_rename.json"),
+    },
+    Entry {
         id: "instance_reset",
         scenario: include_str!("../scenarios/instance_reset.toml"),
         trace: include_str!("../traces/instance_reset.json"),
@@ -332,9 +342,19 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/party_status.json"),
     },
     Entry {
+        id: "pet_commands",
+        scenario: include_str!("../scenarios/pet_commands.toml"),
+        trace: include_str!("../traces/pet_commands.json"),
+    },
+    Entry {
         id: "pet_debug_controls",
         scenario: include_str!("../scenarios/pet_debug_controls.toml"),
         trace: include_str!("../traces/pet_debug_controls.json"),
+    },
+    Entry {
+        id: "pet_stables",
+        scenario: include_str!("../scenarios/pet_stables.toml"),
+        trace: include_str!("../traces/pet_stables.json"),
     },
     Entry {
         id: "portal_entry",
@@ -380,6 +400,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "readable_pages",
         scenario: include_str!("../scenarios/readable_pages.toml"),
         trace: include_str!("../traces/readable_pages.json"),
+    },
+    Entry {
+        id: "skill_unlearning",
+        scenario: include_str!("../scenarios/skill_unlearning.toml"),
+        trace: include_str!("../traces/skill_unlearning.json"),
     },
     Entry {
         id: "spell_cast_channel",
@@ -467,6 +492,11 @@ pub const ENTRIES: &[Entry] = &[
             "../scenarios/generated/two_character_visibility__opposite_faction.toml"
         ),
         trace: include_str!("../traces/two_character_visibility__opposite_faction.json"),
+    },
+    Entry {
+        id: "unavailable_pet_controls",
+        scenario: include_str!("../scenarios/unavailable_pet_controls.toml"),
+        trace: include_str!("../traces/unavailable_pet_controls.json"),
     },
     Entry {
         id: "vendor_offers",
