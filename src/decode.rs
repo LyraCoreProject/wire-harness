@@ -552,6 +552,9 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             }
             fields.insert("cooldowns".into(), Field::List(cooldowns));
         }
+        0x012b => {
+            fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
+        }
         0x024c => {
             fields.insert("caster".into(), body.packed_guid()?);
             fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
@@ -590,6 +593,38 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                 Field::Guid(u64::from_le_bytes(body.bytes()?)),
             );
             fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
+        }
+        0x017d => {
+            fields.insert(
+                "guid".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+            fields.insert("text_id".into(), Field::Unsigned(body.u32()?.into()));
+            let count = body.u32()?;
+            ensure!(count <= 32, "invalid gossip option count");
+            let mut options = Vec::new();
+            for _ in 0..count {
+                let mut option = BTreeMap::new();
+                option.insert("index".into(), Field::Unsigned(body.u32()?.into()));
+                for name in ["icon", "coded"] {
+                    option.insert(name.into(), Field::Unsigned(body.u8()?.into()));
+                }
+                option.insert("text".into(), Field::Text(body.text()?));
+                options.push(Field::Object(option));
+            }
+            fields.insert("options".into(), Field::List(options));
+            let count = body.u32()?;
+            ensure!(count <= 32, "invalid gossip quest count");
+            let mut quests = Vec::new();
+            for _ in 0..count {
+                let mut quest = BTreeMap::new();
+                for name in ["entry", "icon", "level"] {
+                    quest.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+                }
+                quest.insert("title".into(), Field::Text(body.text()?));
+                quests.push(Field::Object(quest));
+            }
+            fields.insert("quests".into(), Field::List(quests));
         }
         0x017e => (),
         0x0183 => {
@@ -751,7 +786,7 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             fields.insert("victim".into(), body.packed_guid()?);
             fields.insert("dead".into(), Field::Unsigned(body.u32()?.into()));
         }
-        0x0301 => {
+        0x02fe..=0x0301 => {
             fields.insert("guid".into(), body.packed_guid()?);
             fields.insert("speed".into(), body.float()?);
         }
@@ -805,6 +840,53 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                     fields.insert("hit_needed".into(), body.float()?);
                 }
             }
+        }
+        0x0137 => {
+            fields.insert("slot".into(), Field::Unsigned(body.u8()?.into()));
+            fields.insert("duration".into(), Field::TimeMs(body.u32()?.into()));
+        }
+        0x0139 => {
+            fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
+            fields.insert("duration".into(), Field::TimeMs(body.u32()?.into()));
+        }
+        0x013a => {
+            fields.insert("duration".into(), Field::TimeMs(body.u32()?.into()));
+        }
+        0x024e => {
+            fields.insert("target".into(), body.packed_guid()?);
+            fields.insert("caster".into(), body.packed_guid()?);
+            fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
+            ensure!(body.u32()? == 1, "periodic aura log needs one record");
+            let aura = body.u32()?;
+            ensure!(aura == 3, "unsupported periodic aura");
+            fields.insert("aura".into(), Field::Unsigned(aura.into()));
+            for name in ["damage", "school", "absorbed"] {
+                fields.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+            }
+            fields.insert(
+                "resisted".into(),
+                Field::Signed(i32::from_le_bytes(body.bytes()?).into()),
+            );
+        }
+        0x0330 => {
+            fields.insert(
+                "caster".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+            fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
+            let count = body.u32()?;
+            ensure!(
+                count as usize <= body.0.len() / 8,
+                "invalid chain target count"
+            );
+            fields.insert(
+                "targets".into(),
+                Field::List(
+                    (0..count)
+                        .map(|_| Ok(Field::Guid(u64::from_le_bytes(body.bytes()?))))
+                        .collect::<Result<_>>()?,
+                ),
+            );
         }
         0x016e | 0x016f => {
             fields.insert("result".into(), Field::Unsigned(body.u32()?.into()));
@@ -987,6 +1069,62 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                 "guid".into(),
                 Field::Guid(u64::from_le_bytes(body.bytes()?)),
             );
+        }
+        0x01b1 => {
+            fields.insert(
+                "guid".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+            fields.insert("trainer_type".into(), Field::Unsigned(body.u32()?.into()));
+            let count = body.u32()?;
+            ensure!(
+                count <= 256 && count as usize <= body.0.len() / 38,
+                "invalid trainer offer count"
+            );
+            // Offers are keyed by spell so one offer's difference stays on that offer; "order"
+            // keeps the wire order.
+            let mut order = Vec::new();
+            let mut offers = BTreeMap::new();
+            for _ in 0..count {
+                let spell = body.u32()?;
+                order.push(Field::Unsigned(spell.into()));
+                let mut offer =
+                    BTreeMap::from([("state".into(), Field::Unsigned(body.u8()?.into()))]);
+                for name in ["cost", "profession_can_learn", "profession_first_rank"] {
+                    offer.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+                }
+                offer.insert("level".into(), Field::Unsigned(body.u8()?.into()));
+                for name in ["skill", "skill_value"] {
+                    offer.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+                }
+                offer.insert(
+                    "required_spells".into(),
+                    Field::List(
+                        (0..3)
+                            .map(|_| body.u32().map(|v| Field::Unsigned(v.into())))
+                            .collect::<Result<_>>()?,
+                    ),
+                );
+                ensure!(
+                    offers
+                        .insert(spell.to_string(), Field::Object(offer))
+                        .is_none(),
+                    "duplicate trainer offer"
+                );
+            }
+            fields.insert("order".into(), Field::List(order));
+            fields.insert("offers".into(), Field::Object(offers));
+            fields.insert("greeting".into(), Field::Text(body.text()?));
+        }
+        0x01b3 | 0x01b4 => {
+            fields.insert(
+                "guid".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+            fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
+            if opcode == 0x01b4 {
+                fields.insert("reason".into(), Field::Unsigned(body.u32()?.into()));
+            }
         }
         0x01b8 => {
             fields.insert(

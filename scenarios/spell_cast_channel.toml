@@ -1,0 +1,88 @@
+schema_version = 3
+id = "spell_cast_channel"
+behavior = "spell_cast_kinds"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "fixture_object_updates"
+reason = "Compare every update field of the Character and the fixture creatures, each field in its own order. vmangos puts their updates in one packet or in two."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Castchannel"
+race = "human"
+class = "priest"
+level = 60
+at = { map = 0, x = -1155.0, y = 1652.0, z = 54.1667, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 15407
+
+[[fixtures]]
+verb = "creature"
+id = "front"
+entry = 13838
+offset = 10.0
+
+[[fixtures]]
+verb = "creature"
+id = "behind"
+entry = 13838
+offset = -10.0
+
+[[steps]]
+id = "target_behind"
+send = { opcode = "CMSG_CAST_SPELL", target = { fixture = "behind" }, spell_id = 15407 }
+[steps.checkpoint]
+window_ms = 500
+replies = [304]
+expect = [
+  { opcode = 304, path = ["spell"], value = { type = "unsigned", value = 15407 }, count = 1 },
+  { opcode = 304, path = ["result"], value = { type = "unsigned", value = 2 }, count = 1 },
+  { opcode = 304, path = ["reason"], value = { type = "unsigned", value = 124 }, count = 1 },
+]
+
+[[steps]]
+id = "channel"
+send = { opcode = "CMSG_CAST_SPELL", target = { fixture = "front" }, spell_id = 15407 }
+[steps.checkpoint]
+window_ms = 4500
+replies = [305, 304, 306, 313, 314]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 816, stream = "chain_targets" },
+  { opcode = 590, stream = "periodic_log" },
+  { opcode = 766, stream = "target_run_speed" },
+  { opcode = 767, stream = "target_run_back_speed" },
+  { opcode = 768, stream = "target_swim_speed" },
+  { opcode = 316, stream = "target_reaction" },
+]
+expect = [
+  { opcode = 305, path = ["spell"], value = { type = "unsigned", value = 15407 }, count = 1 },
+  { opcode = 305, path = ["duration"], value = { type = "time_ms", value = 0 }, count = 1 },
+  { opcode = 313, path = ["duration"], value = { type = "time_ms", value = 3000 }, count = 1 },
+  { opcode = 314, path = ["duration"], value = { type = "time_ms", value = 0 }, count = 1 },
+  { opcode = 590, path = ["damage"], value = { type = "unsigned", value = 25 }, count = 3 },
+  { opcode = 590, path = ["school"], value = { type = "unsigned", value = 5 }, count = 3 },
+]
+
+[[rules.identities]]
+name = "target_guid_word"
+reason = "The struck totem's target repeats the server-assigned Character GUID word; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_16"]
+
+[[rules.identities]]
+name = "channel_object_guid_word"
+reason = "The low word of the channelled creature's allocated GUID differs between fixtures; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_20"]
