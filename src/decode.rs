@@ -2314,6 +2314,83 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                 fields.insert(name.into(), Field::Unsigned(body.u32()?.into()));
             }
         }
+        0x0053 => {
+            fields.insert("pet_number".into(), Field::Unsigned(body.u32()?.into()));
+            fields.insert("name".into(), Field::Text(body.text()?));
+            fields.insert(
+                "name_timestamp".into(),
+                Field::WallClockMs(u64::from(body.u32()?) * 1000),
+            );
+        }
+        0x0159 => {
+            fields.insert("guid".into(), body.packed_guid()?);
+            fields.insert("enabled".into(), Field::Unsigned(body.u8()?.into()));
+        }
+        // vmangos sends no body.
+        0x0178 => (),
+        // A pet bar, a charm bar, a possess bar, or the empty GUID that removes the bar.
+        0x0179 => {
+            let guid = u64::from_le_bytes(body.bytes()?);
+            fields.insert("guid".into(), Field::Guid(guid));
+            if guid != 0 {
+                fields.insert("duration".into(), Field::TimeMs(body.u32()?.into()));
+                for name in ["react", "command", "unused", "bar_flags"] {
+                    fields.insert(name.into(), Field::Unsigned(body.u8()?.into()));
+                }
+                let mut buttons = Vec::new();
+                for _ in 0..10 {
+                    buttons.push(Field::Unsigned(body.u32()?.into()));
+                }
+                fields.insert("buttons".into(), Field::List(buttons));
+                let count = body.u8()?;
+                let mut spells = Vec::new();
+                for _ in 0..count {
+                    spells.push(Field::Unsigned(body.u32()?.into()));
+                }
+                fields.insert("spells".into(), Field::List(spells));
+                // vmangos writes a u16 count and a u32 spell id, whatever the client build.
+                let count = u16::from_le_bytes(body.bytes()?);
+                ensure!(count <= 256, "invalid pet cooldown count");
+                let mut cooldowns = Vec::new();
+                for _ in 0..count {
+                    let spell = Field::Unsigned(body.u32()?.into());
+                    let category = Field::Unsigned(u16::from_le_bytes(body.bytes()?).into());
+                    cooldowns.push(Field::Object(BTreeMap::from([
+                        ("spell".into(), spell),
+                        ("category".into(), category),
+                        ("cooldown".into(), Field::TimeMs(body.u32()?.into())),
+                        (
+                            "category_cooldown".into(),
+                            Field::TimeMs(body.u32()?.into()),
+                        ),
+                    ])));
+                }
+                fields.insert("cooldowns".into(), Field::List(cooldowns));
+            }
+        }
+        0x026f => {
+            fields.insert(
+                "guid".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+            let count = body.u8()?;
+            fields.insert("slots".into(), Field::Unsigned(body.u8()?.into()));
+            let mut pets = Vec::new();
+            for _ in 0..count {
+                let mut pet = BTreeMap::new();
+                for name in ["pet_number", "entry", "level"] {
+                    pet.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+                }
+                pet.insert("name".into(), Field::Text(body.text()?));
+                pet.insert("loyalty".into(), Field::Unsigned(body.u32()?.into()));
+                pet.insert("slot".into(), Field::Unsigned(body.u8()?.into()));
+                pets.push(Field::Object(pet));
+            }
+            fields.insert("pets".into(), Field::List(pets));
+        }
+        0x0273 | 0x02c6 => {
+            fields.insert("result".into(), Field::Unsigned(body.u8()?.into()));
+        }
         _ if party_and_guild(opcode, &mut body, &mut fields)? => (),
         _ if trade_mail_and_auction(opcode, &mut body, &mut fields)? => (),
         _ if raid_stone_and_ticket(opcode, &mut body, &mut fields)? => (),

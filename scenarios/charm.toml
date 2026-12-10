@@ -1,0 +1,128 @@
+schema_version = 3
+id = "charm"
+behavior = "charm"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "per_object_fields"
+reason = "Compare every update field of every object, each field in its own order. vmangos puts their updates in one packet or in two."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Mindbender"
+race = "dwarf"
+class = "priest"
+level = 60
+at = { map = 1, x = 16000.0, y = 14400.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 605
+
+[[fixtures]]
+verb = "creature"
+id = "subject"
+entry = 1578
+offset = 10.0
+
+[[fixtures]]
+verb = "creature"
+id = "veteran"
+entry = 10956
+offset = 25.0
+
+[[steps]]
+id = "too_high"
+send = { opcode = "CMSG_CAST_SPELL", target = { fixture = "veteran" }, spell_id = 605 }
+[steps.checkpoint]
+window_ms = 600
+replies = [304]
+expect = [
+  { opcode = 304, path = ["spell"], value = { type = "unsigned", value = 605 }, count = 1 },
+]
+
+[[steps]]
+id = "control"
+send = { opcode = "CMSG_CAST_SPELL", target = { fixture = "subject" }, spell_id = 605 }
+[steps.checkpoint]
+window_ms = 4500
+replies = [305, 304, 306, 313, 377, 345]
+broadcasts = [{ opcode = 169, stream = "values" }, { opcode = 311, stream = "aura_duration" }, { opcode = 781, stream = "run_mode" }, { opcode = 816, stream = "chain_targets" }]
+expect = [
+  { opcode = 304, path = ["result"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps]]
+id = "dismiss"
+send = { opcode = "CMSG_PET_ACTION", data = 117440515 }
+[steps.checkpoint]
+window_ms = 600
+replies = [345, 345, 377]
+broadcasts = [{ opcode = 169, stream = "values" }, { opcode = 314, stream = "channel" }, { opcode = 678, stream = "spell_failed_other" }, { opcode = 226, stream = "run_speed" }]
+expect = [
+  { opcode = 377, path = ["guid"], value = { type = "guid", value = 0 }, count = 1 },
+]
+
+[[rules.unexpected_packets]]
+name = "freed_movement"
+reason = "The freed creature turns on the Priest; its chase and attack are not part of the dismissal."
+checkpoint = "dismiss"
+opcode = 221
+subject_guid_high = 61744
+
+[[rules.unexpected_packets]]
+name = "freed_reaction"
+reason = "The freed creature turns on the Priest; its chase and attack are not part of the dismissal."
+checkpoint = "dismiss"
+opcode = 316
+
+[[rules.unexpected_packets]]
+name = "freed_attack"
+reason = "The freed creature turns on the Priest; its chase and attack are not part of the dismissal."
+checkpoint = "dismiss"
+opcode = 323
+
+[[rules.identities]]
+name = "charmed_by_guid_word"
+reason = "The charmed creature names the Priest by the Character's server-assigned GUID word. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_10"]
+
+[[rules.identities]]
+name = "freed_target_word"
+reason = "The freed creature targets the Priest by the Character's server-assigned GUID word. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_16"]
+
+[[rules.identities]]
+name = "farsight_guid_word"
+reason = "The Priest's farsight field holds the creature's server-assigned GUID word. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_712"]
+
+[[rules.identities]]
+name = "charm_field_word"
+reason = "The Priest's charm field holds the creature's server-assigned GUID word. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
+
+[[rules.identities]]
+name = "channel_object_word"
+reason = "The Priest's channel object field holds the creature's server-assigned GUID word. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_20"]
+
+[[rules.unexpected_packets]]
+name = "charmed_follow_movement"
+reason = "The controlled creature runs to the Priest, and how many spline updates that takes depends on timing. The charm fields and the pet bar are compared."
+checkpoint = "control"
+opcode = 221
+subject_guid_high = 61744

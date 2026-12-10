@@ -67,6 +67,10 @@ pub enum FixtureVerb {
     Money {
         copper: u32,
     },
+    /// A Hunter pet tamed from a creature of `entry`, out beside the Character at its final login.
+    Pet {
+        entry: u32,
+    },
     Item {
         id: String,
         entry: u32,
@@ -740,6 +744,33 @@ pub enum ClientPacket {
     },
     #[serde(rename = "CMSG_CANCEL_CAST")]
     CancelCast { spell_id: u32 },
+    #[serde(rename = "MSG_LIST_STABLED_PETS")]
+    ListStabledPets { target: Target },
+    #[serde(rename = "CMSG_STABLE_PET")]
+    StablePet { target: Target },
+    /// Names the pet number of the last pet bar the Character received.
+    #[serde(rename = "CMSG_UNSTABLE_PET")]
+    UnstablePet { target: Target },
+    #[serde(rename = "CMSG_BUY_STABLE_SLOT")]
+    BuyStableSlot { target: Target },
+    /// `data` is the packed action button; the victim is `target`, or none.
+    #[serde(rename = "CMSG_PET_ACTION")]
+    PetAction {
+        #[serde(default)]
+        target: Option<Target>,
+        data: u32,
+    },
+    /// One button change, or two that swap.
+    #[serde(rename = "CMSG_PET_SET_ACTION")]
+    PetSetAction { buttons: Vec<PetButton> },
+    #[serde(rename = "CMSG_PET_RENAME")]
+    PetRename { name: String },
+    #[serde(rename = "CMSG_PET_NAME_QUERY")]
+    PetNameQuery,
+    #[serde(rename = "CMSG_REQUEST_PET_INFO")]
+    RequestPetInfo,
+    #[serde(rename = "CMSG_UNLEARN_SKILL")]
+    UnlearnSkill { skill: u32 },
     #[serde(rename = "CMSG_BUY_BANK_SLOT")]
     BuyBankSlot { target: Target },
 }
@@ -751,6 +782,18 @@ pub const GUILD_ID_HANDLE: &str = "guild_id";
 pub const MAIL_ID_HANDLE: &str = "mail_id";
 pub const MAIL_TEXT_HANDLE: &str = "mail_text_id";
 pub const PETITION_ID_HANDLE: &str = "petition_id";
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PetButton {
+    pub position: u32,
+    pub data: u32,
+}
+
+/// Bindings for the pet or charm the Character controls. The colon keeps them apart from
+/// fixture ids.
+pub const PET_GUID: &str = "pet:guid";
+pub const PET_NUMBER: &str = "pet:number";
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -992,6 +1035,7 @@ impl Scenario {
             send.validate_text()?;
             send.validate_unhandled()?;
             send.validate_movement()?;
+            send.validate_pet()?;
             ensure!(
                 !checkpoint.silent || send.may_be_silent(),
                 "a silent checkpoint needs a request that is ordered with the barrier"
@@ -1018,7 +1062,10 @@ impl Scenario {
                     !checkpoint.expect.is_empty()
                         || send.may_go_unanswered()
                         || send.replies_vary()
-                        || empty_checkpoint(send, &checkpoint.replies, &checkpoint.broadcasts),
+                        || empty_checkpoint(send, &checkpoint.replies, &checkpoint.broadcasts)
+                        // An invalid name is refused with a reply that has no fields.
+                        || (matches!(send, ClientPacket::PetRename { .. })
+                            && !checkpoint.replies.is_empty()),
                     "request without a success reply needs a checkpoint assertion"
                 );
             }
@@ -1285,6 +1332,10 @@ impl Scenario {
                     !matches!(send, ClientPacket::Unhandled { .. }),
                     "an unhandled request needs a schema 3 silent checkpoint"
                 );
+                ensure!(
+                    !send.needs_pet(),
+                    "only a schema 3 scenario can address its pet"
+                );
                 if let Some(Target::NamedCharacter(id)) = send.target() {
                     ensure!(ids.contains(id), "request names an unknown Character");
                 }
@@ -1533,6 +1584,7 @@ fn validate_fixtures(fixtures: &[FixtureVerb]) -> Result<(BTreeSet<String>, BTre
     let mut fixture_ids = BTreeSet::new();
     let mut nodes = BTreeSet::new();
     let mut money = false;
+    let mut pet = false;
     let mut quests = BTreeSet::new();
     let mut spells = BTreeSet::new();
     let mut items = BTreeSet::new();
@@ -1569,6 +1621,13 @@ fn validate_fixtures(fixtures: &[FixtureVerb]) -> Result<(BTreeSet<String>, BTre
                     "duplicate or overflowing money fixture"
                 );
                 money = true;
+            }
+            FixtureVerb::Pet { entry } => {
+                ensure!(
+                    !pet && *entry != 0 && class == "hunter",
+                    "a pet fixture needs one Hunter and a nonzero entry"
+                );
+                pet = true;
             }
             FixtureVerb::KnownFlightNode { node_id } => {
                 ensure!(
@@ -1718,6 +1777,11 @@ impl ClientPacket {
     ///   returns before it touches the Character.
     /// - `CMSG_BUG` is `STATUS_NEVER` and `PACKET_PROCESS_MAP` (`Opcodes.cpp:543`): the session
     ///   drops it unhandled.
+    /// - `CMSG_PET_SET_ACTION` (`Opcodes.cpp:455`) and `CMSG_UNLEARN_SKILL` (`Opcodes.cpp:605`)
+    ///   are `PACKET_PROCESS_MAP`. A pet bar change never answers; a refused unlearn only reports
+    ///   to Game Masters. An accepted unlearn changes fields, so it takes assertions instead.
+    /// - `CMSG_PET_RENAME` (`Opcodes.cpp:458`) is map-queued, and its refusal of a pet already
+    ///   renamed returns before it writes anything.
     ///
     /// `CMSG_NPC_TEXT_QUERY` is not here: it is `PACKET_PROCESS_DB_QUERY` (`Opcodes.cpp:468`),
     /// another queue, so the barrier reply proves nothing about it. The queue alone is not enough:
@@ -1732,6 +1796,9 @@ impl ClientPacket {
                 | Self::GossipHello { .. }
                 | Self::GossipSelectOption { .. }
                 | Self::StandStateChange { .. }
+                | Self::PetSetAction { .. }
+                | Self::PetRename { .. }
+                | Self::UnlearnSkill { .. }
         )
     }
 
@@ -1840,6 +1907,7 @@ impl ClientPacket {
             | Self::GuildAddRank { name }
             | Self::PetitionBuy { name, .. }
             | Self::PetitionRename { name }
+            | Self::PetRename { name }
             | Self::CharCreate { name, .. }
             | Self::CharRename { name, .. } => text(name)?,
             // Account data is a client settings file: several lines, and empty clears it.
@@ -1881,6 +1949,28 @@ impl ClientPacket {
                 text(note)?;
             }
             _ => (),
+        }
+        Ok(())
+    }
+
+    /// Whether the request is built from the Character's pet bar.
+    fn needs_pet(&self) -> bool {
+        matches!(
+            self,
+            Self::UnstablePet { .. }
+                | Self::PetAction { .. }
+                | Self::PetSetAction { .. }
+                | Self::PetRename { .. }
+                | Self::PetNameQuery
+        )
+    }
+
+    fn validate_pet(&self) -> Result<()> {
+        if let Self::PetSetAction { buttons } = self {
+            ensure!(
+                (1..=2).contains(&buttons.len()),
+                "a pet bar request changes one or two buttons"
+            );
         }
         Ok(())
     }
@@ -2099,6 +2189,16 @@ impl ClientPacket {
             | Self::PetitionDecline
             | Self::OfferPetition { .. }
             | Self::PetitionRename { .. } => None,
+            Self::ListStabledPets { .. } => Some(0x026f),
+            Self::StablePet { .. } | Self::UnstablePet { .. } | Self::BuyStableSlot { .. } => {
+                Some(0x0273)
+            }
+            Self::PetNameQuery => Some(0x0053),
+            Self::RequestPetInfo => Some(0x0179),
+            Self::PetAction { .. }
+            | Self::PetSetAction { .. }
+            | Self::PetRename { .. }
+            | Self::UnlearnSkill { .. } => None,
         }
     }
 
@@ -2235,8 +2335,14 @@ impl ClientPacket {
             | Self::GmTicketGetTicket
             | Self::GmTicketDeleteTicket
             | Self::GmTicketSystemStatus
-            | Self::Bug { .. } => None,
+            | Self::Bug { .. }
+            | Self::PetSetAction { .. }
+            | Self::PetRename { .. }
+            | Self::PetNameQuery
+            | Self::RequestPetInfo
+            | Self::UnlearnSkill { .. } => None,
             Self::CastSpell { target, .. }
+            | Self::PetAction { target, .. }
             | Self::TextEmote { target, .. }
             | Self::LootMethod { target, .. }
             | Self::RaidTargetUpdate { target, .. } => target.as_ref(),
@@ -2274,6 +2380,10 @@ impl ClientPacket {
             | Self::GossipHello { target }
             | Self::GossipSelectOption { target, .. }
             | Self::NpcTextQuery { target, .. }
+            | Self::ListStabledPets { target }
+            | Self::StablePet { target }
+            | Self::UnstablePet { target }
+            | Self::BuyStableSlot { target }
             | Self::ActivateTaxi { target, .. }
             | Self::GroupUninviteGuid { target }
             | Self::GroupSetLeader { target }
@@ -2372,6 +2482,16 @@ impl ClientPacket {
         fixtures: &BTreeMap<String, u64>,
         characters: &BTreeMap<String, u64>,
     ) -> Result<(u32, Vec<u8>)> {
+        let pet = || {
+            fixtures
+                .get(PET_GUID)
+                .copied()
+                .context("the Character has received no pet bar")
+        };
+        let pet_number = || -> Result<u32> {
+            let number = fixtures.get(PET_NUMBER).context("unbound pet number")?;
+            Ok(u32::try_from(*number)?)
+        };
         let guid = match self.target() {
             None => 0,
             Some(Target::Character) => character_guid,
@@ -2975,6 +3095,41 @@ impl ClientPacket {
                 (0x017f, body)
             }
             Self::BuyBankSlot { .. } => (0x01b9, guid.to_le_bytes().to_vec()),
+            Self::ListStabledPets { .. } => (0x026f, guid.to_le_bytes().to_vec()),
+            Self::StablePet { .. } => (0x0270, guid.to_le_bytes().to_vec()),
+            Self::UnstablePet { .. } => {
+                let mut body = guid.to_le_bytes().to_vec();
+                body.extend(pet_number()?.to_le_bytes());
+                (0x0271, body)
+            }
+            Self::BuyStableSlot { .. } => (0x0272, guid.to_le_bytes().to_vec()),
+            Self::PetSetAction { buttons } => {
+                let mut body = pet()?.to_le_bytes().to_vec();
+                for button in buttons {
+                    body.extend(button.position.to_le_bytes());
+                    body.extend(button.data.to_le_bytes());
+                }
+                (0x0174, body)
+            }
+            Self::PetAction { data, .. } => {
+                let mut body = pet()?.to_le_bytes().to_vec();
+                body.extend(data.to_le_bytes());
+                body.extend(guid.to_le_bytes());
+                (0x0175, body)
+            }
+            Self::PetRename { name } => {
+                let mut body = pet()?.to_le_bytes().to_vec();
+                body.extend(name.as_bytes());
+                body.push(0);
+                (0x0177, body)
+            }
+            Self::PetNameQuery => {
+                let mut body = pet_number()?.to_le_bytes().to_vec();
+                body.extend(pet()?.to_le_bytes());
+                (0x0052, body)
+            }
+            Self::RequestPetInfo => (0x0279, vec![]),
+            Self::UnlearnSkill { skill } => (0x0202, skill.to_le_bytes().to_vec()),
             Self::ActivateTaxi {
                 source,
                 destination,
