@@ -110,6 +110,14 @@ fn reducer_calls(guid: u64, fixtures: &[FixtureVerb]) -> Vec<(&'static str, serd
             FixtureVerb::CreatureCorpse { entry, offset, .. } => {
                 vec![("debug_spawn_corpse_at_feet", json!([guid, entry, offset]))]
             }
+            // `debug_spawn_gameobject` takes an absolute position, faces north and invents a
+            // template when the entry has none. This needs a core revision with the reducer.
+            FixtureVerb::Gameobject { entry, offset, .. } => {
+                vec![(
+                    "debug_spawn_gameobject_at_feet",
+                    json!([guid, entry, offset]),
+                )]
+            }
         })
         .collect()
 }
@@ -125,7 +133,9 @@ impl FixtureAdapter for Adapter {
         for verb in fixtures.iter().filter(|verb| {
             !matches!(
                 verb,
-                FixtureVerb::Creature { .. } | FixtureVerb::CreatureCorpse { .. }
+                FixtureVerb::Creature { .. }
+                    | FixtureVerb::CreatureCorpse { .. }
+                    | FixtureVerb::Gameobject { .. }
             )
         }) {
             for (reducer, args) in reducer_calls(guid, std::slice::from_ref(verb)) {
@@ -138,7 +148,8 @@ impl FixtureAdapter for Adapter {
         let mut bindings = std::collections::BTreeMap::new();
         for verb in fixtures {
             let (FixtureVerb::Creature { id, entry, offset }
-            | FixtureVerb::CreatureCorpse { id, entry, offset }) = verb
+            | FixtureVerb::CreatureCorpse { id, entry, offset }
+            | FixtureVerb::Gameobject { id, entry, offset }) = verb
             else {
                 continue;
             };
@@ -146,10 +157,12 @@ impl FixtureAdapter for Adapter {
             for (reducer, args) in reducer_calls(guid, std::slice::from_ref(verb)) {
                 self.call(reducer, args)?;
             }
-            bindings.insert(
-                id.clone(),
-                super::new_creature(&mut client, &before, *entry, &at.offset(*offset))?,
-            );
+            let spawned = if matches!(verb, FixtureVerb::Gameobject { .. }) {
+                super::new_gameobject(&mut client, &before, *entry, &at.offset(*offset))?
+            } else {
+                super::new_creature(&mut client, &before, *entry, &at.offset(*offset))?
+            };
+            bindings.insert(id.clone(), spawned);
         }
         drop(client);
         let mut prepared = super::reconnect_checked(&self.invocation, fixture)?;
@@ -157,6 +170,7 @@ impl FixtureAdapter for Adapter {
         bindings.extend(super::verify_item_fixtures(&mut prepared, fixtures)?);
         super::verify_spell_fixtures(&mut prepared, fixtures)?;
         super::verify_corpse_fixtures(&mut prepared, fixtures, &bindings)?;
+        super::verify_gameobject_fixtures(&mut prepared, fixtures, &bindings)?;
         prepared.fixtures = bindings;
         Ok(prepared)
     }
@@ -169,6 +183,22 @@ impl FixtureAdapter for Adapter {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn gameobject_fixture_spawns_at_the_characters_offset() {
+        let fixtures = [FixtureVerb::Gameobject {
+            id: "gate".into(),
+            entry: 175611,
+            offset: 2.0,
+        }];
+        assert_eq!(
+            reducer_calls(17, &fixtures),
+            vec![(
+                "debug_spawn_gameobject_at_feet",
+                serde_json::json!([17, 175611, 2.0])
+            )]
+        );
+    }
 
     #[test]
     fn corpse_fixture_spawns_a_tagged_corpse_in_one_reducer_call() {
