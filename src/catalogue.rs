@@ -10,6 +10,11 @@ pub struct Entry {
 
 pub const ENTRIES: &[Entry] = &[
     Entry {
+        id: "active_mover",
+        scenario: include_str!("../scenarios/active_mover.toml"),
+        trace: include_str!("../traces/active_mover.json"),
+    },
+    Entry {
         id: "bank_slot_purchase",
         scenario: include_str!("../scenarios/bank_slot_purchase.toml"),
         trace: include_str!("../traces/bank_slot_purchase.json"),
@@ -30,6 +35,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "cast_and_interrupt",
         scenario: include_str!("../scenarios/cast_and_interrupt.toml"),
         trace: include_str!("../traces/cast_and_interrupt.json"),
+    },
+    Entry {
+        id: "character_movement",
+        scenario: include_str!("../scenarios/character_movement.toml"),
+        trace: include_str!("../traces/character_movement.json"),
     },
     Entry {
         id: "connection_identity",
@@ -62,6 +72,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/gossip_menu.json"),
     },
     Entry {
+        id: "instance_reset",
+        scenario: include_str!("../scenarios/instance_reset.toml"),
+        trace: include_str!("../traces/instance_reset.json"),
+    },
+    Entry {
         id: "legacy_macro_request",
         scenario: include_str!("../scenarios/legacy_macro_request.toml"),
         trace: include_str!("../traces/legacy_macro_request.json"),
@@ -72,14 +87,34 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/lottery_requests.json"),
     },
     Entry {
+        id: "map_and_trigger_rules",
+        scenario: include_str!("../scenarios/map_and_trigger_rules.toml"),
+        trace: include_str!("../traces/map_and_trigger_rules.json"),
+    },
+    Entry {
         id: "minigame_requests",
         scenario: include_str!("../scenarios/minigame_requests.toml"),
         trace: include_str!("../traces/minigame_requests.json"),
     },
     Entry {
+        id: "mount_flourish",
+        scenario: include_str!("../scenarios/mount_flourish.toml"),
+        trace: include_str!("../traces/mount_flourish.json"),
+    },
+    Entry {
+        id: "movement_receipts",
+        scenario: include_str!("../scenarios/movement_receipts.toml"),
+        trace: include_str!("../traces/movement_receipts.json"),
+    },
+    Entry {
         id: "pet_debug_controls",
         scenario: include_str!("../scenarios/pet_debug_controls.toml"),
         trace: include_str!("../traces/pet_debug_controls.json"),
+    },
+    Entry {
+        id: "portal_entry",
+        scenario: include_str!("../scenarios/portal_entry.toml"),
+        trace: include_str!("../traces/portal_entry.json"),
     },
     Entry {
         id: "quest_completion",
@@ -145,6 +180,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "trainer_purchases",
         scenario: include_str!("../scenarios/trainer_purchases.toml"),
         trace: include_str!("../traces/trainer_purchases.json"),
+    },
+    Entry {
+        id: "transport_movement",
+        scenario: include_str!("../scenarios/transport_movement.toml"),
+        trace: include_str!("../traces/transport_movement.json"),
     },
     Entry {
         id: "two_character_visibility",

@@ -1,0 +1,106 @@
+# The Characters stand 500 yd above open sea, at a point no other scenario uses.
+# Sprint forces a run speed on the Character. Nearby Characters learn it when the Character
+# acknowledges; a second acknowledgement of the same change is ignored.
+schema_version = 4
+id = "movement_receipts"
+behavior = "movement_receipts"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "Each recipient's own login and object updates are outside this check."
+all_characters = true
+creates_only = true
+packets = []
+
+[[rules.clocks]]
+name = "speed_clock"
+reason = "The relayed movement timestamp is the Reference Server's monotonic clock. Clock consistency is unchecked: single sample."
+opcode = 205
+path = ["timestamp"]
+tolerance_ms = 100
+
+[[characters]]
+id = "runner"
+fixtures = [{ verb = "character", name = "Sprinter", race = "human", class = "rogue", level = 10, at = { map = 1, x = 14300.0, y = 14500.0, z = 500.0, orientation = 0.0 } }, { verb = "spell", spell_id = 2983 }]
+
+[[characters]]
+id = "watcher"
+fixtures = [{ verb = "character", name = "Sprintwatch", race = "human", class = "warrior", level = 1, at = { map = 1, x = 14304.0, y = 14500.0, z = 500.0, orientation = 0.0 } }]
+
+[[steps]]
+id = "select"
+character = "runner"
+send = { opcode = "CMSG_SET_ACTIVE_MOVER", target = "character" }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "runner"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "sprint"
+character = "runner"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 2983 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "runner"
+replies = [305, 304, 306, 226, 311]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 226, path = ["speed"], value = { type = "float", value = 10.5 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 305, stream = "casting" }, { opcode = 306, stream = "casting" }, { opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "acknowledge"
+character = "runner"
+send = { opcode = "CMSG_FORCE_RUN_SPEED_CHANGE_ACK", movement = { x = 14300.0, y = 14500.0, z = 500.0, orientation = 0.0 } }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "runner"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 205, stream = "speed" }, { opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 205, path = ["speed"], value = { type = "float", value = 10.5 }, count = 1 },
+]
+
+[[steps]]
+id = "repeat"
+character = "runner"
+send = { opcode = "CMSG_FORCE_RUN_SPEED_CHANGE_ACK", movement = { x = 14300.0, y = 14500.0, z = 500.0, orientation = 0.0 } }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "runner"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 169, stream = "objects" }]

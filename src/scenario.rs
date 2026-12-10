@@ -159,9 +159,80 @@ pub enum SessionAction {
     Walk { to: Position, speed: f32 },
 }
 
+/// Where a movement packet says the mover is. The runner fills its timestamp when it sends it.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Movement {
+    pub x: f32,
+    pub y: f32,
+    pub z: f32,
+    pub orientation: f32,
+    /// Sets `MOVEFLAG_ONTRANSPORT` and adds the transport block.
+    #[serde(default)]
+    pub transport: Option<TransportOffset>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TransportOffset {
+    pub guid: u64,
+    pub x: f32,
+    pub y: f32,
+    pub z: f32,
+    pub orientation: f32,
+}
+
+impl Movement {
+    fn encode(&self, body: &mut Vec<u8>) {
+        let flags: u32 = if self.transport.is_some() {
+            0x0200_0000
+        } else {
+            0
+        };
+        body.extend(flags.to_le_bytes());
+        body.extend(0u32.to_le_bytes());
+        for value in [self.x, self.y, self.z, self.orientation] {
+            body.extend(value.to_le_bytes());
+        }
+        if let Some(transport) = &self.transport {
+            body.extend(transport.guid.to_le_bytes());
+            for value in [transport.x, transport.y, transport.z, transport.orientation] {
+                body.extend(value.to_le_bytes());
+            }
+        }
+        body.extend(0u32.to_le_bytes());
+    }
+
+    fn is_finite(&self) -> bool {
+        [self.x, self.y, self.z, self.orientation]
+            .into_iter()
+            .chain(
+                self.transport
+                    .iter()
+                    .flat_map(|t| [t.x, t.y, t.z, t.orientation]),
+            )
+            .all(f32::is_finite)
+    }
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(tag = "opcode", deny_unknown_fields)]
 pub enum ClientPacket {
+    #[serde(rename = "CMSG_AREATRIGGER")]
+    AreaTrigger { trigger_id: u32 },
+    /// Acknowledges the actor's last `SMSG_FORCE_RUN_SPEED_CHANGE`, echoing its counter and speed.
+    #[serde(rename = "CMSG_FORCE_RUN_SPEED_CHANGE_ACK")]
+    ForceRunSpeedChangeAck { movement: Movement },
+    #[serde(rename = "CMSG_MOUNTSPECIAL_ANIM")]
+    MountSpecialAnim,
+    #[serde(rename = "CMSG_MOVE_NOT_ACTIVE_MOVER")]
+    MoveNotActiveMover { target: Target, movement: Movement },
+    #[serde(rename = "CMSG_RESET_INSTANCES")]
+    ResetInstances,
+    #[serde(rename = "CMSG_SET_ACTIVE_MOVER")]
+    SetActiveMover { target: Target },
+    #[serde(rename = "MSG_MOVE_HEARTBEAT")]
+    MoveHeartbeat { movement: Movement },
     #[serde(rename = "CMSG_ATTACKSWING")]
     AttackSwing { target: Target },
     #[serde(rename = "CMSG_ATTACKSTOP")]
@@ -497,6 +568,7 @@ impl Scenario {
             send.validate_items(&self.fixtures)?;
             send.validate_gameobject_target(&self.fixtures)?;
             send.validate_unhandled()?;
+            send.validate_movement()?;
             ensure!(
                 !checkpoint.silent || send.may_be_silent(),
                 "a silent checkpoint needs a request that is ordered with the barrier"
@@ -521,14 +593,7 @@ impl Scenario {
             } else {
                 ensure!(
                     !checkpoint.expect.is_empty()
-                        || matches!(
-                            send,
-                            ClientPacket::QuestLogSwap { .. }
-                                | ClientPacket::QuestLogRemove { .. }
-                                | ClientPacket::QuestgiverQuery { .. }
-                                | ClientPacket::QuestgiverRequestReward { .. }
-                                | ClientPacket::QuestgiverChooseReward { .. }
-                        )
+                        || send.may_go_unanswered()
                         || refused_use(send, &checkpoint.replies, &checkpoint.broadcasts),
                     "request without a success reply needs a checkpoint assertion"
                 );
@@ -824,6 +889,7 @@ impl Scenario {
                     .context("step actor")?
                     .fixtures;
                 send.validate_items(actor_fixtures)?;
+                send.validate_movement()?;
                 send.validate_gameobject_target(actor_fixtures)?;
                 if let Some(reply) = send.reply_opcode() {
                     ensure!(
@@ -838,14 +904,7 @@ impl Scenario {
                     let capture = step.checkpoint.for_character(actor).unwrap();
                     ensure!(
                         !capture.expect.is_empty()
-                            || matches!(
-                                send,
-                                ClientPacket::QuestLogSwap { .. }
-                                    | ClientPacket::QuestLogRemove { .. }
-                                    | ClientPacket::QuestgiverQuery { .. }
-                                    | ClientPacket::QuestgiverRequestReward { .. }
-                                    | ClientPacket::QuestgiverChooseReward { .. }
-                            )
+                            || send.may_go_unanswered()
                             || refused_use(send, &capture.replies, &capture.broadcasts),
                         "request without a success reply needs a checkpoint assertion"
                     );
@@ -1223,6 +1282,13 @@ impl ClientPacket {
             Self::NameQuery { .. } => Some(0x0051),
             Self::GameobjUse { .. } => None,
             Self::LootMoney => Some(0x0165),
+            Self::AreaTrigger { .. }
+            | Self::ForceRunSpeedChangeAck { .. }
+            | Self::MountSpecialAnim
+            | Self::MoveNotActiveMover { .. }
+            | Self::ResetInstances
+            | Self::SetActiveMover { .. }
+            | Self::MoveHeartbeat { .. } => None,
             Self::LootRelease { .. } => Some(0x0161),
             Self::Loot { .. } | Self::AutostoreLootItem { .. } => None,
             Self::Unhandled { .. } => None,
@@ -1265,7 +1331,12 @@ impl ClientPacket {
             | Self::QuestLogRemove { .. }
             | Self::LootMoney
             | Self::AutostoreLootItem { .. }
-            | Self::CancelCast { .. } => None,
+            | Self::CancelCast { .. }
+            | Self::AreaTrigger { .. }
+            | Self::ForceRunSpeedChangeAck { .. }
+            | Self::MountSpecialAnim
+            | Self::ResetInstances
+            | Self::MoveHeartbeat { .. } => None,
             Self::CastSpell { target, .. } => target.as_ref(),
             Self::AttackSwing { target }
             | Self::NameQuery { target }
@@ -1293,8 +1364,59 @@ impl ClientPacket {
             | Self::GossipHello { target }
             | Self::GossipSelectOption { target, .. }
             | Self::NpcTextQuery { target, .. }
-            | Self::ActivateTaxi { target, .. } => Some(target),
+            | Self::ActivateTaxi { target, .. }
+            | Self::MoveNotActiveMover { target, .. }
+            | Self::SetActiveMover { target } => Some(target),
         }
+    }
+
+    /// Writes what only the run knows into an encoded body: a movement packet's client time and,
+    /// for a speed acknowledgement, the pending change's counter and speed.
+    pub fn finish(&self, body: &mut [u8], now_ms: u32, pending: Option<(u32, f32)>) -> Result<()> {
+        let time_at = match self {
+            Self::MoveHeartbeat { .. } => 4,
+            Self::MoveNotActiveMover { .. } => 12,
+            Self::ForceRunSpeedChangeAck { .. } => {
+                let (counter, speed) =
+                    pending.context("no run speed change is waiting for an acknowledgement")?;
+                let end = body.len();
+                body[8..12].copy_from_slice(&counter.to_le_bytes());
+                body[end - 4..].copy_from_slice(&speed.to_le_bytes());
+                16
+            }
+            _ => return Ok(()),
+        };
+        body[time_at..time_at + 4].copy_from_slice(&now_ms.to_le_bytes());
+        Ok(())
+    }
+
+    /// Requests whose success may leave the sender with no packet at all.
+    fn may_go_unanswered(&self) -> bool {
+        matches!(
+            self,
+            Self::AreaTrigger { .. }
+                | Self::ForceRunSpeedChangeAck { .. }
+                | Self::MountSpecialAnim
+                | Self::MoveNotActiveMover { .. }
+                | Self::MoveHeartbeat { .. }
+                | Self::QuestLogSwap { .. }
+                | Self::QuestLogRemove { .. }
+                | Self::QuestgiverQuery { .. }
+                | Self::QuestgiverRequestReward { .. }
+                | Self::QuestgiverChooseReward { .. }
+                | Self::ResetInstances
+                | Self::SetActiveMover { .. }
+        )
+    }
+
+    fn validate_movement(&self) -> Result<()> {
+        if let Self::ForceRunSpeedChangeAck { movement }
+        | Self::MoveNotActiveMover { movement, .. }
+        | Self::MoveHeartbeat { movement } = self
+        {
+            ensure!(movement.is_finite(), "movement values must be finite");
+        }
+        Ok(())
     }
 
     pub fn encode(
@@ -1323,6 +1445,28 @@ impl ClientPacket {
             ensure!(guid != 0, "target GUID must be nonzero");
         }
         Ok(match self {
+            Self::AreaTrigger { trigger_id } => (0x00b4, trigger_id.to_le_bytes().to_vec()),
+            Self::ForceRunSpeedChangeAck { movement } => {
+                // `finish` writes the counter and speed.
+                let mut body = character_guid.to_le_bytes().to_vec();
+                body.extend(0u32.to_le_bytes());
+                movement.encode(&mut body);
+                body.extend(0f32.to_le_bytes());
+                (0x00e3, body)
+            }
+            Self::MountSpecialAnim => (0x0171, vec![]),
+            Self::MoveNotActiveMover { movement, .. } => {
+                let mut body = guid.to_le_bytes().to_vec();
+                movement.encode(&mut body);
+                (0x02d1, body)
+            }
+            Self::ResetInstances => (0x031d, vec![]),
+            Self::SetActiveMover { .. } => (0x026a, guid.to_le_bytes().to_vec()),
+            Self::MoveHeartbeat { movement } => {
+                let mut body = Vec::new();
+                movement.encode(&mut body);
+                (0x00ee, body)
+            }
             Self::AttackSwing { .. } => (0x0141, guid.to_le_bytes().to_vec()),
             Self::AttackStop => (0x0142, vec![]),
             Self::Ping {

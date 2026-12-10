@@ -308,6 +308,16 @@ use catches a late update from a Refusal. `gameobject_interaction` opens an Iron
 away, refuses a gate 5.25 yards away and a second use of the open gate, which has no auto-close
 time, then opens a third gate as that barrier. The offsets pin reach to [4.75, 5.25) yards.
 
+Movement, area trigger and reset requests leave their sender without a reply, so their steps may
+declare none. A `movement` table gives `x`, `y`, `z`, `orientation` and an optional `transport`
+(`guid` and its own offset); the runner fills in the client time. `MSG_MOVE_HEARTBEAT`,
+`CMSG_MOVE_NOT_ACTIVE_MOVER` (`target` is the old mover) and `CMSG_FORCE_RUN_SPEED_CHANGE_ACK` take
+one. The acknowledgement echoes the counter and speed of the actor's last
+`SMSG_FORCE_RUN_SPEED_CHANGE`. The others are `CMSG_SET_ACTIVE_MOVER` (`target`),
+`CMSG_MOUNTSPECIAL_ANIM`, `CMSG_AREATRIGGER` (`trigger_id`) and
+`CMSG_RESET_INSTANCES`. A `reconnect` after a map transfer finishes it: the Reference Server
+completes a pending transfer at logout.
+
 ## Opening and checkpoints
 
 `[opening].window_ms` is 1 through 30,000 ms. The adapter retains frames from final player login
