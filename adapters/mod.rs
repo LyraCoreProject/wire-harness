@@ -699,9 +699,92 @@ fn verify_corpse_fixtures(
     Ok(())
 }
 
+/// Whether `observation` is a CREATE of `guid` as a gameobject of `entry`.
+fn gameobject_created(observation: &Observation, guid: u64, entry: u32) -> bool {
+    use wire_client::decode::Field;
+    let Some(Field::List(objects)) = observation.packet.fields.get("objects") else {
+        return false;
+    };
+    objects.iter().any(|object| {
+        let Field::Object(object) = object else {
+            return false;
+        };
+        object.get("guid") == Some(&Field::Guid(guid))
+            && matches!(object.get("kind"), Some(Field::Unsigned(2 | 3)))
+            && object.get("object_type") == Some(&Field::Unsigned(TYPEID_GAMEOBJECT))
+            && matches!(object.get("values"), Some(Field::Object(values))
+                if values.get("field_3") == Some(&Field::Unsigned(u64::from(entry))))
+    })
+}
+
+/// Each gameobject fixture is created for the Character at its final login, so comparison can
+/// bind it from the opening.
+fn verify_gameobject_fixtures(
+    prepared: &mut PreparedClient,
+    fixtures: &[FixtureVerb],
+    bindings: &BTreeMap<String, u64>,
+) -> Result<()> {
+    prepared
+        .client
+        .set_recv_timeout(Duration::from_millis(100))?;
+    for fixture in fixtures {
+        let FixtureVerb::Gameobject { id, entry, .. } = fixture else {
+            continue;
+        };
+        let guid = *bindings.get(id).context("unbound gameobject fixture")?;
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while !prepared
+            .opening
+            .iter()
+            .any(|observation| gameobject_created(observation, guid, *entry))
+        {
+            ensure!(
+                Instant::now() < deadline,
+                "gameobject fixture {id} missing from final login"
+            );
+            match prepared.client.recv_raw() {
+                Ok((opcode, body)) => {
+                    ensure!(
+                        prepared.opening.len() < 4096,
+                        "gameobject fixture verification exceeded 4096 frames"
+                    );
+                    prepared.opening.push(Observation::opening(opcode, &body));
+                }
+                Err(error) if wire_client::is_read_timeout(&error) => (),
+                Err(error) => return Err(error),
+            }
+        }
+    }
+    Ok(())
+}
+
 fn new_creature(
     client: &mut WireClient,
     before: &[u64],
+    entry: u32,
+    at: &wire_client::scenario::Position,
+) -> Result<u64> {
+    new_object(client, before, TYPEID_UNIT, entry, at)
+}
+
+fn new_gameobject(
+    client: &mut WireClient,
+    before: &[u64],
+    entry: u32,
+    at: &wire_client::scenario::Position,
+) -> Result<u64> {
+    new_object(client, before, TYPEID_GAMEOBJECT, entry, at)
+}
+
+/// The object type byte of a CREATE update for a creature and for a gameobject.
+const TYPEID_UNIT: u64 = 3;
+const TYPEID_GAMEOBJECT: u64 = 5;
+
+/// Binds the one new object of `object_type` and `entry` that the Character sees created at `at`.
+fn new_object(
+    client: &mut WireClient,
+    before: &[u64],
+    object_type: u64,
     entry: u32,
     at: &wire_client::scenario::Position,
 ) -> Result<u64> {
@@ -735,8 +818,9 @@ fn new_creature(
                 && values.get("field_3") == Some(&Field::Unsigned(u64::from(entry)))
             {
                 ensure!(
-                    matches!(object.get("kind"), Some(Field::Unsigned(2 | 3))),
-                    "spawn must arrive in a CREATE update"
+                    matches!(object.get("kind"), Some(Field::Unsigned(2 | 3)))
+                        && object.get("object_type") == Some(&Field::Unsigned(object_type)),
+                    "spawn must arrive in a CREATE update of its object type"
                 );
                 let Some(Field::Object(movement)) = object.get("movement") else {
                     bail!("spawn movement missing")
@@ -753,13 +837,13 @@ fn new_creature(
                 matching.push(*guid);
             }
         }
-        ensure!(matching.len() <= 1, "ambiguous newly spawned creature");
+        ensure!(matching.len() <= 1, "ambiguous newly spawned fixture");
         if let Some(guid) = matching.first() {
             client.seen_guids.push(*guid);
             return Ok(*guid);
         }
     }
-    bail!("fixture creature did not appear")
+    bail!("fixture spawn did not appear")
 }
 
 fn prepare_recording<T>(
@@ -900,6 +984,68 @@ mod tests {
         };
         assert!(super::spell_snapshot_matches(&snapshot(5504), &fixtures).unwrap());
         assert!(super::spell_snapshot_matches(&snapshot(133), &fixtures).is_err());
+    }
+
+    #[test]
+    fn gameobject_fixture_requires_its_gameobject_create() {
+        use std::collections::BTreeMap;
+        use wire_client::decode::{Field, Packet};
+        use wire_client::scenario::{Observation, Stream};
+        let gate = 0xF110_02AD_FB01_2345;
+        let create = |kind, object_type, entry| Observation {
+            character: None,
+            received_after_ms: None,
+            checkpoint: "opening".into(),
+            stream: Stream::Opening,
+            packet: Packet {
+                opcode: 169,
+                fields: BTreeMap::from([(
+                    "objects".into(),
+                    Field::List(vec![Field::Object(BTreeMap::from([
+                        ("guid".into(), Field::Guid(gate)),
+                        ("kind".into(), Field::Unsigned(kind)),
+                        ("object_type".into(), Field::Unsigned(object_type)),
+                        (
+                            "values".into(),
+                            Field::Object(BTreeMap::from([(
+                                "field_3".into(),
+                                Field::Unsigned(entry),
+                            )])),
+                        ),
+                    ]))]),
+                )]),
+            },
+        };
+        assert!(super::gameobject_created(
+            &create(2, 5, 175611),
+            gate,
+            175611
+        ));
+        assert!(super::gameobject_created(
+            &create(3, 5, 175611),
+            gate,
+            175611
+        ));
+        assert!(!super::gameobject_created(
+            &create(2, 5, 175611),
+            gate + 1,
+            175611
+        ));
+        assert!(!super::gameobject_created(
+            &create(0, 5, 175611),
+            gate,
+            175611
+        ));
+        assert!(!super::gameobject_created(
+            &create(2, 3, 175611),
+            gate,
+            175611
+        ));
+        assert!(!super::gameobject_created(
+            &create(2, 5, 175612),
+            gate,
+            175611
+        ));
     }
 
     #[test]

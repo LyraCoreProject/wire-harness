@@ -46,6 +46,13 @@ or engagement, so the creature never acts. The adapter binds the GUID from the d
 CREATE. Separate `debug_apply_damage` and `debug_kill_creature` calls would leave a hostile creature
 live between calls, and the damage reducer leaves it at 1 health or more because armour applies
 after its cap.
+The `gameobject` verb calls
+`debug_spawn_gameobject_at_feet(character_guid: u64, gameobject_entry: u32, offset: f32)`. That
+reducer is not in core yet. It spawns the world template of that entry at the Character's forward
+offset, on its map and instance and facing its orientation, as vmangos `.gobject add` does from
+the GM's position. It refuses an entry without a template. The existing `debug_spawn_gameobject`
+takes an absolute position, always faces north and inserts an invented template for an unknown
+entry, so a missing template would pass setup unnoticed.
 Creature offsets follow the Character's orientation. Captured CREATE updates bind each scenario
 creature id to the spawned GUID and verify its entry and position.
 
