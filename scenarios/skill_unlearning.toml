@@ -23,7 +23,8 @@ spell_id = 2575
 
 [[steps]]
 id = "keep_weapon"
-send = { opcode = "CMSG_UNLEARN_SKILL", skill = 43 }
+# Axes, which a Dwarf Warrior knows; a weapon skill may not be unlearned.
+send = { opcode = "CMSG_UNLEARN_SKILL", skill = 44 }
 [steps.checkpoint]
 window_ms = 600
 silent = true
@@ -39,8 +40,18 @@ expect = [
   { opcode = 515, path = ["spell"], value = { type = "unsigned", value = 2575 }, count = 1 },
 ]
 
+# Mining is gone, so a second unlearn changes nothing. A server that kept it would update fields.
+[[steps]]
+id = "unlearn_again"
+send = { opcode = "CMSG_UNLEARN_SKILL", skill = 186 }
+[steps.checkpoint]
+window_ms = 600
+silent = true
+replies = [81]
+
 [[rules.unexpected_packets]]
 name = "skill_slot_updates"
 reason = "Which of the 128 skill slots a skill sits in differs between logins, so the cleared slot's field numbers do not compare. The removed spells prove the unlearn."
 checkpoint = "unlearn_mining"
 opcode = 169
+subject_guid_high = 0

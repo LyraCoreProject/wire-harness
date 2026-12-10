@@ -371,6 +371,20 @@ The raid requests, `CMSG_MEETINGSTONE_JOIN` (on a meeting stone gameobject), lea
 GM ticket requests are typed. `CMSG_BUG` is `STATUS_NEVER` in vmangos, so it takes a silent
 checkpoint.
 
+Two of these scenarios leave world state behind if a recording stops early. Deleting the fixture
+Characters does not remove it, and the next run fails loudly until it is cleaned up.
+
+- `auction_house` leaves its Linen Cloth (2589) auction in the house, so the next `browse` lists
+  two. vmangos has no GM command that removes an auction, and it keeps auctions in memory. Stop the
+  Reference Server, then in its characters database run
+  `DELETE FROM item_instance WHERE guid IN (SELECT item_guid FROM auction WHERE item_id = 2589);`
+  and `DELETE FROM auction WHERE item_id = 2589;`, then start it again.
+- `gm_tickets` can leave an open ticket, which changes the server-wide ticket ages. As a GM, find it
+  with `.ticket list`, then run `.ticket close <id>` and `.ticket delete <id>`. vmangos deletes only
+  closed tickets.
+
+A tier 1 Realm must start without other Linen Cloth auctions or open tickets.
+
 ### Inventory, action and query requests
 
 Item requests name bag and slot bytes (the backpack is bag 255). A level 1 starting Character holds
