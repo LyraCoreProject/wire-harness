@@ -416,6 +416,10 @@ broadcast: `CMSG_AREATRIGGER`, `CMSG_ZONEUPDATE`, `CMSG_BINDER_ACTIVATE`, `CMSG_
 was stored. vmangos reads tutorial flags when the Account authenticates, so log out before that new
 World Session.
 
+The recorder resets Characters, not Accounts. A scenario that writes Account state, such as
+tutorial flags, or state vmangos keeps after a Character is deleted, such as per-Character account
+data, clears it in its own steps so that it can run again on the same Reference Server.
+
 vmangos announces a transport to every player of its map when the transport arrives or leaves,
 at any time in any window on map 0 or 1. The comparison leaves these updates out everywhere, silent
 checkpoints included (see [Comparison](traces.md#comparison)), so a quiet window on a continent needs no
