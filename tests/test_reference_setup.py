@@ -17,9 +17,10 @@ class ReferenceSetup(unittest.TestCase):
         directory = tempfile.TemporaryDirectory(dir=scratch)
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
-        root = patch.object(setup, 'ROOT', self.root)
-        root.start()
-        self.addCleanup(root.stop)
+        for name in ['ROOT', 'SHARED']:
+            root = patch.object(setup, name, self.root)
+            root.start()
+            self.addCleanup(root.stop)
 
     def test_content_addressed_cache_survives_disappearing_release_assets(self):
         pins = {}
@@ -74,6 +75,19 @@ class ReferenceSetup(unittest.TestCase):
                 else:
                     with self.assertRaisesRegex(RuntimeError, 'gmlevel 0'):
                         setup.verify_account('CONFORMANCE')
+
+    def test_other_instance_needs_instance_one_extracts_and_keeps_its_own_root(self):
+        instance = self.root / 'instances/2'
+        with patch.object(setup, 'ROOT', instance):
+            with self.assertRaisesRegex(RuntimeError, 'provision instance 1 first'):
+                setup.prepare()
+            self.assertFalse(instance.exists())
+            (self.root / 'data').mkdir()
+            (self.root / 'data/.extracted').write_text('pinned')
+            setup.prepare()
+        self.assertTrue((instance / 'credentials').is_dir())
+        self.assertFalse((instance / 'data').exists())
+        self.assertFalse((self.root / 'runtime-pins.json').exists())
 
 
 if __name__ == '__main__':

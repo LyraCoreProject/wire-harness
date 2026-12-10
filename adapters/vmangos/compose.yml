@@ -6,7 +6,7 @@ services:
     volumes:
       - ${REFERENCE_ROOT}/database:/var/lib/mysql
       - ${REFERENCE_ROOT}/init:/docker-entrypoint-initdb.d:ro
-      - ${REFERENCE_ROOT}/imports:/imports:ro
+      - ${REFERENCE_SHARED:?run setup.py}/imports:/imports:ro
     healthcheck:
       test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
       interval: 2s
@@ -21,10 +21,10 @@ services:
     command: [/opt/vmangos/bin/realmd, -c, /runtime/config/realmd.conf]
     working_dir: /runtime
     volumes:
-      - ${REFERENCE_ROOT}/binaries/vmangos-linux-amd64:/opt/vmangos:ro
+      - ${REFERENCE_SHARED}/binaries/vmangos-linux-amd64:/opt/vmangos:ro
       - ${REFERENCE_ROOT}/config:/runtime/config:ro
       - ${REFERENCE_ROOT}/logs:/runtime/logs
-    ports: ["127.0.0.1:13724:3724"]
+    ports: ["127.0.0.1:${REFERENCE_LOGON_PORT:?run setup.py}:3724"]
     depends_on:
       database:
         condition: service_healthy
@@ -37,11 +37,11 @@ services:
     command: [/opt/vmangos/bin/mangosd, -c, /runtime/config/mangosd.conf]
     working_dir: /runtime
     volumes:
-      - ${REFERENCE_ROOT}/binaries/vmangos-linux-amd64:/opt/vmangos:ro
+      - ${REFERENCE_SHARED}/binaries/vmangos-linux-amd64:/opt/vmangos:ro
       - ${REFERENCE_ROOT}/config:/runtime/config:ro
-      - ${REFERENCE_ROOT}/data:/runtime/data:ro
+      - ${REFERENCE_SHARED}/data:/runtime/data:ro
       - ${REFERENCE_ROOT}/logs:/runtime/logs
-    ports: ["127.0.0.1:18085:8085"]
+    ports: ["127.0.0.1:${REFERENCE_WORLD_PORT:?run setup.py}:8085"]
     depends_on:
       database:
         condition: service_healthy
