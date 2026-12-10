@@ -69,6 +69,7 @@ pub const UNHANDLED_REQUESTS: &[(&str, u16)] = &[
     ("MSG_MOVE_SET_WALK_SPEED", 0x00d1),
     ("MSG_MOVE_SET_SWIM_SPEED_CHEAT", 0x00d2),
     ("MSG_MOVE_SET_SWIM_SPEED", 0x00d3),
+    ("MSG_MOVE_SET_SWIM_BACK_SPEED_CHEAT", 0x00d4),
     ("MSG_MOVE_SET_SWIM_BACK_SPEED", 0x00d5),
     ("MSG_MOVE_SET_ALL_SPEED_CHEAT", 0x00d6),
     ("MSG_MOVE_SET_TURN_RATE_CHEAT", 0x00d7),
@@ -183,7 +184,7 @@ mod tests {
 
     #[test]
     fn rows_are_unique_and_sorted_by_opcode() {
-        assert_eq!(UNHANDLED_REQUESTS.len(), 159);
+        assert_eq!(UNHANDLED_REQUESTS.len(), 160);
         assert!(UNHANDLED_REQUESTS
             .windows(2)
             .all(|pair| pair[0].1 < pair[1].1));
