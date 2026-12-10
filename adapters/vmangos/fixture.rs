@@ -224,7 +224,13 @@ impl FixtureAdapter for Adapter {
             gm.player_login(guid)?;
             for guid in &self.1 {
                 command(&mut gm, delete_command(*guid))?;
-                drain_one(&mut gm, Duration::from_millis(250))?;
+                // The spawn is saved in the world database; a leftover breaks later recordings.
+                if !removed(&mut gm, *guid)? {
+                    eprintln!(
+                        "[vmangos] fixture {guid:#x} was not seen removed after its delete command; \
+                         check the world database"
+                    );
+                }
             }
         }
         self.1.clear();
@@ -249,6 +255,40 @@ fn delete_command(guid: u64) -> String {
         format!(".gobject delete {low}")
     } else {
         format!(".npc spawn delete {low}")
+    }
+}
+
+/// Waits up to 2 seconds for the GM's client to see `guid` destroyed or leave its view.
+fn removed(gm: &mut WireClient, guid: u64) -> Result<bool> {
+    gm.set_recv_timeout(Duration::from_millis(50))?;
+    let deadline = Instant::now() + Duration::from_secs(2);
+    while Instant::now() < deadline {
+        match gm.recv_raw() {
+            Ok((opcode, body)) => {
+                if wire_client::decode::decode(opcode, &body)
+                    .is_ok_and(|packet| names_removed(&packet, guid))
+                {
+                    return Ok(true);
+                }
+            }
+            Err(error) if is_read_timeout(&error) => (),
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(false)
+}
+
+/// Whether `packet` destroys `guid` or moves it out of range.
+fn names_removed(packet: &wire_client::decode::Packet, guid: u64) -> bool {
+    use wire_client::decode::Field;
+    match packet.opcode {
+        0x00aa => packet.fields.get("guid") == Some(&Field::Guid(guid)),
+        0x00a9 => matches!(packet.fields.get("objects"), Some(Field::List(objects))
+            if objects.iter().any(|object| matches!(object, Field::Object(object)
+                if matches!(object.get("kind"), Some(Field::Unsigned(4 | 5)))
+                    && matches!(object.get("guids"), Some(Field::List(guids))
+                        if guids.contains(&Field::Guid(guid)))))),
+        _ => false,
     }
 }
 
@@ -470,6 +510,33 @@ mod tests {
             ".gobject delete 74565"
         );
         assert_eq!(delete_command(0xF130_0001_6000_0007), ".npc spawn delete 7");
+    }
+
+    #[test]
+    fn cleanup_sees_a_fixture_destroyed_or_out_of_range() {
+        use std::collections::BTreeMap;
+        use wire_client::decode::{Field, Packet};
+        let gate = 0xF110_02AD_FB01_2345;
+        let destroy = |guid| Packet {
+            opcode: 0x00aa,
+            fields: BTreeMap::from([("guid".into(), Field::Guid(guid))]),
+        };
+        let update = |kind, guid| Packet {
+            opcode: 0x00a9,
+            fields: BTreeMap::from([(
+                "objects".into(),
+                Field::List(vec![Field::Object(BTreeMap::from([
+                    ("kind".into(), Field::Unsigned(kind)),
+                    ("guids".into(), Field::List(vec![Field::Guid(guid)])),
+                ]))]),
+            )]),
+        };
+        assert!(names_removed(&destroy(gate), gate));
+        assert!(names_removed(&update(4, gate), gate));
+        assert!(names_removed(&update(5, gate), gate));
+        assert!(!names_removed(&destroy(gate + 1), gate));
+        assert!(!names_removed(&update(4, gate + 1), gate));
+        assert!(!names_removed(&update(0, gate), gate));
     }
 
     #[test]

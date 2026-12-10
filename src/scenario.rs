@@ -499,6 +499,9 @@ impl Scenario {
                     "request without a success reply needs a checkpoint assertion"
                 );
             }
+            if refused_use(send, &checkpoint.replies, &checkpoint.broadcasts) {
+                validate_refused_use(&self.rules, &step.id, checkpoint.window_ms)?;
+            }
             ensure!(
                 checkpoint.expect.len() <= 256,
                 "too many checkpoint assertions"
@@ -803,6 +806,9 @@ impl Scenario {
                             || refused_use(send, &capture.replies, &capture.broadcasts),
                         "request without a success reply needs a checkpoint assertion"
                     );
+                    if refused_use(send, &capture.replies, &capture.broadcasts) {
+                        validate_refused_use(&self.rules, &step.id, step.checkpoint.window_ms)?;
+                    }
                 }
                 if let ClientPacket::ActivateTaxi {
                     source,
@@ -1066,6 +1072,23 @@ fn validate_fixtures(fixtures: &[FixtureVerb]) -> Result<(BTreeSet<String>, BTre
 /// Any packet in its window is then an unexpected difference.
 fn refused_use(send: &ClientPacket, replies: &[u16], broadcasts: &[Broadcast]) -> bool {
     matches!(send, ClientPacket::GameobjUse { .. }) && replies.is_empty() && broadcasts.is_empty()
+}
+
+/// A refused use proves its silence only when nothing excuses a packet in its window and the
+/// window spans several vmangos map ticks.
+fn validate_refused_use(rules: &EquivalenceRules, step: &str, window_ms: u64) -> Result<()> {
+    ensure!(
+        window_ms >= 1000,
+        "a refused gameobject use needs a window of at least 1000 ms"
+    );
+    ensure!(
+        !rules
+            .unexpected_packets
+            .iter()
+            .any(|rule| rule.checkpoint == step),
+        "a refused gameobject use cannot excuse unexpected packets"
+    );
+    Ok(())
 }
 
 impl ClientPacket {
