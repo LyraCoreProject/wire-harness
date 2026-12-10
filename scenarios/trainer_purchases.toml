@@ -1,0 +1,161 @@
+schema_version = 3
+id = "trainer_purchases"
+behavior = "trainer_purchases"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Spellbuyer"
+race = "human"
+class = "warrior"
+level = 4
+at = { map = 1, x = 15522.1, y = 16252.1, z = 200.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "money"
+copper = 110
+
+[[fixtures]]
+verb = "creature"
+id = "trainer"
+entry = 911
+offset = 2.0
+
+[[fixtures]]
+verb = "creature"
+id = "paladin"
+entry = 925
+offset = -2.0
+
+[[steps]]
+id = "browse"
+send = { opcode = "CMSG_TRAINER_LIST", target = { fixture = "trainer" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [433]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 433, path = ["offers", "6674", "state"], value = { type = "unsigned", value = 0 }, count = 1 },
+  { opcode = 433, path = ["offers", "6674", "cost"], value = { type = "unsigned", value = 10 }, count = 1 },
+  { opcode = 433, path = ["offers", "1423", "state"], value = { type = "unsigned", value = 0 }, count = 1 },
+  { opcode = 433, path = ["offers", "1423", "cost"], value = { type = "unsigned", value = 100 }, count = 1 },
+  { opcode = 433, path = ["offers", "1343", "state"], value = { type = "unsigned", value = 1 }, count = 1 },
+  { opcode = 433, path = ["offers", "1343", "level"], value = { type = "unsigned", value = 6 }, count = 1 },
+]
+
+[[steps]]
+id = "level_too_low"
+send = { opcode = "CMSG_TRAINER_BUY_SPELL", target = { fixture = "trainer" }, spell_id = 1343 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [436]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 436, path = ["spell"], value = { type = "unsigned", value = 1343 }, count = 1 },
+  { opcode = 436, path = ["reason"], value = { type = "unsigned", value = 2 }, count = 1 },
+]
+
+[[steps]]
+id = "buy"
+send = { opcode = "CMSG_TRAINER_BUY_SPELL", target = { fixture = "trainer" }, spell_id = 1423 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [305, 306, 299, 435]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 772 }, count = 1 },
+  { opcode = 435, path = ["spell"], value = { type = "unsigned", value = 1423 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_1176"], value = { type = "unsigned", value = 10 }, count = 1 },
+]
+
+[[steps]]
+id = "too_little_money"
+send = { opcode = "CMSG_TRAINER_BUY_SPELL", target = { fixture = "trainer" }, spell_id = 1738 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [436]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 436, path = ["spell"], value = { type = "unsigned", value = 1738 }, count = 1 },
+  { opcode = 436, path = ["reason"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
+
+[[steps]]
+id = "buy_exact"
+send = { opcode = "CMSG_TRAINER_BUY_SPELL", target = { fixture = "trainer" }, spell_id = 6674 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [305, 306, 299, 435]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 6673 }, count = 1 },
+  { opcode = 435, path = ["spell"], value = { type = "unsigned", value = 6674 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_1176"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps]]
+id = "already_known"
+send = { opcode = "CMSG_TRAINER_BUY_SPELL", target = { fixture = "trainer" }, spell_id = 1423 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [436]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 436, path = ["spell"], value = { type = "unsigned", value = 1423 }, count = 1 },
+  { opcode = 436, path = ["reason"], value = { type = "unsigned", value = 2 }, count = 1 },
+]
+
+[[steps]]
+id = "not_offered"
+send = { opcode = "CMSG_TRAINER_BUY_SPELL", target = { fixture = "trainer" }, spell_id = 1875 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [436]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 436, path = ["spell"], value = { type = "unsigned", value = 1875 }, count = 1 },
+  { opcode = 436, path = ["reason"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps]]
+id = "wrong_class_buy"
+send = { opcode = "CMSG_TRAINER_BUY_SPELL", target = { fixture = "paladin" }, spell_id = 1875 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [381, 436]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 1635 }, count = 1 },
+  { opcode = 436, path = ["spell"], value = { type = "unsigned", value = 1875 }, count = 1 },
+  { opcode = 436, path = ["reason"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps]]
+id = "browse_after"
+send = { opcode = "CMSG_TRAINER_LIST", target = { fixture = "trainer" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [433]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 433, path = ["offers", "6674", "state"], value = { type = "unsigned", value = 2 }, count = 1 },
+  { opcode = 433, path = ["offers", "1423", "state"], value = { type = "unsigned", value = 2 }, count = 1 },
+]
+
+[[rules.data_fields]]
+name = "world_text_433_greeting"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 433
+path = ["greeting"]
+
+[[rules.data_fields]]
+name = "container_order_433_order"
+reason = "vmangos holds trainer offers in a std::unordered_map (CreatureDefines.h:608) filled by a query without ORDER BY (ObjectMgr.cpp:10628), so wire order is table row order and hash bucket layout, not a game rule. The offer set and each offer stay strict. Whether the 1.12 client shows wire order needs a real-client check."
+opcode = 433
+path = ["order"]

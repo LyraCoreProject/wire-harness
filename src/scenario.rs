@@ -228,6 +228,10 @@ pub enum ClientPacket {
     },
     #[serde(rename = "CMSG_BUYBACK_ITEM")]
     BuybackItem { target: Target, slot: u32 },
+    #[serde(rename = "CMSG_TRAINER_LIST")]
+    TrainerList { target: Target },
+    #[serde(rename = "CMSG_TRAINER_BUY_SPELL")]
+    TrainerBuySpell { target: Target, spell_id: u32 },
     #[serde(rename = "CMSG_QUESTGIVER_COMPLETE_QUEST")]
     QuestgiverComplete { target: Target, entry: u32 },
     #[serde(rename = "CMSG_QUESTGIVER_REQUEST_REWARD")]
@@ -1120,6 +1124,8 @@ impl ClientPacket {
             | Self::BuyItemInSlot { .. }
             | Self::SellItem { .. }
             | Self::BuybackItem { .. }
+            | Self::TrainerList { .. }
+            | Self::TrainerBuySpell { .. }
             | Self::QuestgiverComplete { .. }
             | Self::QuestgiverRequestReward { .. }
             | Self::QuestgiverChooseReward { .. }
@@ -1159,6 +1165,8 @@ impl ClientPacket {
             | Self::BuyItemInSlot { target, .. }
             | Self::SellItem { target, .. }
             | Self::BuybackItem { target, .. }
+            | Self::TrainerList { target }
+            | Self::TrainerBuySpell { target, .. }
             | Self::QuestgiverComplete { target, .. }
             | Self::QuestgiverRequestReward { target, .. }
             | Self::QuestgiverAccept { target, .. }
@@ -1287,6 +1295,12 @@ impl ClientPacket {
                 let mut body = guid.to_le_bytes().to_vec();
                 body.extend(slot.to_le_bytes());
                 (0x0290, body)
+            }
+            Self::TrainerList { .. } => (0x01b0, guid.to_le_bytes().to_vec()),
+            Self::TrainerBuySpell { spell_id, .. } => {
+                let mut body = guid.to_le_bytes().to_vec();
+                body.extend(spell_id.to_le_bytes());
+                (0x01b2, body)
             }
             Self::BankerActivate { .. } => (0x01b7, guid.to_le_bytes().to_vec()),
             Self::BuyBankSlot { .. } => (0x01b9, guid.to_le_bytes().to_vec()),
