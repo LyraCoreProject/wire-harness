@@ -4,8 +4,8 @@
     "character_guid": 3,
     "scenario": "trainer_offers",
     "behavior": "trainer_offers",
-    "scenario_sha256": "102c3bd2b382199d28c0a11993e6b6b8902c74e814ebd9fbeb8a34c48aebf6c0",
-    "recorded_at_unix_ms": 1796900188709,
+    "scenario_sha256": "646b48e41e774fa3125c6019fc5bf1f51a3a9638852c705d15edb04e117e47ca",
+    "recorded_at_unix_ms": 1796901703314,
     "origin": {
       "kind": "golden",
       "provenance": {
@@ -875,7 +875,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 4.106714248657227
+                      "value": 4.203492641448975
                     },
                     "position": {
                       "type": "object",
@@ -896,7 +896,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17884
+                      "value": 19856
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -975,7 +975,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 4.911493301391602
+                      "value": 4.995769023895264
                     },
                     "position": {
                       "type": "object",
@@ -996,7 +996,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17884
+                      "value": 19856
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -1075,7 +1075,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 4.947863578796387
+                      "value": 4.947545051574707
                     },
                     "position": {
                       "type": "object",
@@ -1096,7 +1096,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 165275
+                      "value": 167247
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -1175,7 +1175,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 4.673066139221191
+                      "value": 4.668188571929932
                     },
                     "position": {
                       "type": "object",
@@ -1196,7 +1196,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 182952
+                      "value": 184924
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -1275,7 +1275,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 2.4946963787078857
+                      "value": 2.385594367980957
                     },
                     "position": {
                       "type": "object",
@@ -1296,7 +1296,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17884
+                      "value": 19856
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -1375,7 +1375,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 2.4168245792388916
+                      "value": 2.636747360229492
                     },
                     "position": {
                       "type": "object",
@@ -1396,7 +1396,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 169880
+                      "value": 171852
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -1496,7 +1496,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17884
+                      "value": 19856
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -1596,7 +1596,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17884
+                      "value": 19856
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -1720,7 +1720,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17884
+                      "value": 19856
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -1844,7 +1844,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17884
+                      "value": 19856
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -1968,7 +1968,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17884
+                      "value": 19857
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -2092,7 +2092,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17884
+                      "value": 19857
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -2216,7 +2216,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17884
+                      "value": 19857
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -2340,7 +2340,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17884
+                      "value": 19857
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -2464,7 +2464,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17884
+                      "value": 19857
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -2588,7 +2588,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4550
+                      "value": 6523
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -2712,7 +2712,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4550
+                      "value": 6523
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -2836,7 +2836,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4550
+                      "value": 6523
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -3560,7 +3560,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 23641
+                      "value": 26500
                     },
                     "turn_rate": {
                       "type": "float",
@@ -3593,7 +3593,11 @@
                     },
                     "field_101": {
                       "type": "unsigned",
-                      "value": 1028
+                      "value": 2570
+                    },
+                    "field_1102": {
+                      "type": "unsigned",
+                      "value": 1
                     },
                     "field_1103": {
                       "type": "unsigned",
@@ -3601,19 +3605,19 @@
                     },
                     "field_1106": {
                       "type": "unsigned",
-                      "value": 1082633748
+                      "value": 1078103900
                     },
                     "field_1107": {
                       "type": "unsigned",
-                      "value": 1082635012
+                      "value": 1078103052
                     },
                     "field_1109": {
                       "type": "unsigned",
-                      "value": 1083054443
+                      "value": 1078941913
                     },
                     "field_1110": {
                       "type": "unsigned",
-                      "value": 1082551126
+                      "value": 1077935280
                     },
                     "field_1114": {
                       "type": "unsigned",
@@ -3681,11 +3685,11 @@
                     },
                     "field_134": {
                       "type": "unsigned",
-                      "value": 1088361969
+                      "value": 1093994320
                     },
                     "field_135": {
                       "type": "unsigned",
-                      "value": 1091537656
+                      "value": 1096091472
                     },
                     "field_138": {
                       "type": "unsigned",
@@ -3697,31 +3701,31 @@
                     },
                     "field_150": {
                       "type": "unsigned",
-                      "value": 26
+                      "value": 33
                     },
                     "field_151": {
                       "type": "unsigned",
-                      "value": 22
+                      "value": 26
                     },
                     "field_152": {
                       "type": "unsigned",
-                      "value": 25
+                      "value": 31
                     },
                     "field_153": {
                       "type": "unsigned",
-                      "value": 20
+                      "value": 21
                     },
                     "field_154": {
                       "type": "unsigned",
-                      "value": 23
+                      "value": 25
                     },
                     "field_155": {
                       "type": "unsigned",
-                      "value": 51
+                      "value": 59
                     },
                     "field_163": {
                       "type": "unsigned",
-                      "value": 47
+                      "value": 101
                     },
                     "field_164": {
                       "type": "unsigned",
@@ -3729,19 +3733,19 @@
                     },
                     "field_165": {
                       "type": "unsigned",
-                      "value": 44
+                      "value": 76
                     },
                     "field_168": {
                       "type": "unsigned",
-                      "value": 16
+                      "value": 26
                     },
                     "field_171": {
                       "type": "unsigned",
-                      "value": 1079134501
+                      "value": 1083628398
                     },
                     "field_172": {
                       "type": "unsigned",
-                      "value": 1082729618
+                      "value": 1085725550
                     },
                     "field_194": {
                       "type": "unsigned",
@@ -3753,7 +3757,7 @@
                     },
                     "field_22": {
                       "type": "unsigned",
-                      "value": 117
+                      "value": 231
                     },
                     "field_26": {
                       "type": "unsigned",
@@ -3761,7 +3765,7 @@
                     },
                     "field_28": {
                       "type": "unsigned",
-                      "value": 117
+                      "value": 231
                     },
                     "field_296": {
                       "type": "unsigned",
@@ -3781,7 +3785,7 @@
                     },
                     "field_34": {
                       "type": "unsigned",
-                      "value": 4
+                      "value": 10
                     },
                     "field_344": {
                       "type": "unsigned",
@@ -3877,7 +3881,7 @@
                     },
                     "field_717": {
                       "type": "unsigned",
-                      "value": 2100
+                      "value": 7600
                     },
                     "field_718": {
                       "type": "unsigned",
@@ -3893,7 +3897,7 @@
                     },
                     "field_722": {
                       "type": "unsigned",
-                      "value": 1310740
+                      "value": 3276850
                     },
                     "field_724": {
                       "type": "unsigned",
@@ -3909,7 +3913,7 @@
                     },
                     "field_728": {
                       "type": "unsigned",
-                      "value": 1310721
+                      "value": 3276801
                     },
                     "field_730": {
                       "type": "unsigned",
@@ -3933,7 +3937,7 @@
                     },
                     "field_737": {
                       "type": "unsigned",
-                      "value": 1310721
+                      "value": 3276801
                     },
                     "field_739": {
                       "type": "unsigned",
@@ -3941,7 +3945,7 @@
                     },
                     "field_740": {
                       "type": "unsigned",
-                      "value": 1310721
+                      "value": 3276801
                     },
                     "field_741": {
                       "type": "unsigned",
@@ -3953,7 +3957,7 @@
                     },
                     "field_743": {
                       "type": "unsigned",
-                      "value": 1310721
+                      "value": 3276801
                     },
                     "field_745": {
                       "type": "unsigned",
@@ -3969,7 +3973,7 @@
                     },
                     "field_749": {
                       "type": "unsigned",
-                      "value": 1310721
+                      "value": 3276801
                     },
                     "field_750": {
                       "type": "unsigned",
@@ -3981,7 +3985,7 @@
                     },
                     "field_752": {
                       "type": "unsigned",
-                      "value": 1310740
+                      "value": 3276850
                     },
                     "field_754": {
                       "type": "unsigned",
@@ -3989,7 +3993,7 @@
                     },
                     "field_755": {
                       "type": "unsigned",
-                      "value": 1310740
+                      "value": 3276850
                     },
                     "field_757": {
                       "type": "unsigned",
@@ -3997,7 +4001,7 @@
                     },
                     "field_758": {
                       "type": "unsigned",
-                      "value": 1310740
+                      "value": 3276850
                     },
                     "field_95": {
                       "type": "unsigned",
@@ -4026,6 +4030,190 @@
         "objects": {
           "type": "list",
           "value": [
+            {
+              "type": "object",
+              "value": {
+                "guid": {
+                  "type": "guid",
+                  "value": 17379390965344936557
+                },
+                "kind": {
+                  "type": "unsigned",
+                  "value": 2
+                },
+                "movement": {
+                  "type": "object",
+                  "value": {
+                    "all": {
+                      "type": "unsigned",
+                      "value": 1
+                    },
+                    "back_speed": {
+                      "type": "float",
+                      "value": 4.5
+                    },
+                    "fall_time": {
+                      "type": "time_ms",
+                      "value": 0
+                    },
+                    "flags": {
+                      "type": "unsigned",
+                      "value": 256
+                    },
+                    "orientation": {
+                      "type": "float",
+                      "value": 0.0
+                    },
+                    "position": {
+                      "type": "object",
+                      "value": {
+                        "x": {
+                          "type": "float",
+                          "value": 16226.099609375
+                        },
+                        "y": {
+                          "type": "float",
+                          "value": 15552.099609375
+                        },
+                        "z": {
+                          "type": "float",
+                          "value": 200.0
+                        }
+                      }
+                    },
+                    "run_speed": {
+                      "type": "float",
+                      "value": 8.000020027160645
+                    },
+                    "swim_back_speed": {
+                      "type": "float",
+                      "value": 2.5
+                    },
+                    "swim_speed": {
+                      "type": "float",
+                      "value": 4.722221851348877
+                    },
+                    "timestamp": {
+                      "type": "unsigned",
+                      "value": 26500
+                    },
+                    "turn_rate": {
+                      "type": "float",
+                      "value": 3.1415939331054688
+                    },
+                    "update_flags": {
+                      "type": "unsigned",
+                      "value": 112
+                    },
+                    "walk_speed": {
+                      "type": "float",
+                      "value": 2.5
+                    }
+                  }
+                },
+                "object_type": {
+                  "type": "unsigned",
+                  "value": 3
+                },
+                "values": {
+                  "type": "object",
+                  "value": {
+                    "field_0": {
+                      "type": "unsigned",
+                      "value": 3322192493
+                    },
+                    "field_1": {
+                      "type": "unsigned",
+                      "value": 4046454784
+                    },
+                    "field_126": {
+                      "type": "unsigned",
+                      "value": 1500
+                    },
+                    "field_127": {
+                      "type": "unsigned",
+                      "value": 1500
+                    },
+                    "field_129": {
+                      "type": "unsigned",
+                      "value": 1050455048
+                    },
+                    "field_130": {
+                      "type": "unsigned",
+                      "value": 1069547520
+                    },
+                    "field_131": {
+                      "type": "unsigned",
+                      "value": 5001
+                    },
+                    "field_132": {
+                      "type": "unsigned",
+                      "value": 5001
+                    },
+                    "field_145": {
+                      "type": "unsigned",
+                      "value": 1065353216
+                    },
+                    "field_147": {
+                      "type": "unsigned",
+                      "value": 3
+                    },
+                    "field_164": {
+                      "type": "unsigned",
+                      "value": 4097
+                    },
+                    "field_2": {
+                      "type": "unsigned",
+                      "value": 9
+                    },
+                    "field_22": {
+                      "type": "unsigned",
+                      "value": 100
+                    },
+                    "field_28": {
+                      "type": "unsigned",
+                      "value": 100
+                    },
+                    "field_3": {
+                      "type": "unsigned",
+                      "value": 198
+                    },
+                    "field_34": {
+                      "type": "unsigned",
+                      "value": 5
+                    },
+                    "field_35": {
+                      "type": "unsigned",
+                      "value": 12
+                    },
+                    "field_36": {
+                      "type": "unsigned",
+                      "value": 16777472
+                    },
+                    "field_37": {
+                      "type": "unsigned",
+                      "value": 10654
+                    },
+                    "field_4": {
+                      "type": "unsigned",
+                      "value": 1065353216
+                    },
+                    "field_40": {
+                      "type": "unsigned",
+                      "value": 285346306
+                    },
+                    "field_41": {
+                      "type": "unsigned",
+                      "value": 2
+                    },
+                    "field_46": {
+                      "type": "unsigned",
+                      "value": 4864
+                    }
+                  }
+                }
+              }
+            },
             {
               "type": "object",
               "value": {
@@ -4091,7 +4279,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 23641
+                      "value": 26500
                     },
                     "turn_rate": {
                       "type": "float",
@@ -4215,7 +4403,7 @@
               "value": {
                 "guid": {
                   "type": "guid",
-                  "value": 17379390977307091563
+                  "value": 17379390977357423211
                 },
                 "kind": {
                   "type": "unsigned",
@@ -4275,7 +4463,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 23641
+                      "value": 26500
                     },
                     "turn_rate": {
                       "type": "float",
@@ -4300,7 +4488,7 @@
                   "value": {
                     "field_0": {
                       "type": "unsigned",
-                      "value": 2399445611
+                      "value": 2449777259
                     },
                     "field_1": {
                       "type": "unsigned",
@@ -4324,11 +4512,11 @@
                     },
                     "field_131": {
                       "type": "unsigned",
-                      "value": 3343
+                      "value": 1504
                     },
                     "field_132": {
                       "type": "unsigned",
-                      "value": 3343
+                      "value": 1504
                     },
                     "field_145": {
                       "type": "unsigned",
@@ -4336,7 +4524,7 @@
                     },
                     "field_147": {
                       "type": "unsigned",
-                      "value": 19
+                      "value": 17
                     },
                     "field_164": {
                       "type": "unsigned",
@@ -4356,11 +4544,11 @@
                     },
                     "field_3": {
                       "type": "unsigned",
-                      "value": 911
+                      "value": 914
                     },
                     "field_34": {
                       "type": "unsigned",
-                      "value": 5
+                      "value": 60
                     },
                     "field_35": {
                       "type": "unsigned",
@@ -4372,11 +4560,7 @@
                     },
                     "field_37": {
                       "type": "unsigned",
-                      "value": 7487
-                    },
-                    "field_38": {
-                      "type": "unsigned",
-                      "value": 1685
+                      "value": 12274
                     },
                     "field_4": {
                       "type": "unsigned",
@@ -4390,17 +4574,9 @@
                       "type": "unsigned",
                       "value": 3
                     },
-                    "field_42": {
-                      "type": "unsigned",
-                      "value": 234948100
-                    },
-                    "field_43": {
-                      "type": "unsigned",
-                      "value": 4
-                    },
                     "field_46": {
                       "type": "unsigned",
-                      "value": 4864
+                      "value": 4608
                     }
                   }
                 }
@@ -6644,7 +6820,7 @@
       }
     },
     {
-      "received_after_ms": 50,
+      "received_after_ms": 31,
       "checkpoint": "list",
       "stream": {
         "kind": "reply",
@@ -6658,21 +6834,25 @@
         },
         "guid": {
           "type": "guid",
-          "value": 17379390977307091563
+          "value": 17379390977357423211
         },
         "offers": {
           "type": "object",
           "value": {
-            "1343": {
+            "1055": {
               "type": "object",
               "value": {
                 "cost": {
                   "type": "unsigned",
-                  "value": 100
+                  "value": 11000
                 },
                 "level": {
                   "type": "unsigned",
-                  "value": 6
+                  "value": 28
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
                 },
                 "profession_first_rank": {
                   "type": "unsigned",
@@ -6706,10 +6886,1206 @@
                 "state": {
                   "type": "unsigned",
                   "value": 1
+                }
+              }
+            },
+            "1065": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 1500
                 },
-                "talent_points": {
+                "level": {
+                  "type": "unsigned",
+                  "value": 14
+                },
+                "profession_can_learn": {
                   "type": "unsigned",
                   "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11552": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 32000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 42
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 11549
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11553": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 54000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 52
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 11550
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11557": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 16000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 34
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 6190
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11558": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 34000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 44
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 11554
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11559": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 56000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 54
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 11555
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11570": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 40000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 48
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 11565
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11571": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 58000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 56
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 11566
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11575": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 22000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 40
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 6548
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11576": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 42000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 50
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 11572
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11577": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 62000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 60
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 11573
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11579": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 36000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 46
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 6178
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11582": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 40000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 48
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 8205
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11583": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 60000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 58
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 11580
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11586": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 34000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 44
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 7887
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11587": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 62000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 60
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 11584
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11598": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 36000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 46
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 8380
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11599": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 60000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 58
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 11596
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11602": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 34000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 44
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 7379
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11603": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 56000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 54
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 11600
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11606": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 36000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 46
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 8820
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "11607": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 56000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 54
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 11604
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "1343": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 100
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 6
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 0
+                }
+              }
+            },
+            "1344": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 3000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 18
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 6343
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
                 }
               }
             },
@@ -6724,6 +8100,10 @@
                   "type": "unsigned",
                   "value": 4
                 },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
                 "profession_first_rank": {
                   "type": "unsigned",
                   "value": 0
@@ -6756,10 +8136,606 @@
                 "state": {
                   "type": "unsigned",
                   "value": 0
+                }
+              }
+            },
+            "1482": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 12000
                 },
-                "talent_points": {
+                "level": {
+                  "type": "unsigned",
+                  "value": 30
+                },
+                "profession_can_learn": {
                   "type": "unsigned",
                   "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "1606": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 200
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 8
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 78
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 0
+                }
+              }
+            },
+            "1607": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 2000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 16
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 284
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "1610": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 8000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 24
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 285
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "1611": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 14000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 32
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 1608
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "1646": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 3000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 18
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "1675": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 1000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 12
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "1676": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 14000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 32
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 72
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "1677": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 54000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 52
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 1671
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "1685": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 18000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 36
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "1716": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 200
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 8
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 0
+                }
+              }
+            },
+            "1722": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 42000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 50
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
                 }
               }
             },
@@ -6774,6 +8750,10 @@
                   "type": "unsigned",
                   "value": 4
                 },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
                 "profession_first_rank": {
                   "type": "unsigned",
                   "value": 0
@@ -6806,8 +8786,1004 @@
                 "state": {
                   "type": "unsigned",
                   "value": 0
+                }
+              }
+            },
+            "18556": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 14000
                 },
-                "talent_points": {
+                "level": {
+                  "type": "unsigned",
+                  "value": 32
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "20561": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 36000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 46
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 7402
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "20562": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 58000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 56
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 20559
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "20571": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 62000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 60
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 11609
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "20621": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 32000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 42
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 20252
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "20622": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 54000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 52
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 20616
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "20703": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 40000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 48
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 20660
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "20704": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 58000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 56
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 20661
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "20724": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 4000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 20
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "21555": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 2000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 48
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 12294
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "21557": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 2800
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 54
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 21551
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "21558": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 3100
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 60
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 21552
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "23898": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 2000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 48
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 23881
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "23899": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 2800
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 54
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 23892
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "23900": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 3100
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 60
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 23893
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "23926": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 2000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 48
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 23922
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "23927": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 2800
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 54
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 23923
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "23928": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 3100
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 60
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 23924
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "2570": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 2000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 16
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "2688": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 600
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 10
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
                   "type": "unsigned",
                   "value": 0
                 }
@@ -6824,6 +9800,260 @@
                   "type": "unsigned",
                   "value": 6
                 },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 0
+                }
+              }
+            },
+            "3433": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 12000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 30
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 845
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "3434": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 22000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 40
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 7369
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "3435": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 42000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 50
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 11608
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "5243": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 1000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 12
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 6673
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "5247": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 6000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 22
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
                 "profession_first_rank": {
                   "type": "unsigned",
                   "value": 0
@@ -6856,10 +10086,756 @@
                 "state": {
                   "type": "unsigned",
                   "value": 1
+                }
+              }
+            },
+            "5283": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 8000
                 },
-                "talent_points": {
+                "level": {
+                  "type": "unsigned",
+                  "value": 24
+                },
+                "profession_can_learn": {
                   "type": "unsigned",
                   "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "6158": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 22000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 40
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 11564
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "6176": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 14000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 32
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 5308
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "6177": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 22000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 40
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 20658
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "6180": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 10000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 26
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 100
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "6191": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 8000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 24
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 1160
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "6193": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 6000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 22
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 5242
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "6543": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 14000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 32
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 6192
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "6549": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 600
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 10
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 772
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "6550": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 4000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 20
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 6546
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "6551": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 12000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 30
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 6547
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "6553": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 20000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 38
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "6556": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 60000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 58
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 6552
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "6573": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 1500
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 14
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "6575": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 8000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 24
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 6572
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
                 }
               }
             },
@@ -6873,6 +10849,10 @@
                 "level": {
                   "type": "unsigned",
                   "value": 1
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
                 },
                 "profession_first_rank": {
                   "type": "unsigned",
@@ -6906,10 +10886,756 @@
                 "state": {
                   "type": "unsigned",
                   "value": 2
+                }
+              }
+            },
+            "7374": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 14000
                 },
-                "talent_points": {
+                "level": {
+                  "type": "unsigned",
+                  "value": 32
+                },
+                "profession_can_learn": {
                   "type": "unsigned",
                   "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 1715
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "7375": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 56000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 54
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 7372
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "7380": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 16000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 34
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 6574
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "7382": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 2000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 16
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "7385": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 1000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 12
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "7401": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 10000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 26
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 694
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "7403": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 18000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 36
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 7400
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "7406": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 6000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 22
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 7386
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "7889": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 11000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 28
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 7384
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "797": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 4000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 20
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "798": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 10000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 26
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "8206": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 11000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 28
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 8198
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "8207": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 20000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 38
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 8204
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "8381": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 16000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 34
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 7405
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
+                }
+              }
+            },
+            "8821": {
+              "type": "object",
+              "value": {
+                "cost": {
+                  "type": "unsigned",
+                  "value": 20000
+                },
+                "level": {
+                  "type": "unsigned",
+                  "value": 38
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "profession_first_rank": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "required_spells": {
+                  "type": "list",
+                  "value": [
+                    {
+                      "type": "unsigned",
+                      "value": 1464
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    {
+                      "type": "unsigned",
+                      "value": 0
+                    }
+                  ]
+                },
+                "skill": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "skill_value": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "state": {
+                  "type": "unsigned",
+                  "value": 1
                 }
               }
             }
@@ -6920,15 +11646,147 @@
           "value": [
             {
               "type": "unsigned",
-              "value": 3128
+              "value": 23928
             },
             {
               "type": "unsigned",
-              "value": 1343
+              "value": 11577
             },
             {
               "type": "unsigned",
-              "value": 1738
+              "value": 11599
+            },
+            {
+              "type": "unsigned",
+              "value": 20704
+            },
+            {
+              "type": "unsigned",
+              "value": 20562
+            },
+            {
+              "type": "unsigned",
+              "value": 23927
+            },
+            {
+              "type": "unsigned",
+              "value": 21557
+            },
+            {
+              "type": "unsigned",
+              "value": 11603
+            },
+            {
+              "type": "unsigned",
+              "value": 7375
+            },
+            {
+              "type": "unsigned",
+              "value": 20622
+            },
+            {
+              "type": "unsigned",
+              "value": 11553
+            },
+            {
+              "type": "unsigned",
+              "value": 3435
+            },
+            {
+              "type": "unsigned",
+              "value": 1722
+            },
+            {
+              "type": "unsigned",
+              "value": 11607
+            },
+            {
+              "type": "unsigned",
+              "value": 23926
+            },
+            {
+              "type": "unsigned",
+              "value": 21555
+            },
+            {
+              "type": "unsigned",
+              "value": 11559
+            },
+            {
+              "type": "unsigned",
+              "value": 20703
+            },
+            {
+              "type": "unsigned",
+              "value": 11570
+            },
+            {
+              "type": "unsigned",
+              "value": 20561
+            },
+            {
+              "type": "unsigned",
+              "value": 11598
+            },
+            {
+              "type": "unsigned",
+              "value": 23898
+            },
+            {
+              "type": "unsigned",
+              "value": 11579
+            },
+            {
+              "type": "unsigned",
+              "value": 11602
+            },
+            {
+              "type": "unsigned",
+              "value": 11586
+            },
+            {
+              "type": "unsigned",
+              "value": 11558
+            },
+            {
+              "type": "unsigned",
+              "value": 20621
+            },
+            {
+              "type": "unsigned",
+              "value": 1610
+            },
+            {
+              "type": "unsigned",
+              "value": 21558
+            },
+            {
+              "type": "unsigned",
+              "value": 6191
+            },
+            {
+              "type": "unsigned",
+              "value": 8821
+            },
+            {
+              "type": "unsigned",
+              "value": 6193
+            },
+            {
+              "type": "unsigned",
+              "value": 7382
+            },
+            {
+              "type": "unsigned",
+              "value": 6674
+            },
+            {
+              "type": "unsigned",
+              "value": 11583
+            },
+            {
+              "type": "unsigned",
+              "value": 1677
             },
             {
               "type": "unsigned",
@@ -6936,7 +11794,239 @@
             },
             {
               "type": "unsigned",
-              "value": 6674
+              "value": 1482
+            },
+            {
+              "type": "unsigned",
+              "value": 23899
+            },
+            {
+              "type": "unsigned",
+              "value": 20724
+            },
+            {
+              "type": "unsigned",
+              "value": 11587
+            },
+            {
+              "type": "unsigned",
+              "value": 2570
+            },
+            {
+              "type": "unsigned",
+              "value": 2688
+            },
+            {
+              "type": "unsigned",
+              "value": 1685
+            },
+            {
+              "type": "unsigned",
+              "value": 1607
+            },
+            {
+              "type": "unsigned",
+              "value": 1343
+            },
+            {
+              "type": "unsigned",
+              "value": 6550
+            },
+            {
+              "type": "unsigned",
+              "value": 5247
+            },
+            {
+              "type": "unsigned",
+              "value": 7406
+            },
+            {
+              "type": "unsigned",
+              "value": 5243
+            },
+            {
+              "type": "unsigned",
+              "value": 798
+            },
+            {
+              "type": "unsigned",
+              "value": 1606
+            },
+            {
+              "type": "unsigned",
+              "value": 1716
+            },
+            {
+              "type": "unsigned",
+              "value": 8206
+            },
+            {
+              "type": "unsigned",
+              "value": 11571
+            },
+            {
+              "type": "unsigned",
+              "value": 18556
+            },
+            {
+              "type": "unsigned",
+              "value": 7380
+            },
+            {
+              "type": "unsigned",
+              "value": 6549
+            },
+            {
+              "type": "unsigned",
+              "value": 6543
+            },
+            {
+              "type": "unsigned",
+              "value": 23900
+            },
+            {
+              "type": "unsigned",
+              "value": 1675
+            },
+            {
+              "type": "unsigned",
+              "value": 6573
+            },
+            {
+              "type": "unsigned",
+              "value": 11582
+            },
+            {
+              "type": "unsigned",
+              "value": 1676
+            },
+            {
+              "type": "unsigned",
+              "value": 11576
+            },
+            {
+              "type": "unsigned",
+              "value": 7385
+            },
+            {
+              "type": "unsigned",
+              "value": 11606
+            },
+            {
+              "type": "unsigned",
+              "value": 1065
+            },
+            {
+              "type": "unsigned",
+              "value": 8381
+            },
+            {
+              "type": "unsigned",
+              "value": 6575
+            },
+            {
+              "type": "unsigned",
+              "value": 797
+            },
+            {
+              "type": "unsigned",
+              "value": 7401
+            },
+            {
+              "type": "unsigned",
+              "value": 6180
+            },
+            {
+              "type": "unsigned",
+              "value": 1055
+            },
+            {
+              "type": "unsigned",
+              "value": 11557
+            },
+            {
+              "type": "unsigned",
+              "value": 7889
+            },
+            {
+              "type": "unsigned",
+              "value": 3433
+            },
+            {
+              "type": "unsigned",
+              "value": 11575
+            },
+            {
+              "type": "unsigned",
+              "value": 1344
+            },
+            {
+              "type": "unsigned",
+              "value": 6551
+            },
+            {
+              "type": "unsigned",
+              "value": 1738
+            },
+            {
+              "type": "unsigned",
+              "value": 1611
+            },
+            {
+              "type": "unsigned",
+              "value": 3128
+            },
+            {
+              "type": "unsigned",
+              "value": 6176
+            },
+            {
+              "type": "unsigned",
+              "value": 7374
+            },
+            {
+              "type": "unsigned",
+              "value": 7403
+            },
+            {
+              "type": "unsigned",
+              "value": 5283
+            },
+            {
+              "type": "unsigned",
+              "value": 6553
+            },
+            {
+              "type": "unsigned",
+              "value": 6556
+            },
+            {
+              "type": "unsigned",
+              "value": 8207
+            },
+            {
+              "type": "unsigned",
+              "value": 3434
+            },
+            {
+              "type": "unsigned",
+              "value": 6158
+            },
+            {
+              "type": "unsigned",
+              "value": 6177
+            },
+            {
+              "type": "unsigned",
+              "value": 20571
+            },
+            {
+              "type": "unsigned",
+              "value": 1646
+            },
+            {
+              "type": "unsigned",
+              "value": 11552
             }
           ]
         },
@@ -6947,7 +12037,7 @@
       }
     },
     {
-      "received_after_ms": 46,
+      "received_after_ms": 127,
       "checkpoint": "wrong_class",
       "stream": {
         "kind": "reply",
@@ -6970,6 +12060,33 @@
         "text_id": {
           "type": "unsigned",
           "value": 1635
+        }
+      }
+    },
+    {
+      "received_after_ms": 25,
+      "checkpoint": "wrong_class_mage",
+      "stream": {
+        "kind": "reply",
+        "id": "wrong_class_mage"
+      },
+      "opcode": 381,
+      "fields": {
+        "guid": {
+          "type": "guid",
+          "value": 17379390965344936557
+        },
+        "options": {
+          "type": "list",
+          "value": []
+        },
+        "quests": {
+          "type": "list",
+          "value": []
+        },
+        "text_id": {
+          "type": "unsigned",
+          "value": 328
         }
       }
     }
