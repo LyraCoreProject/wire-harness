@@ -74,8 +74,8 @@ route each delivery instruction to the recipient's stream.
 A request the server answers only to other Characters, such as a guild invite or a minimap ping,
 needs no assertion for the actor when another Character in the checkpoint expects a packet.
 
-Guild petition requests take no handle: the runner uses the charter, petition id and guild id the
-actor was last sent. It reads the charter from an object update of entry 5863, the petition id from
+Guild petition requests take no handle: the runner uses the charter, petition id and guild id last
+sent to any Character in the scenario, since signers never receive the charter themselves. It reads the charter from an object update of entry 5863, the petition id from
 `SMSG_PETITION_SHOW_SIGNATURES` and the guild id from the actor's own guild id field.
 
 ### Social requests
