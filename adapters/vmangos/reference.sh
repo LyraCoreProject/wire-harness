@@ -38,7 +38,7 @@ PY
       peers+=("CONFORMANCE${peer}")
     done
     passwords+=("$REFERENCE_ROOT/credentials/gm-password")
-    peer_accounts=$(IFS=,; echo "${peers[*]}")
+    peer_accounts=$(IFS=,; echo "${peers[*]-}")
     cat "${passwords[@]}" |
       env WIRE_ADAPTER=vmangos WIRE_PEER_ACCOUNTS="$peer_accounts" "$wire_bin" record "$scenario" \
       "$REFERENCE_ROOT/provenance.json" "$2" \
@@ -58,7 +58,7 @@ PY
         echo "scenario and output directory must exist; output file must be new: $1 $2" >&2
         exit 2
       }
-      for output in "${outputs[@]}"; do
+      for output in ${outputs[@]+"${outputs[@]}"}; do
         [[ $output != "$2" ]] || { echo "each pair needs its own output: $2" >&2; exit 2; }
       done
       scenarios+=("$1")
