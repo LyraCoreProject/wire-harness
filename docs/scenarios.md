@@ -334,6 +334,15 @@ and a packed GUID. `CMSG_CANCEL_CAST` takes `spell_id`. The `cast_and_interrupt`
 Conjure Water (5504), interrupts it, completes a second cast to create two items 5350, and requires
 Fireball (133) on self to fail with bad-target reason 10. Its compared packets have no world-text fields.
 
+`spell_cast_kinds` covers an instant self buff (Demon Skin, 687), a friendly-only spell refused on a
+hostile creature (Unending Breath, 5697, reason 10) and a cast-time spell with a fixed periodic
+effect (Corruption, 172: 10 shadow damage after 3 s). `spell_cast_channel` covers Mind Flay (15407):
+a refusal for a target behind the caster (reason 124, from the spell's face-target custom flag), then
+three 25-damage ticks and the slow's speed packets. vmangos sends no `MSG_CHANNEL_UPDATE` when a
+channel runs out. The channel window closes before the slowed creature reaches the caster, so it
+does not observe the channel fields vmangos clears 1 s after the channel ends. Neither scenario
+compares the creatures' object updates.
+
 `spell_direct_damage_outcomes` declares `[spell_rolls]`: sample sizes, pinned spell and Character
 inputs, two target levels and five exact rational probabilities per level. The
 [spell Roll Conformance contract](spell-rolls.md) defines the context, source derivation,

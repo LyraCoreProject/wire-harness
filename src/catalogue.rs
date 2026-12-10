@@ -94,6 +94,16 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/cast_and_interrupt.json"),
     },
     Entry {
+        id: "spell_cast_channel",
+        scenario: include_str!("../scenarios/spell_cast_channel.toml"),
+        trace: include_str!("../traces/spell_cast_channel.json"),
+    },
+    Entry {
+        id: "spell_cast_kinds",
+        scenario: include_str!("../scenarios/spell_cast_kinds.toml"),
+        trace: include_str!("../traces/spell_cast_kinds.json"),
+    },
+    Entry {
         id: "spell_direct_damage_outcomes",
         scenario: include_str!("../scenarios/spell_direct_damage_outcomes.toml"),
         trace: include_str!("../traces/spell_direct_damage_outcomes.json"),

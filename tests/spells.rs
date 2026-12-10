@@ -124,3 +124,61 @@ fn interrupted_and_completed_casts_keep_actor_item_and_refusal_fields_strict() {
             .is_match());
     }
 }
+
+#[test]
+fn aura_duration_and_channel_packets_keep_their_slot_spell_and_time() {
+    let aura = [3, 64, 119, 27, 0];
+    let packet = decode(311, &aura).unwrap();
+    assert_eq!(packet.fields["slot"], Field::Unsigned(3));
+    assert_eq!(packet.fields["duration"], Field::TimeMs(1_800_000));
+    let start = [47, 60, 0, 0, 184, 11, 0, 0];
+    let packet = decode(313, &start).unwrap();
+    assert_eq!(packet.fields["spell"], Field::Unsigned(15407));
+    assert_eq!(packet.fields["duration"], Field::TimeMs(3000));
+    for (opcode, body) in [(311, &aura[..]), (313, &start[..])] {
+        for end in 0..body.len() {
+            assert!(decode(opcode, &body[..end]).is_err());
+        }
+    }
+}
+
+#[test]
+fn periodic_damage_log_keeps_both_units_and_the_damage_record() {
+    let mut body = vec![1, 9, 1, 7];
+    for value in [172_u32, 1, 3, 10, 5, 2, 0] {
+        body.extend(value.to_le_bytes());
+    }
+    let packet = decode(590, &body).unwrap();
+    assert_eq!(packet.fields["target"], Field::Guid(9));
+    assert_eq!(packet.fields["caster"], Field::Guid(7));
+    assert_eq!(packet.fields["spell"], Field::Unsigned(172));
+    assert_eq!(packet.fields["damage"], Field::Unsigned(10));
+    assert_eq!(packet.fields["school"], Field::Unsigned(5));
+    assert_eq!(packet.fields["absorbed"], Field::Unsigned(2));
+    assert_eq!(packet.fields["resisted"], Field::Signed(0));
+    for end in 0..body.len() {
+        assert!(decode(590, &body[..end]).is_err());
+    }
+    let mut heal = body.clone();
+    heal[12] = 8;
+    assert!(decode(590, &heal).is_err());
+}
+
+#[test]
+fn chain_targets_and_run_speed_keep_their_units() {
+    let mut body = 7_u64.to_le_bytes().to_vec();
+    body.extend(15407_u32.to_le_bytes());
+    body.extend(1_u32.to_le_bytes());
+    body.extend(9_u64.to_le_bytes());
+    let packet = decode(816, &body).unwrap();
+    assert_eq!(packet.fields["caster"], Field::Guid(7));
+    assert_eq!(packet.fields["targets"], Field::List(vec![Field::Guid(9)]));
+    for end in 0..body.len() {
+        assert!(decode(816, &body[..end]).is_err());
+    }
+    for opcode in [766, 767, 768] {
+        let speed = decode(opcode, &[1, 9, 0, 0, 128, 64]).unwrap();
+        assert_eq!(speed.fields["guid"], Field::Guid(9));
+        assert_eq!(speed.fields["speed"], Field::Float(4.0));
+    }
+}

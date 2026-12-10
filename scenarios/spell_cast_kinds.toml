@@ -1,0 +1,93 @@
+schema_version = 3
+id = "spell_cast_kinds"
+behavior = "spell_cast_kinds"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "character_spell_state"
+reason = "Retain every Character update field; the two fixture creatures' object updates are outside the comparison."
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Castkinds"
+race = "human"
+class = "warlock"
+level = 60
+at = { map = 1, x = 16222.1, y = 16252.1, z = 12.5872, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 687
+
+[[fixtures]]
+verb = "spell"
+spell_id = 5697
+
+[[fixtures]]
+verb = "spell"
+spell_id = 172
+
+[[fixtures]]
+verb = "creature"
+id = "hostile"
+entry = 6128
+offset = 20.0
+
+[[fixtures]]
+verb = "creature"
+id = "victim"
+entry = 3444
+offset = 10.0
+
+[[steps]]
+id = "instant_self_buff"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 687 }
+[steps.checkpoint]
+window_ms = 2000
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 311, stream = "aura_duration" },
+]
+expect = [
+  { opcode = 305, path = ["spell"], value = { type = "unsigned", value = 687 }, count = 1 },
+  { opcode = 305, path = ["duration"], value = { type = "time_ms", value = 0 }, count = 1 },
+  { opcode = 311, path = ["duration"], value = { type = "time_ms", value = 1800000 }, count = 1 },
+]
+
+[[steps]]
+id = "friendly_spell_on_hostile"
+send = { opcode = "CMSG_CAST_SPELL", target = { fixture = "hostile" }, spell_id = 5697 }
+[steps.checkpoint]
+window_ms = 500
+replies = [304]
+expect = [
+  { opcode = 304, path = ["spell"], value = { type = "unsigned", value = 5697 }, count = 1 },
+  { opcode = 304, path = ["result"], value = { type = "unsigned", value = 2 }, count = 1 },
+  { opcode = 304, path = ["reason"], value = { type = "unsigned", value = 10 }, count = 1 },
+]
+
+[[steps]]
+id = "cast_time_periodic"
+send = { opcode = "CMSG_CAST_SPELL", target = { fixture = "victim" }, spell_id = 172 }
+[steps.checkpoint]
+window_ms = 5400
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 590, stream = "periodic_log" },
+]
+expect = [
+  { opcode = 305, path = ["spell"], value = { type = "unsigned", value = 172 }, count = 1 },
+  { opcode = 305, path = ["duration"], value = { type = "time_ms", value = 2000 }, count = 1 },
+  { opcode = 590, path = ["spell"], value = { type = "unsigned", value = 172 }, count = 1 },
+  { opcode = 590, path = ["damage"], value = { type = "unsigned", value = 10 }, count = 1 },
+  { opcode = 590, path = ["school"], value = { type = "unsigned", value = 5 }, count = 1 },
+]
