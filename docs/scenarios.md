@@ -57,7 +57,7 @@ adapter reads the GM password after those peer passwords. Accounts and passwords
 
 Each step names its acting `character` and has exactly one `send` packet or `action`. A packet may
 target the actor with `target = "character"`, another Character with
-`target = { named_character = "watcher" }`, or one of the actor's creature fixtures. Session actions
+`target = { named_character = "watcher" }`, or one of the actor's fixtures. Session actions
 are `connect`, `disconnect` and `reconnect`. `initially_connected = false` on a Character delays its
 World Session until a `connect` step. Every checkpoint lists each Character once under
 `[[steps.checkpoint.characters]]`. Each entry has its own ordered `replies`, named `broadcasts`,
@@ -332,6 +332,20 @@ map queue and sends a gameobject's field changes at the end of the map tick, so 
 use catches a late update from a Refusal. `gameobject_interaction` opens an Iron Gate 4.75 yards
 away, refuses a gate 5.25 yards away and a second use of the open gate, which has no auto-close
 time, then opens a third gate as that barrier. The offsets pin reach to [4.75, 5.25) yards.
+
+### Trade, mail, auction, raid, meeting stone and support requests
+
+The trade requests are typed, and `CMSG_SET_TRADE_ITEM` takes `trade_slot`, `bag` and `slot`. The
+mail requests name a mailbox gameobject `target`; `CMSG_GET_MAIL_LIST` may name `"character"`
+instead, for the Refusal of a request without a mailbox. A mail request with no `mail_id` uses the
+first mail of the list the actor last received, and `CMSG_ITEM_TEXT_QUERY` takes that mail's text
+id. `MSG_AUCTION_HELLO` and the other auction requests name an auctioneer creature, `item` names an
+item fixture, and a bid or removal names the auction of the last accepted sale. Give each Character
+its own entry of auctioneer or mailbox, because a fixture is bound by its entry.
+
+The raid requests, `CMSG_MEETINGSTONE_JOIN` (on a meeting stone gameobject), leave and info, and the
+GM ticket requests are typed. `CMSG_BUG` is `STATUS_NEVER` in vmangos, so it takes a silent
+checkpoint.
 
 ### Inventory, action and query requests
 

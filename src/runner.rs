@@ -6,8 +6,9 @@ use anyhow::{ensure, Context, Result};
 
 use crate::decode::Field;
 use crate::scenario::{
-    ClientPacket, FixtureVerb, Observation, Position, Scenario, SessionAction, CHARTER_HANDLE,
-    DUEL_FLAG, GUILD_ID_HANDLE, PETITION_ID_HANDLE,
+    ClientPacket, FixtureVerb, Observation, Position, Scenario, SessionAction, AUCTION_ID_HANDLE,
+    CHARTER_HANDLE, DUEL_FLAG, GUILD_ID_HANDLE, MAIL_ID_HANDLE, MAIL_TEXT_HANDLE,
+    PETITION_ID_HANDLE,
 };
 use crate::{is_read_timeout, WireClient};
 
@@ -290,7 +291,7 @@ pub fn run_multi_on(
                 .collect::<Result<BTreeMap<_, _>>>()?;
             let guid = transport.character_guid(actor)?;
             let mut fixtures = transport.fixture_guids(actor)?;
-            reply_handles(&observations, guid, &mut fixtures);
+            reply_handles(&observations, actor, guid, &mut fixtures);
             if let Some(flag) = duel_flag(&observations, actor) {
                 fixtures.insert(DUEL_FLAG.into(), flag);
             }
@@ -421,11 +422,36 @@ pub fn run_multi_on(
     Ok(observations)
 }
 
-/// The guild charter item (entry 5863), the petition id its signature list named, and the guild
-/// the Character's own PLAYER_GUILDID update named, from the replies seen so far.
-fn reply_handles(observations: &[Observation], guid: u64, handles: &mut BTreeMap<String, u64>) {
+/// The guild charter item (entry 5863), the petition id its signature list named, the guild the
+/// Character's own PLAYER_GUILDID update named, the auction its last accepted sale started and
+/// the first mail of the list `actor` last received, from the replies seen so far.
+fn reply_handles(
+    observations: &[Observation],
+    actor: &str,
+    guid: u64,
+    handles: &mut BTreeMap<String, u64>,
+) {
     for observation in observations {
         let fields = &observation.packet.fields;
+        if observation.packet.opcode == 0x025b
+            && fields.get("action") == Some(&Field::Unsigned(0))
+            && fields.get("error") == Some(&Field::Unsigned(0))
+        {
+            if let Some(Field::Unsigned(id)) = fields.get("auction") {
+                handles.insert(AUCTION_ID_HANDLE.into(), *id);
+            }
+        }
+        if observation.packet.opcode == 0x023b && observation.character.as_deref() == Some(actor) {
+            if let Some(Field::List(mails)) = fields.get("mails") {
+                if let Some(Field::Object(mail)) = mails.first() {
+                    for (name, handle) in [("id", MAIL_ID_HANDLE), ("text_id", MAIL_TEXT_HANDLE)] {
+                        if let Some(Field::Unsigned(value)) = mail.get(name) {
+                            handles.insert(handle.into(), *value);
+                        }
+                    }
+                }
+            }
+        }
         if observation.packet.opcode == 0x01bf {
             if let Some(Field::Unsigned(id)) = fields.get("petition") {
                 handles.insert(PETITION_ID_HANDLE.into(), *id);

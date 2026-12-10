@@ -422,6 +422,153 @@ pub enum ClientPacket {
     TurnInPetition,
     #[serde(rename = "MSG_PETITION_RENAME")]
     PetitionRename { name: String },
+    #[serde(rename = "CMSG_INITIATE_TRADE")]
+    InitiateTrade { target: Target },
+    #[serde(rename = "CMSG_BEGIN_TRADE")]
+    BeginTrade,
+    #[serde(rename = "CMSG_BUSY_TRADE")]
+    BusyTrade,
+    #[serde(rename = "CMSG_ACCEPT_TRADE")]
+    AcceptTrade,
+    #[serde(rename = "CMSG_UNACCEPT_TRADE")]
+    UnacceptTrade,
+    #[serde(rename = "CMSG_CANCEL_TRADE")]
+    CancelTrade,
+    #[serde(rename = "CMSG_SET_TRADE_ITEM")]
+    SetTradeItem { trade_slot: u8, bag: u8, slot: u8 },
+    #[serde(rename = "CMSG_CLEAR_TRADE_ITEM")]
+    ClearTradeItem { trade_slot: u8 },
+    #[serde(rename = "CMSG_SET_TRADE_GOLD")]
+    SetTradeGold { copper: u32 },
+    /// The mail requests name a mailbox gameobject fixture.
+    #[serde(rename = "CMSG_SEND_MAIL")]
+    SendMail {
+        target: Target,
+        receiver: String,
+        subject: String,
+        #[serde(default)]
+        body: String,
+        #[serde(default)]
+        money: u32,
+    },
+    #[serde(rename = "CMSG_GET_MAIL_LIST")]
+    GetMailList { target: Target },
+    /// An absent `mail_id` is the first mail of the list the actor last received.
+    #[serde(rename = "CMSG_MAIL_MARK_AS_READ")]
+    MailMarkAsRead {
+        target: Target,
+        #[serde(default)]
+        mail_id: Option<u32>,
+    },
+    #[serde(rename = "CMSG_MAIL_DELETE")]
+    MailDelete {
+        target: Target,
+        #[serde(default)]
+        mail_id: Option<u32>,
+    },
+    #[serde(rename = "CMSG_MAIL_RETURN_TO_SENDER")]
+    MailReturnToSender {
+        target: Target,
+        #[serde(default)]
+        mail_id: Option<u32>,
+    },
+    #[serde(rename = "CMSG_MAIL_TAKE_MONEY")]
+    MailTakeMoney {
+        target: Target,
+        #[serde(default)]
+        mail_id: Option<u32>,
+    },
+    #[serde(rename = "CMSG_MAIL_TAKE_ITEM")]
+    MailTakeItem {
+        target: Target,
+        #[serde(default)]
+        mail_id: Option<u32>,
+    },
+    #[serde(rename = "CMSG_MAIL_CREATE_TEXT_ITEM")]
+    MailCreateTextItem {
+        target: Target,
+        #[serde(default)]
+        mail_id: Option<u32>,
+    },
+    #[serde(rename = "MSG_QUERY_NEXT_MAIL_TIME")]
+    QueryNextMailTime,
+    /// The text and mail ids are those of the first mail of the list the actor last received.
+    #[serde(rename = "CMSG_ITEM_TEXT_QUERY")]
+    ItemTextQuery,
+    #[serde(rename = "MSG_AUCTION_HELLO")]
+    AuctionHello { target: Target },
+    #[serde(rename = "CMSG_AUCTION_SELL_ITEM")]
+    AuctionSellItem {
+        target: Target,
+        item: String,
+        bid: u32,
+        buyout: u32,
+        minutes: u32,
+    },
+    /// The auction id of a remove or bid is the one the last accepted sale named.
+    #[serde(rename = "CMSG_AUCTION_REMOVE_ITEM")]
+    AuctionRemoveItem { target: Target },
+    #[serde(rename = "CMSG_AUCTION_LIST_ITEMS")]
+    AuctionListItems { target: Target, name: String },
+    #[serde(rename = "CMSG_AUCTION_LIST_OWNER_ITEMS")]
+    AuctionListOwnerItems { target: Target },
+    #[serde(rename = "CMSG_AUCTION_PLACE_BID")]
+    AuctionPlaceBid { target: Target, price: u32 },
+    #[serde(rename = "CMSG_AUCTION_LIST_BIDDER_ITEMS")]
+    AuctionListBidderItems { target: Target },
+    #[serde(rename = "CMSG_GROUP_RAID_CONVERT")]
+    GroupRaidConvert,
+    #[serde(rename = "CMSG_GROUP_CHANGE_SUB_GROUP")]
+    GroupChangeSubGroup { name: String, subgroup: u8 },
+    #[serde(rename = "CMSG_GROUP_SWAP_SUB_GROUP")]
+    GroupSwapSubGroup { name: String, other: String },
+    #[serde(rename = "CMSG_GROUP_ASSISTANT_LEADER")]
+    GroupAssistantLeader { target: Target, assistant: bool },
+    /// Icon 255 asks for the marked targets and names none.
+    #[serde(rename = "MSG_RAID_TARGET_UPDATE")]
+    RaidTargetUpdate {
+        icon: u8,
+        #[serde(default)]
+        target: Option<Target>,
+    },
+    /// Without a state the request starts a ready check; with one it answers it.
+    #[serde(rename = "MSG_RAID_READY_CHECK")]
+    RaidReadyCheck {
+        #[serde(default)]
+        state: Option<u8>,
+    },
+    #[serde(rename = "CMSG_REQUEST_RAID_INFO")]
+    RequestRaidInfo,
+    #[serde(rename = "CMSG_MEETINGSTONE_JOIN")]
+    MeetingStoneJoin { target: Target },
+    #[serde(rename = "CMSG_MEETINGSTONE_LEAVE")]
+    MeetingStoneLeave,
+    #[serde(rename = "CMSG_MEETINGSTONE_INFO")]
+    MeetingStoneInfo,
+    #[serde(rename = "CMSG_GMTICKET_CREATE")]
+    GmTicketCreate {
+        category: u8,
+        map: u32,
+        x: f32,
+        y: f32,
+        z: f32,
+        text: String,
+    },
+    #[serde(rename = "CMSG_GMTICKET_UPDATETEXT")]
+    GmTicketUpdateText { category: u8, text: String },
+    #[serde(rename = "CMSG_GMTICKET_GETTICKET")]
+    GmTicketGetTicket,
+    #[serde(rename = "CMSG_GMTICKET_DELETETICKET")]
+    GmTicketDeleteTicket,
+    #[serde(rename = "CMSG_GMTICKET_SYSTEMSTATUS")]
+    GmTicketSystemStatus,
+    /// The Reference Server accepts this from no client, so only a `silent` checkpoint takes it.
+    #[serde(rename = "CMSG_BUG")]
+    Bug {
+        suggestion: u32,
+        content: String,
+        category: String,
+    },
     #[serde(rename = "CMSG_NPC_TEXT_QUERY")]
     NpcTextQuery { target: Target, text_id: u32 },
     #[serde(rename = "CMSG_QUESTGIVER_STATUS_QUERY")]
@@ -488,8 +635,11 @@ pub enum ClientPacket {
 }
 
 /// Handles the runner reads from earlier replies, passed to encoding beside the fixture GUIDs.
+pub const AUCTION_ID_HANDLE: &str = "auction_id";
 pub const CHARTER_HANDLE: &str = "guild_charter";
 pub const GUILD_ID_HANDLE: &str = "guild_id";
+pub const MAIL_ID_HANDLE: &str = "mail_id";
+pub const MAIL_TEXT_HANDLE: &str = "mail_text_id";
 pub const PETITION_ID_HANDLE: &str = "petition_id";
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1386,24 +1536,40 @@ fn validate_refused_use(rules: &EquivalenceRules, step: &str, window_ms: u64) ->
 }
 
 impl ClientPacket {
-    /// Only a gameobject use names a gameobject fixture, and it names nothing else.
+    /// A gameobject use, a mailbox request and a meeting stone join name a gameobject fixture,
+    /// and no other request does.
     fn validate_gameobject_target(&self, fixtures: &[FixtureVerb]) -> Result<()> {
         let gameobject = |id: &str| {
             fixtures
                 .iter()
                 .any(|f| matches!(f, FixtureVerb::Gameobject { id: own, .. } if own == id))
         };
-        match (self, self.target()) {
-            (Self::GameobjUse { .. }, Some(Target::Fixture(id))) => ensure!(
+        let names_gameobject = matches!(
+            self,
+            Self::GameobjUse { .. }
+                | Self::SendMail { .. }
+                | Self::GetMailList { .. }
+                | Self::MailMarkAsRead { .. }
+                | Self::MailDelete { .. }
+                | Self::MailReturnToSender { .. }
+                | Self::MailTakeMoney { .. }
+                | Self::MailTakeItem { .. }
+                | Self::MailCreateTextItem { .. }
+                | Self::MeetingStoneJoin { .. }
+        );
+        match self.target() {
+            Some(Target::Fixture(id)) if names_gameobject => ensure!(
                 gameobject(id),
-                "gameobject use names an unknown gameobject fixture"
+                "request names an unknown gameobject fixture"
             ),
-            (Self::GameobjUse { .. }, _) => {
-                anyhow::bail!("gameobject use must target a gameobject fixture")
+            // A mail request naming something else is the Refusal for a missing mailbox.
+            Some(Target::Character) if matches!(self, Self::GetMailList { .. }) => (),
+            _ if names_gameobject => {
+                anyhow::bail!("this request must target a gameobject fixture")
             }
-            (_, Some(Target::Fixture(id))) => ensure!(
+            Some(Target::Fixture(id)) => ensure!(
                 !gameobject(id),
-                "only a gameobject use may target a gameobject fixture"
+                "this request cannot target a gameobject fixture"
             ),
             _ => (),
         }
@@ -1440,6 +1606,9 @@ impl ClientPacket {
     /// - `CMSG_STANDSTATECHANGE` is `PACKET_PROCESS_MAP` (`Opcodes.cpp:338`), and a refused state
     ///   returns before it touches the Character.
     ///
+    /// - `CMSG_BUG` is `STATUS_NEVER` and `PACKET_PROCESS_MAP` (`Opcodes.cpp:543`): the session
+    ///   drops it unhandled.
+    ///
     /// `CMSG_NPC_TEXT_QUERY` is not here: it is `PACKET_PROCESS_DB_QUERY` (`Opcodes.cpp:468`),
     /// another queue, so the barrier reply proves nothing about it. The queue alone is not enough:
     /// `CMSG_GAMEOBJ_USE` is map-queued too, but vmangos sends its object changes at the end of the
@@ -1449,6 +1618,7 @@ impl ClientPacket {
         matches!(
             self,
             Self::Unhandled { .. }
+                | Self::Bug { .. }
                 | Self::GossipHello { .. }
                 | Self::GossipSelectOption { .. }
                 | Self::StandStateChange { .. }
@@ -1470,6 +1640,26 @@ impl ClientPacket {
                 | Self::DuelAccepted
                 | Self::DuelCancelled
                 | Self::ChatIgnored { .. }
+                | Self::InitiateTrade { .. }
+                | Self::BeginTrade
+                | Self::BusyTrade
+                | Self::AcceptTrade
+                | Self::UnacceptTrade
+                | Self::CancelTrade
+                | Self::SetTradeItem { .. }
+                | Self::ClearTradeItem { .. }
+                | Self::SetTradeGold { .. }
+                | Self::GetMailList { .. }
+                | Self::MailMarkAsRead { .. }
+                | Self::GroupRaidConvert
+                | Self::GroupChangeSubGroup { .. }
+                | Self::GroupSwapSubGroup { .. }
+                | Self::GroupAssistantLeader { .. }
+                | Self::RaidTargetUpdate { .. }
+                | Self::RaidReadyCheck { .. }
+                | Self::MeetingStoneJoin { .. }
+                | Self::MeetingStoneLeave
+                | Self::MeetingStoneInfo
         )
     }
 
@@ -1540,7 +1730,35 @@ impl ClientPacket {
             | Self::GuildAddRank { name }
             | Self::PetitionBuy { name, .. }
             | Self::PetitionRename { name } => text(name)?,
-            Self::GuildMotd { text: value } | Self::GuildInfoText { text: value } => text(value)?,
+            Self::GuildMotd { text: value }
+            | Self::GuildInfoText { text: value }
+            | Self::GmTicketCreate { text: value, .. }
+            | Self::GmTicketUpdateText { text: value, .. } => text(value)?,
+            Self::AuctionListItems { name, .. } | Self::GroupChangeSubGroup { name, .. } => {
+                text(name)?
+            }
+            Self::GroupSwapSubGroup { name, other } => {
+                text(name)?;
+                text(other)?;
+            }
+            Self::SendMail {
+                receiver,
+                subject,
+                body,
+                ..
+            } => {
+                text(receiver)?;
+                text(subject)?;
+                if !body.is_empty() {
+                    text(body)?;
+                }
+            }
+            Self::Bug {
+                content, category, ..
+            } => {
+                text(content)?;
+                text(category)?;
+            }
             Self::GuildSetPublicNote { name, note } | Self::GuildSetOfficerNote { name, note } => {
                 text(name)?;
                 text(note)?;
@@ -1562,7 +1780,7 @@ impl ClientPacket {
     }
 
     fn validate_items(&self, fixtures: &[FixtureVerb]) -> Result<()> {
-        if let Self::SellItem { item, .. } = self {
+        if let Self::SellItem { item, .. } | Self::AuctionSellItem { item, .. } = self {
             ensure!(
                 fixtures
                     .iter()
@@ -1600,6 +1818,49 @@ impl ClientPacket {
             | Self::DuelAccepted
             | Self::DuelCancelled
             | Self::ChatIgnored { .. } => None,
+            Self::SendMail { .. }
+            | Self::MailDelete { .. }
+            | Self::MailReturnToSender { .. }
+            | Self::MailTakeMoney { .. }
+            | Self::MailTakeItem { .. }
+            | Self::MailCreateTextItem { .. } => Some(0x0239),
+            Self::QueryNextMailTime => Some(0x0284),
+            Self::ItemTextQuery => Some(0x0244),
+            Self::AuctionHello { .. } => Some(0x0255),
+            Self::AuctionSellItem { .. }
+            | Self::AuctionRemoveItem { .. }
+            | Self::AuctionPlaceBid { .. } => Some(0x025b),
+            Self::AuctionListItems { .. } => Some(0x025c),
+            Self::AuctionListOwnerItems { .. } => Some(0x025d),
+            Self::AuctionListBidderItems { .. } => Some(0x0265),
+            Self::RequestRaidInfo => Some(0x02cc),
+            Self::GmTicketCreate { .. } => Some(0x0206),
+            Self::GmTicketUpdateText { .. } => Some(0x0208),
+            Self::GmTicketGetTicket => Some(0x0212),
+            Self::GmTicketDeleteTicket => Some(0x0218),
+            Self::GmTicketSystemStatus => Some(0x021b),
+            // Their answers differ or go only to other Characters; the vmangos Refusals are mute.
+            Self::InitiateTrade { .. }
+            | Self::BeginTrade
+            | Self::BusyTrade
+            | Self::AcceptTrade
+            | Self::UnacceptTrade
+            | Self::CancelTrade
+            | Self::SetTradeItem { .. }
+            | Self::ClearTradeItem { .. }
+            | Self::SetTradeGold { .. }
+            | Self::GetMailList { .. }
+            | Self::MailMarkAsRead { .. }
+            | Self::GroupRaidConvert
+            | Self::GroupChangeSubGroup { .. }
+            | Self::GroupSwapSubGroup { .. }
+            | Self::GroupAssistantLeader { .. }
+            | Self::RaidTargetUpdate { .. }
+            | Self::RaidReadyCheck { .. }
+            | Self::MeetingStoneJoin { .. }
+            | Self::MeetingStoneLeave
+            | Self::MeetingStoneInfo
+            | Self::Bug { .. } => None,
             Self::PageTextQuery { .. } => Some(0x005b),
             Self::ItemQuery { .. } => Some(0x0058),
             Self::CreatureQuery { .. } => Some(0x0061),
@@ -1788,10 +2049,34 @@ impl ClientPacket {
             | Self::ItemNameQuery { .. }
             | Self::CreatureQuery { .. }
             | Self::GameobjectQuery { .. }
-            | Self::QueryTime => None,
+            | Self::QueryTime
+            | Self::BeginTrade
+            | Self::BusyTrade
+            | Self::AcceptTrade
+            | Self::UnacceptTrade
+            | Self::CancelTrade
+            | Self::SetTradeItem { .. }
+            | Self::ClearTradeItem { .. }
+            | Self::SetTradeGold { .. }
+            | Self::QueryNextMailTime
+            | Self::ItemTextQuery
+            | Self::GroupRaidConvert
+            | Self::GroupChangeSubGroup { .. }
+            | Self::GroupSwapSubGroup { .. }
+            | Self::RaidReadyCheck { .. }
+            | Self::RequestRaidInfo
+            | Self::MeetingStoneLeave
+            | Self::MeetingStoneInfo
+            | Self::GmTicketCreate { .. }
+            | Self::GmTicketUpdateText { .. }
+            | Self::GmTicketGetTicket
+            | Self::GmTicketDeleteTicket
+            | Self::GmTicketSystemStatus
+            | Self::Bug { .. } => None,
             Self::CastSpell { target, .. }
             | Self::TextEmote { target, .. }
-            | Self::LootMethod { target, .. } => target.as_ref(),
+            | Self::LootMethod { target, .. }
+            | Self::RaidTargetUpdate { target, .. } => target.as_ref(),
             Self::AttackSwing { target }
             | Self::NameQuery { target }
             | Self::DelFriend { target }
@@ -1830,7 +2115,25 @@ impl ClientPacket {
             | Self::SaveGuildEmblem { target, .. }
             | Self::PetitionShowList { target }
             | Self::PetitionBuy { target, .. }
-            | Self::OfferPetition { target } => Some(target),
+            | Self::OfferPetition { target }
+            | Self::InitiateTrade { target }
+            | Self::SendMail { target, .. }
+            | Self::GetMailList { target }
+            | Self::MailMarkAsRead { target, .. }
+            | Self::MailDelete { target, .. }
+            | Self::MailReturnToSender { target, .. }
+            | Self::MailTakeMoney { target, .. }
+            | Self::MailTakeItem { target, .. }
+            | Self::MailCreateTextItem { target, .. }
+            | Self::AuctionHello { target }
+            | Self::AuctionSellItem { target, .. }
+            | Self::AuctionRemoveItem { target }
+            | Self::AuctionListItems { target, .. }
+            | Self::AuctionListOwnerItems { target }
+            | Self::AuctionPlaceBid { target, .. }
+            | Self::AuctionListBidderItems { target }
+            | Self::GroupAssistantLeader { target, .. }
+            | Self::MeetingStoneJoin { target } => Some(target),
         }
     }
 
@@ -1859,7 +2162,179 @@ impl ClientPacket {
         if self.target().is_some() {
             ensure!(guid != 0, "target GUID must be nonzero");
         }
+        let mail = |opcode: u32, mail_id: &Option<u32>| -> Result<(u32, Vec<u8>)> {
+            let id = match mail_id {
+                Some(id) => *id,
+                None => u32::try_from(handle(fixtures, MAIL_ID_HANDLE)?)?,
+            };
+            let mut body = guid.to_le_bytes().to_vec();
+            body.extend(id.to_le_bytes());
+            Ok((opcode, body))
+        };
+        let auction = |opcode: u32| -> Result<(u32, Vec<u8>)> {
+            let id = u32::try_from(handle(fixtures, AUCTION_ID_HANDLE)?)?;
+            let mut body = guid.to_le_bytes().to_vec();
+            body.extend(id.to_le_bytes());
+            Ok((opcode, body))
+        };
         Ok(match self {
+            Self::InitiateTrade { .. } => (0x0116, guid.to_le_bytes().to_vec()),
+            Self::BeginTrade => (0x0117, vec![]),
+            Self::BusyTrade => (0x0118, vec![]),
+            // The client sends 1 once the trade window has opened.
+            Self::AcceptTrade => (0x011a, 1u32.to_le_bytes().to_vec()),
+            Self::UnacceptTrade => (0x011b, vec![]),
+            Self::CancelTrade => (0x011c, vec![]),
+            Self::SetTradeItem {
+                trade_slot,
+                bag,
+                slot,
+            } => (0x011d, vec![*trade_slot, *bag, *slot]),
+            Self::ClearTradeItem { trade_slot } => (0x011e, vec![*trade_slot]),
+            Self::SetTradeGold { copper } => (0x011f, copper.to_le_bytes().to_vec()),
+            Self::SendMail {
+                receiver,
+                subject,
+                body: text,
+                money,
+                ..
+            } => {
+                // Stationery 41, no package, no attachment, no cash on delivery, then the nine
+                // bytes the 1.12 client appends.
+                let mut body = guid.to_le_bytes().to_vec();
+                body.extend(cstrings(&[receiver, subject, text]));
+                body.extend(41u32.to_le_bytes());
+                body.extend([0; 4]);
+                body.extend([0; 8]);
+                body.extend(money.to_le_bytes());
+                body.extend([0; 4]);
+                body.extend([0; 9]);
+                (0x0238, body)
+            }
+            Self::GetMailList { .. } => (0x023a, guid.to_le_bytes().to_vec()),
+            Self::MailTakeMoney { mail_id, .. } => mail(0x0245, mail_id)?,
+            Self::MailTakeItem { mail_id, .. } => mail(0x0246, mail_id)?,
+            Self::MailMarkAsRead { mail_id, .. } => mail(0x0247, mail_id)?,
+            Self::MailReturnToSender { mail_id, .. } => mail(0x0248, mail_id)?,
+            Self::MailDelete { mail_id, .. } => mail(0x0249, mail_id)?,
+            Self::MailCreateTextItem { mail_id, .. } => {
+                let (opcode, mut body) = mail(0x024a, mail_id)?;
+                body.extend([0; 4]);
+                (opcode, body)
+            }
+            Self::QueryNextMailTime => (0x0284, vec![]),
+            Self::ItemTextQuery => {
+                let text = u32::try_from(handle(fixtures, MAIL_TEXT_HANDLE)?)?;
+                let id = u32::try_from(handle(fixtures, MAIL_ID_HANDLE)?)?;
+                let mut body = text.to_le_bytes().to_vec();
+                body.extend(id.to_le_bytes());
+                body.extend([0; 4]);
+                (0x0243, body)
+            }
+            Self::AuctionHello { .. } => (0x0255, guid.to_le_bytes().to_vec()),
+            Self::AuctionSellItem {
+                item,
+                bid,
+                buyout,
+                minutes,
+                ..
+            } => {
+                let item = *fixtures.get(item).context("unbound item fixture")?;
+                let mut body = guid.to_le_bytes().to_vec();
+                body.extend(item.to_le_bytes());
+                for value in [bid, buyout, minutes] {
+                    body.extend(value.to_le_bytes());
+                }
+                (0x0256, body)
+            }
+            Self::AuctionRemoveItem { .. } => auction(0x0257)?,
+            Self::AuctionListItems { name, .. } => {
+                // From the first row, no level range, any slot, class, subclass or quality.
+                let mut body = guid.to_le_bytes().to_vec();
+                body.extend([0; 4]);
+                body.extend(cstrings(&[name]));
+                body.extend([0; 2]);
+                body.extend([0xff; 16]);
+                body.push(0);
+                (0x0258, body)
+            }
+            Self::AuctionListOwnerItems { .. } => {
+                let mut body = guid.to_le_bytes().to_vec();
+                body.extend([0; 4]);
+                (0x0259, body)
+            }
+            Self::AuctionPlaceBid { price, .. } => {
+                let (opcode, mut body) = auction(0x025a)?;
+                body.extend(price.to_le_bytes());
+                (opcode, body)
+            }
+            Self::AuctionListBidderItems { .. } => {
+                // From the first row, with no outbid auction to refresh.
+                let mut body = guid.to_le_bytes().to_vec();
+                body.extend([0; 8]);
+                (0x0264, body)
+            }
+            Self::GroupRaidConvert => (0x028e, vec![]),
+            Self::GroupChangeSubGroup { name, subgroup } => {
+                let mut body = cstrings(&[name]);
+                body.push(*subgroup);
+                (0x027e, body)
+            }
+            Self::GroupSwapSubGroup { name, other } => (0x0280, cstrings(&[name, other])),
+            Self::GroupAssistantLeader { assistant, .. } => {
+                let mut body = guid.to_le_bytes().to_vec();
+                body.push(u8::from(*assistant));
+                (0x028f, body)
+            }
+            Self::RaidTargetUpdate { icon, target } => {
+                let mut body = vec![*icon];
+                if target.is_some() {
+                    body.extend(guid.to_le_bytes());
+                }
+                (0x0321, body)
+            }
+            Self::RaidReadyCheck { state } => (0x0322, state.iter().copied().collect()),
+            Self::RequestRaidInfo => (0x02cd, vec![]),
+            Self::MeetingStoneJoin { .. } => (0x0292, guid.to_le_bytes().to_vec()),
+            Self::MeetingStoneLeave => (0x0293, vec![]),
+            Self::MeetingStoneInfo => (0x0296, vec![]),
+            Self::GmTicketCreate {
+                category,
+                map,
+                x,
+                y,
+                z,
+                text,
+            } => {
+                let mut body = vec![*category];
+                body.extend(map.to_le_bytes());
+                for value in [x, y, z] {
+                    body.extend(value.to_le_bytes());
+                }
+                // The second string is reserved and empty.
+                body.extend(cstrings(&[text, ""]));
+                (0x0205, body)
+            }
+            Self::GmTicketUpdateText { category, text } => {
+                let mut body = vec![*category];
+                body.extend(cstrings(&[text]));
+                (0x0207, body)
+            }
+            Self::GmTicketGetTicket => (0x0211, vec![]),
+            Self::GmTicketDeleteTicket => (0x0217, vec![]),
+            Self::GmTicketSystemStatus => (0x021a, vec![]),
+            Self::Bug {
+                suggestion,
+                content,
+                category,
+            } => {
+                let mut body = suggestion.to_le_bytes().to_vec();
+                for value in [content, category] {
+                    body.extend(u32::try_from(value.len() + 1)?.to_le_bytes());
+                    body.extend(cstrings(&[value]));
+                }
+                (0x01ca, body)
+            }
             Self::GroupInvite { name } => (0x006e, cstrings(&[name])),
             Self::GroupAccept => (0x0072, vec![]),
             Self::GroupDecline => (0x0073, vec![]),
