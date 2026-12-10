@@ -1,0 +1,217 @@
+# Before they share a party, a member state request answers offline (Refusal). In a party, one
+# member asks for the other's full state, pings the map and rolls for both.
+schema_version = 4
+id = "party_status"
+behavior = "party_status"
+
+[opening]
+window_ms = 3000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[rules.random]]
+name = "shared_roll"
+reason = "vmangos draws the roll uniformly from the requested range."
+opcode = 507
+path = ["result"]
+range = { type = "unsigned", minimum = 1, maximum = 100 }
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "The Behavior is what the scenario Characters learn about each other and their own objects. Which Character a tick names first varies between recordings."
+all_objects = true
+unordered_characters = true
+exclude_transports = true
+packets = []
+
+[[characters]]
+id = "lead"
+fixtures = [
+    { verb = "character", name = "Statone", race = "human", class = "warrior", level = 1, at = { map = 1, x = 16000.0, y = 12200.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "second"
+fixtures = [
+    { verb = "character", name = "Stattwo", race = "human", class = "warrior", level = 1, at = { map = 1, x = 16002.0, y = 12200.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[steps]]
+id = "stats_of_a_stranger"
+character = "lead"
+send = { opcode = "CMSG_REQUEST_PARTY_MEMBER_STATS", target = { named_character = "second" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [754]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 754
+path = ["status"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps]]
+id = "invite"
+character = "lead"
+send = { opcode = "CMSG_GROUP_INVITE", name = "Stattwo" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [127]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 127
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 111, stream = "invite" }]
+
+[[steps]]
+id = "accept"
+character = "second"
+send = { opcode = "CMSG_GROUP_ACCEPT" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps]]
+id = "stats_of_a_member"
+character = "lead"
+send = { opcode = "CMSG_REQUEST_PARTY_MEMBER_STATS", target = { named_character = "second" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [754]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 754
+path = ["status"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps]]
+id = "ping"
+character = "lead"
+send = { opcode = "MSG_MINIMAP_PING", x = 16010.0, y = 12210.0 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 469, stream = "ping" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 469
+path = ["x"]
+value = { type = "float", value = 16010.0 }
+count = 1
+
+[[steps]]
+id = "roll"
+character = "lead"
+send = { opcode = "MSG_RANDOM_ROLL", minimum = 1, maximum = 100 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [507]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 507
+path = ["maximum"]
+value = { type = "unsigned", value = 100 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 507, stream = "roll" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 507
+path = ["maximum"]
+value = { type = "unsigned", value = 100 }
+count = 1
+
+[[steps]]
+id = "leave"
+character = "second"
+send = { opcode = "CMSG_GROUP_DISBAND" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 119, stream = "removed" }, { opcode = 124, stream = "destroyed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [127]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 119, stream = "removed" }, { opcode = 124, stream = "destroyed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 127
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
