@@ -87,6 +87,11 @@ pub enum FixtureVerb {
         entry: u32,
         offset: f32,
     },
+    CreatureCorpse {
+        id: String,
+        entry: u32,
+        offset: f32,
+    },
 }
 
 #[derive(Clone, Copy, Debug, Deserialize)]
@@ -160,6 +165,14 @@ pub enum ClientPacket {
     Ping { sequence: u32, latency_ms: u32 },
     #[serde(rename = "CMSG_NAME_QUERY")]
     NameQuery { target: Target },
+    #[serde(rename = "CMSG_LOOT")]
+    Loot { target: Target },
+    #[serde(rename = "CMSG_LOOT_MONEY")]
+    LootMoney,
+    #[serde(rename = "CMSG_AUTOSTORE_LOOT_ITEM")]
+    AutostoreLootItem { slot: u8 },
+    #[serde(rename = "CMSG_LOOT_RELEASE")]
+    LootRelease { target: Target },
     /// A build-5875 request that the Reference Server discards on receipt, sent by name with a
     /// fixed body. Only a `silent` checkpoint accepts it.
     #[serde(rename = "unhandled")]
@@ -768,9 +781,12 @@ impl Scenario {
                             .unwrap()
                             .fixtures
                             .iter()
-                            .any(
-                                |f| matches!(f, FixtureVerb::Creature { id: own, .. } if own == id)
-                            ),
+                            .any(|f| matches!(
+                                f,
+                                FixtureVerb::Creature { id: own, .. }
+                                    | FixtureVerb::CreatureCorpse { id: own, .. }
+                                    if own == id
+                            )),
                         "request names an unknown creature fixture"
                     );
                 }
@@ -1033,7 +1049,8 @@ fn validate_fixtures(fixtures: &[FixtureVerb]) -> Result<(BTreeSet<String>, BTre
                     "invalid or duplicate flight node"
                 );
             }
-            FixtureVerb::Creature { id, entry, offset } => {
+            FixtureVerb::Creature { id, entry, offset }
+            | FixtureVerb::CreatureCorpse { id, entry, offset } => {
                 ensure!(
                     identifier(id)
                         && binding_ids.insert(id.clone())
@@ -1088,6 +1105,9 @@ impl ClientPacket {
             Self::AttackStop => Some(0x0144),
             Self::Ping { .. } => Some(0x01dd),
             Self::NameQuery { .. } => Some(0x0051),
+            Self::LootMoney => Some(0x0165),
+            Self::LootRelease { .. } => Some(0x0161),
+            Self::Loot { .. } | Self::AutostoreLootItem { .. } => None,
             Self::Unhandled { .. } => None,
             Self::TaxiNodeStatusQuery { .. } => Some(0x01ab),
             Self::TaxiQueryAvailableNodes { .. } => Some(0x01a9),
@@ -1121,10 +1141,14 @@ impl ClientPacket {
             | Self::QuestQuery { .. }
             | Self::QuestLogSwap { .. }
             | Self::QuestLogRemove { .. }
+            | Self::LootMoney
+            | Self::AutostoreLootItem { .. }
             | Self::CancelCast { .. } => None,
             Self::CastSpell { target, .. } => target.as_ref(),
             Self::AttackSwing { target }
             | Self::NameQuery { target }
+            | Self::Loot { target }
+            | Self::LootRelease { target }
             | Self::TaxiNodeStatusQuery { target }
             | Self::TaxiQueryAvailableNodes { target }
             | Self::QuestgiverStatus { target }
@@ -1182,6 +1206,10 @@ impl ClientPacket {
                 (0x01dc, body)
             }
             Self::NameQuery { .. } => (0x0050, guid.to_le_bytes().to_vec()),
+            Self::Loot { .. } => (0x015d, guid.to_le_bytes().to_vec()),
+            Self::LootMoney => (0x015e, vec![]),
+            Self::AutostoreLootItem { slot } => (0x0108, vec![*slot]),
+            Self::LootRelease { .. } => (0x015f, guid.to_le_bytes().to_vec()),
             Self::Unhandled { name, body } => (
                 u32::from(
                     crate::unhandled_requests::opcode(name).context("unknown unhandled request")?,

@@ -322,6 +322,46 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             );
             fields.insert("reason".into(), Field::Unsigned(body.u8()?.into()));
         }
+        0x0160 => {
+            fields.insert(
+                "guid".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+            let loot_type = body.u8()?;
+            fields.insert("loot_type".into(), Field::Unsigned(loot_type.into()));
+            if loot_type == 0 {
+                fields.insert("error".into(), Field::Unsigned(body.u8()?.into()));
+            } else {
+                fields.insert("gold".into(), Field::Unsigned(body.u32()?.into()));
+                let count = body.u8()?;
+                ensure!(
+                    usize::from(count) <= body.0.len() / 22,
+                    "invalid loot item count"
+                );
+                let mut items = Vec::new();
+                for _ in 0..count {
+                    let mut item = BTreeMap::new();
+                    item.insert("slot".into(), Field::Unsigned(body.u8()?.into()));
+                    for name in ["entry", "count", "display", "unknown", "random_property"] {
+                        item.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+                    }
+                    item.insert("slot_type".into(), Field::Unsigned(body.u8()?.into()));
+                    items.push(Field::Object(item));
+                }
+                fields.insert("items".into(), Field::List(items));
+            }
+        }
+        0x0161 => {
+            fields.insert(
+                "guid".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+            fields.insert("result".into(), Field::Unsigned(body.u8()?.into()));
+        }
+        0x0162 => {
+            fields.insert("slot".into(), Field::Unsigned(body.u8()?.into()));
+        }
+        0x0165 => (),
         0x0166 => {
             fields.insert(
                 "guid".into(),

@@ -220,8 +220,9 @@ remain separate per recipient; GUID mapping remains shared across all recipients
 | `quest` | `entry`, `state = "incomplete"` or `"complete"` | Add a quest to the next log slot, with no objective progress or timer. The normal grant path must produce the declared state. Entries are nonzero and unique; at most 20. |
 | `known_flight_node` | `node_id` | Learn one node, from 1 through 256; no duplicates. |
 | `creature` | `id`, `entry`, `offset` | Spawn a creature at a signed forward offset in yards, at most 100 from the Character. |
+| `creature_corpse` | `id`, `entry`, `offset` | Spawn a creature like `creature`, then leave it dead and tapped by the Character so the Character has loot rights. Both adapters require health 0 and the tapped-by-player dynamic flag in the final login CREATE. |
 
-Creature ids are unique bindings for packet targets, for example `target = { fixture = "master" }`.
+Creature and corpse ids are unique bindings for packet targets, for example `target = { fixture = "master" }`.
 `target = "character"` names the Character. An unresolved binding fails before sending its packet.
 Item ids bind full item GUIDs for `CMSG_SELL_ITEM` through its `item` field. Both adapters check
 the final login snapshot for one backpack stack of the declared entry, owner and exact count.
@@ -240,7 +241,9 @@ fixture test for each adapter. Record the scenario through `reference.sh record-
 review the scrubbed trace. Keep the verb tied to the scenario that first needs it.
 
 The LyraCore adapter calls `debug_set_level`, `debug_teleport`, `debug_set_money`,
-`debug_learn_taxi_node(character_guid: u64, node_id: u32)` and `debug_spawn_at_feet` as the Operator.
+`debug_learn_taxi_node(character_guid: u64, node_id: u32)`, `debug_spawn_at_feet` and
+`debug_spawn_corpse_at_feet(character_guid: u64, creature_entry: u32, offset: f32)` as the Operator.
+The corpse reducer needs a core revision that has it.
 Set `WIRE_ADAPTER=lyracore`, `WIRE_REALM_URL=http://127.0.0.1:PORT`, `WIRE_SHARD` and
 `WIRE_OPERATOR_TOKEN_FILE`. The Module needs `debug_reducers`; curl receives the token on stdin.
 The known-node reducer is the agreed T2d interface; its live verification is pending that slice.
@@ -251,8 +254,12 @@ A separate GM World Session uses `WIRE_GM_ACCOUNT`, `WIRE_GM_CHARACTER` and the 
 It uses `.levelup`, `.go xyzo`, `.namego` and `.modify money`. To discover a node, it uses
 `.go taxinode`, summons the Character, spawns a temporary flight master and queries its menu until
 the node's bit is present. It then deletes that creature. Requested creatures use `.npc spawn add`
-and are deleted after capture. Both clients finish the introductory cinematic before setup and
-acknowledge setup teleports. Gameplay always uses the ordinary Account.
+and are deleted after capture. For each corpse it enters GM mode, spawns the creature, selects it and
+sends `.freeze`. It then summons the Character 2 yards away, lands one Character melee hit so the
+Character becomes the loot recipient, and kills the creature with `.die`. It leaves GM mode even
+when a corpse step fails. Setup pins and checks `GM.CreditOnDie = 1`, the vmangos default, so the
+kill keeps that recipient; no existing trace changes. Both clients finish the introductory
+cinematic before setup and acknowledge setup teleports. Gameplay always uses the ordinary Account.
 
 The commands were checked at vmangos source `d9173eca3ea08dd985c52dabbcc826898d1d0b77` in
 [CharacterCommands.cpp](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Commands/CharacterCommands.cpp),
@@ -266,6 +273,13 @@ byte-sized `count`, where zero sells the entire stack), and `CMSG_BUYBACK_ITEM` 
 names a vendor `target`. Buy-in-slot uses the acting Character's GUID as the bag GUID. In build
 5875 the buyback slots start at 69. Vendor replies and sell Refusals must name their fixtures
 from opening. The independent decoders retain offer stock, prices, purchase counts and Refusal reasons.
+
+Loot requests include `CMSG_LOOT` and `CMSG_LOOT_RELEASE`, which each name a corpse `target`,
+`CMSG_LOOT_MONEY`, and `CMSG_AUTOSTORE_LOOT_ITEM` (loot window `slot`). Loot and release replies
+must name their fixtures from opening. `SMSG_LOOT_RESPONSE` decodes `guid` and `loot_type`, then
+either `error` when `loot_type` is 0 or `gold` and `items` (`slot`, `entry`, `count`, `display`,
+`unknown`, `random_property`, `slot_type`). `SMSG_LOOT_RELEASE_RESPONSE` decodes `guid` and
+`result`, `SMSG_LOOT_REMOVED` decodes `slot`, and `SMSG_LOOT_CLEAR_MONEY` has no fields.
 
 ## Opening and checkpoints
 

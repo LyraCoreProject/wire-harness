@@ -321,6 +321,11 @@ fn remove_rule(rules: &mut EquivalenceRules, name: &str) {
         scope.exclude_create_values.retain(|rule| rule.name != name);
     }
     rules.random.retain(|rule| rule.name != name);
+    for rule in &mut rules.random {
+        if rule.same_as.as_deref() == Some(name) {
+            rule.same_as = None;
+        }
+    }
     rules.identities.retain(|rule| rule.name != name);
     rules.clocks.retain(|rule| rule.name != name);
     rules.data_fields.retain(|rule| rule.name != name);
