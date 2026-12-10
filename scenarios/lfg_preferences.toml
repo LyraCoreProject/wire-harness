@@ -1,0 +1,26 @@
+# vmangos discards CMSG_SET_LOOKING_FOR_GROUP on receipt and sends nothing (docs/scenarios.md,
+# "Silent checkpoints"). The body is empty: the Reference Server never reads it, and no build-5875
+# layout is documented. Reply 81 is the barrier's SMSG_NAME_QUERY_RESPONSE.
+schema_version = 3
+id = "lfg_preferences"
+behavior = "lfg_preferences"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Conformant"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 15700.0, y = 13500.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "set_looking_for_group"
+send = { opcode = "unhandled", name = "CMSG_SET_LOOKING_FOR_GROUP" }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }

@@ -1,0 +1,43 @@
+schema_version = 3
+id = "area_updates"
+behavior = "area_updates"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# The Character stands at the centre of tavern area trigger 4090. Trigger 743 is on the same map
+# but far away, so the Reference Server ignores it. The zone update names the zone the Character is
+# already in (406, Stonetalon Mountains), which changes nothing.
+[[fixtures]]
+verb = "character"
+name = "Innguest"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 2716.6, y = 1496.82, z = 236.828, orientation = 0.0 }
+
+[[steps]]
+id = "too_far"
+send = { opcode = "CMSG_AREATRIGGER", trigger_id = 743 }
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps]]
+id = "same_zone"
+send = { opcode = "CMSG_ZONEUPDATE", zone_id = 406 }
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps]]
+id = "enter_inn"
+send = { opcode = "CMSG_AREATRIGGER", trigger_id = 4090 }
+[steps.checkpoint]
+window_ms = 2000
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_190"], value = { type = "unsigned", value = 32 }, count = 1 },
+]

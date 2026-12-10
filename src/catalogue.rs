@@ -10,6 +10,16 @@ pub struct Entry {
 
 pub const ENTRIES: &[Entry] = &[
     Entry {
+        id: "account_preferences",
+        scenario: include_str!("../scenarios/account_preferences.toml"),
+        trace: include_str!("../traces/account_preferences.json"),
+    },
+    Entry {
+        id: "area_updates",
+        scenario: include_str!("../scenarios/area_updates.toml"),
+        trace: include_str!("../traces/area_updates.json"),
+    },
+    Entry {
         id: "bank_slot_purchase",
         scenario: include_str!("../scenarios/bank_slot_purchase.toml"),
         trace: include_str!("../traces/bank_slot_purchase.json"),
@@ -32,6 +42,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/cast_and_interrupt.json"),
     },
     Entry {
+        id: "character_management",
+        scenario: include_str!("../scenarios/character_management.toml"),
+        trace: include_str!("../traces/character_management.json"),
+    },
+    Entry {
         id: "connection_identity",
         scenario: include_str!("../scenarios/connection_identity.toml"),
         trace: include_str!("../traces/connection_identity.json"),
@@ -45,6 +60,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "faction_debug_controls",
         scenario: include_str!("../scenarios/faction_debug_controls.toml"),
         trace: include_str!("../traces/faction_debug_controls.json"),
+    },
+    Entry {
+        id: "faction_preferences",
+        scenario: include_str!("../scenarios/faction_preferences.toml"),
+        trace: include_str!("../traces/faction_preferences.json"),
     },
     Entry {
         id: "gameobject_interaction",
@@ -62,9 +82,19 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/gossip_menu.json"),
     },
     Entry {
+        id: "home_binding",
+        scenario: include_str!("../scenarios/home_binding.toml"),
+        trace: include_str!("../traces/home_binding.json"),
+    },
+    Entry {
         id: "legacy_macro_request",
         scenario: include_str!("../scenarios/legacy_macro_request.toml"),
         trace: include_str!("../traces/legacy_macro_request.json"),
+    },
+    Entry {
+        id: "lfg_preferences",
+        scenario: include_str!("../scenarios/lfg_preferences.toml"),
+        trace: include_str!("../traces/lfg_preferences.json"),
     },
     Entry {
         id: "lottery_requests",
@@ -117,6 +147,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/spell_direct_damage_outcomes.json"),
     },
     Entry {
+        id: "talent_learning",
+        scenario: include_str!("../scenarios/talent_learning.toml"),
+        trace: include_str!("../traces/talent_learning.json"),
+    },
+    Entry {
         id: "taxi_single_hop",
         scenario: include_str!("../scenarios/taxi_single_hop.toml"),
         trace: include_str!("../traces/taxi_single_hop.json"),
@@ -130,6 +165,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "taxi_single_hop__reconnect",
         scenario: include_str!("../scenarios/generated/taxi_single_hop__reconnect.toml"),
         trace: include_str!("../traces/taxi_single_hop__reconnect.json"),
+    },
+    Entry {
+        id: "time_and_played",
+        scenario: include_str!("../scenarios/time_and_played.toml"),
+        trace: include_str!("../traces/time_and_played.json"),
     },
     Entry {
         id: "time_controls",
@@ -172,6 +212,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "white_melee_outcomes",
         scenario: include_str!("../scenarios/white_melee_outcomes.toml"),
         trace: include_str!("../traces/white_melee_outcomes.json"),
+    },
+    Entry {
+        id: "world_entry",
+        scenario: include_str!("../scenarios/world_entry.toml"),
+        trace: include_str!("../traces/world_entry.json"),
     },
 ];
 
