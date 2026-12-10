@@ -1,0 +1,85 @@
+# A level 12 dwarf Hunter turns in Training the Beast (6086), whose reward spell 5300 teaches
+# Beast Training (5149) and with it the linked pet spells. The Hunter then buys Serpent Sting
+# rank 2, which is added beside rank 1 because it costs mana, and is refused when buying it again.
+schema_version = 3
+id = "spell_learning_links"
+behavior = "spell_learning_links"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "character_spell_learning_links"
+reason = "Compare every Character field; nearby creatures are independent of spell learning."
+exclude_transports = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Beastlearner"
+race = "dwarf"
+class = "hunter"
+level = 12
+at = { map = 1, x = 15800.0, y = 16600.0, z = 200.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "money"
+copper = 400
+
+[[fixtures]]
+verb = "spell"
+spell_id = 1978
+
+[[fixtures]]
+verb = "quest"
+entry = 6086
+state = "complete"
+
+[[fixtures]]
+verb = "creature"
+id = "ender"
+entry = 10090
+offset = 2.0
+
+[[fixtures]]
+verb = "creature"
+id = "trainer"
+entry = 1231
+offset = -2.0
+
+[[steps]]
+id = "linked_reward"
+send = { opcode = "CMSG_QUESTGIVER_CHOOSE_REWARD", target = { fixture = "ender" }, entry = 6086, choice = 0 }
+[steps.checkpoint]
+window_ms = 1500
+replies = [464, 401, 306, 299, 299, 299, 299, 299]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 401, path = ["entry"], value = { type = "unsigned", value = 6086 }, count = 1 },
+]
+
+[[steps]]
+id = "higher_rank"
+send = { opcode = "CMSG_TRAINER_BUY_SPELL", target = { fixture = "trainer" }, spell_id = 13556 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [305, 306, 299, 435]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 13549 }, count = 1 },
+]
+
+[[steps]]
+id = "already_known"
+send = { opcode = "CMSG_TRAINER_BUY_SPELL", target = { fixture = "trainer" }, spell_id = 13556 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [436]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 436, path = ["spell"], value = { type = "unsigned", value = 13556 }, count = 1 },
+]
