@@ -92,6 +92,11 @@ pub enum FixtureVerb {
         entry: u32,
         offset: f32,
     },
+    Gameobject {
+        id: String,
+        entry: u32,
+        offset: f32,
+    },
 }
 
 #[derive(Clone, Copy, Debug, Deserialize)]
@@ -165,6 +170,8 @@ pub enum ClientPacket {
     Ping { sequence: u32, latency_ms: u32 },
     #[serde(rename = "CMSG_NAME_QUERY")]
     NameQuery { target: Target },
+    #[serde(rename = "CMSG_GAMEOBJ_USE")]
+    GameobjUse { target: Target },
     #[serde(rename = "CMSG_LOOT")]
     Loot { target: Target },
     #[serde(rename = "CMSG_LOOT_MONEY")]
@@ -466,6 +473,7 @@ impl Scenario {
                 );
             }
             send.validate_items(&self.fixtures)?;
+            send.validate_gameobject_target(&self.fixtures)?;
             let expected = send.reply_opcode();
             if let Some(expected) = expected {
                 ensure!(
@@ -482,7 +490,8 @@ impl Scenario {
                                 | ClientPacket::QuestgiverQuery { .. }
                                 | ClientPacket::QuestgiverRequestReward { .. }
                                 | ClientPacket::QuestgiverChooseReward { .. }
-                        ),
+                        )
+                        || refused_use(send, &checkpoint.replies, &checkpoint.broadcasts),
                     "request without a success reply needs a checkpoint assertion"
                 );
             }
@@ -752,19 +761,20 @@ impl Scenario {
                                 f,
                                 FixtureVerb::Creature { id: own, .. }
                                     | FixtureVerb::CreatureCorpse { id: own, .. }
+                                    | FixtureVerb::Gameobject { id: own, .. }
                                     if own == id
                             )),
                         "request names an unknown creature fixture"
                     );
                 }
-                send.validate_items(
-                    &self
-                        .characters
-                        .iter()
-                        .find(|c| c.id == actor)
-                        .context("step actor")?
-                        .fixtures,
-                )?;
+                let actor_fixtures = &self
+                    .characters
+                    .iter()
+                    .find(|c| c.id == actor)
+                    .context("step actor")?
+                    .fixtures;
+                send.validate_items(actor_fixtures)?;
+                send.validate_gameobject_target(actor_fixtures)?;
                 if let Some(reply) = send.reply_opcode() {
                     ensure!(
                         step.checkpoint
@@ -775,13 +785,9 @@ impl Scenario {
                         "actor checkpoint omits request reply"
                     );
                 } else {
+                    let capture = step.checkpoint.for_character(actor).unwrap();
                     ensure!(
-                        !step
-                            .checkpoint
-                            .for_character(actor)
-                            .unwrap()
-                            .expect
-                            .is_empty()
+                        !capture.expect.is_empty()
                             || matches!(
                                 send,
                                 ClientPacket::QuestLogSwap { .. }
@@ -789,7 +795,8 @@ impl Scenario {
                                     | ClientPacket::QuestgiverQuery { .. }
                                     | ClientPacket::QuestgiverRequestReward { .. }
                                     | ClientPacket::QuestgiverChooseReward { .. }
-                            ),
+                            )
+                            || refused_use(send, &capture.replies, &capture.broadcasts),
                         "request without a success reply needs a checkpoint assertion"
                     );
                 }
@@ -978,6 +985,7 @@ fn validate_fixtures(fixtures: &[FixtureVerb]) -> Result<(BTreeSet<String>, BTre
     let mut spells = BTreeSet::new();
     let mut items = BTreeSet::new();
     let mut binding_ids = BTreeSet::new();
+    let mut gameobjects = BTreeSet::new();
     for fixture in &fixtures[1..] {
         match fixture {
             FixtureVerb::Character { .. } => anyhow::bail!("duplicate Character fixture"),
@@ -1029,12 +1037,58 @@ fn validate_fixtures(fixtures: &[FixtureVerb]) -> Result<(BTreeSet<String>, BTre
                     "invalid creature fixture"
                 );
             }
+            // Comparison binds a gameobject by its entry in the opening, so entries are unique.
+            FixtureVerb::Gameobject { id, entry, offset } => {
+                ensure!(
+                    identifier(id)
+                        && binding_ids.insert(id.clone())
+                        && fixture_ids.insert(id.clone()),
+                    "invalid or duplicate gameobject fixture id"
+                );
+                ensure!(
+                    *entry != 0
+                        && gameobjects.insert(*entry)
+                        && offset.is_finite()
+                        && offset.abs() <= 100.0,
+                    "invalid or duplicate gameobject fixture"
+                );
+            }
         }
     }
     Ok((fixture_ids, nodes))
 }
 
+/// A gameobject use whose checkpoint declares no packet: vmangos refuses it without a reply.
+/// Any packet in its window is then an unexpected difference.
+fn refused_use(send: &ClientPacket, replies: &[u16], broadcasts: &[Broadcast]) -> bool {
+    matches!(send, ClientPacket::GameobjUse { .. }) && replies.is_empty() && broadcasts.is_empty()
+}
+
 impl ClientPacket {
+    /// Only a gameobject use names a gameobject fixture, and it names nothing else.
+    fn validate_gameobject_target(&self, fixtures: &[FixtureVerb]) -> Result<()> {
+        let gameobject = |id: &str| {
+            fixtures
+                .iter()
+                .any(|f| matches!(f, FixtureVerb::Gameobject { id: own, .. } if own == id))
+        };
+        match (self, self.target()) {
+            (Self::GameobjUse { .. }, Some(Target::Fixture(id))) => ensure!(
+                gameobject(id),
+                "gameobject use names an unknown gameobject fixture"
+            ),
+            (Self::GameobjUse { .. }, _) => {
+                anyhow::bail!("gameobject use must target a gameobject fixture")
+            }
+            (_, Some(Target::Fixture(id))) => ensure!(
+                !gameobject(id),
+                "only a gameobject use may target a gameobject fixture"
+            ),
+            _ => (),
+        }
+        Ok(())
+    }
+
     fn validate_items(&self, fixtures: &[FixtureVerb]) -> Result<()> {
         if let Self::SellItem { item, .. } = self {
             ensure!(
@@ -1053,6 +1107,7 @@ impl ClientPacket {
             Self::AttackStop => Some(0x0144),
             Self::Ping { .. } => Some(0x01dd),
             Self::NameQuery { .. } => Some(0x0051),
+            Self::GameobjUse { .. } => None,
             Self::LootMoney => Some(0x0165),
             Self::LootRelease { .. } => Some(0x0161),
             Self::Loot { .. } | Self::AutostoreLootItem { .. } => None,
@@ -1093,6 +1148,7 @@ impl ClientPacket {
             Self::CastSpell { target, .. } => target.as_ref(),
             Self::AttackSwing { target }
             | Self::NameQuery { target }
+            | Self::GameobjUse { target }
             | Self::Loot { target }
             | Self::LootRelease { target }
             | Self::TaxiNodeStatusQuery { target }
@@ -1152,6 +1208,7 @@ impl ClientPacket {
                 (0x01dc, body)
             }
             Self::NameQuery { .. } => (0x0050, guid.to_le_bytes().to_vec()),
+            Self::GameobjUse { .. } => (0x00b1, guid.to_le_bytes().to_vec()),
             Self::Loot { .. } => (0x015d, guid.to_le_bytes().to_vec()),
             Self::LootMoney => (0x015e, vec![]),
             Self::AutostoreLootItem { slot } => (0x0108, vec![*slot]),
