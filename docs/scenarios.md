@@ -354,11 +354,28 @@ fixture's view during the 61-second wait. The scenario makes no movement or coll
 The chat decoder checks counted strings and retains sender identity before the recorder hashes text;
 the restock wait permits only creature-subject chat and despawns, in addition to creature movement.
 
+Trainer requests are `CMSG_TRAINER_LIST` and `CMSG_TRAINER_BUY_SPELL` (`spell_id`, the offered
+spell, which is not always the spell it teaches). Both name a trainer `target`. The
+`SMSG_TRAINER_LIST` decoder returns the offered ids in wire order as `order` and each offer's fields
+under `offers.<spell id>`, so one differing offer does not shift the others. `trainer_offers` and
+`trainer_purchases` use World Source trainers 911 and 914 (warrior), 925 (paladin) and 198 (mage).
+Visibility ignores height, so they stand over open sea near GM Island, where no World Source
+creature is in view.
+
 `CMSG_CAST_SPELL` takes `spell_id` and an optional `target`. Omit `target` for a self effect
 such as Conjure Water; this sends an empty target mask. An explicit target uses the unit mask
 and a packed GUID. `CMSG_CANCEL_CAST` takes `spell_id`. The `cast_and_interrupt` scenario learns
 Conjure Water (5504), interrupts it, completes a second cast to create two items 5350, and requires
 Fireball (133) on self to fail with bad-target reason 10. Its compared packets have no world-text fields.
+
+`spell_cast_kinds` covers an instant self buff (Demon Skin, 687), a friendly-only spell refused on a
+hostile creature (Unending Breath, 5697, reason 10) and a cast-time spell with a fixed periodic
+effect (Corruption, 172: 10 shadow damage after 3 s). `spell_cast_channel` covers Mind Flay (15407):
+a refusal for a target behind the caster (reason 124, from the spell's face-target custom flag), then
+three 25-damage ticks, the slow's speed packets, and the `MSG_CHANNEL_UPDATE` of zero and channel fields that vmangos
+sends 1 s after the channel runs out. Both strike a Testing Totem (13838), which never
+moves or swings and cannot resist, and compare its object updates, so the debuff, the damage and the
+removed channel Aura are part of each Golden Trace. Each stands on its own empty ground in Gilneas.
 
 `spell_direct_damage_outcomes` declares `[spell_rolls]`: sample sizes, pinned spell and Character
 inputs, two target levels and five exact rational probabilities per level. The
