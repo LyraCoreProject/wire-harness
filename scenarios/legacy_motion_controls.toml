@@ -1,0 +1,86 @@
+# vmangos discards these requests on receipt and sends nothing (docs/scenarios.md, "Silent
+# checkpoints"). Reply 81 is the barrier's SMSG_NAME_QUERY_RESPONSE, not a reply to the request.
+# No build-5875 layout source was found. Each non-empty body is a plausible argument a handler
+# would take, so a server that acts on the request for an ordinary Account differs. Each body is
+# packed GUID 1 and a MovementInfo at the fixture point, the wow_world_messages layout of
+# MSG_MOVE_WATER_WALK, followed by an f32 rate for the speed requests.
+schema_version = 3
+id = "legacy_motion_controls"
+behavior = "legacy_motion_controls"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Each silent scenario has its own point, 500 yd above open sea and at least 100 yd from any other
+# scenario point, so no creature or other scenario fixture is in view.
+[[fixtures]]
+verb = "character"
+name = "Conformant"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 15900.0, y = 15300.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "move_set_run_speed"
+send = { opcode = "unhandled", name = "MSG_MOVE_SET_RUN_SPEED", body = [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 112, 120, 70, 0, 16, 111, 70, 0, 0, 250, 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 160, 65] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_set_run_back_speed"
+send = { opcode = "unhandled", name = "MSG_MOVE_SET_RUN_BACK_SPEED", body = [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 112, 120, 70, 0, 16, 111, 70, 0, 0, 250, 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 160, 65] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_set_walk_speed"
+send = { opcode = "unhandled", name = "MSG_MOVE_SET_WALK_SPEED", body = [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 112, 120, 70, 0, 16, 111, 70, 0, 0, 250, 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 160, 65] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_set_swim_speed"
+send = { opcode = "unhandled", name = "MSG_MOVE_SET_SWIM_SPEED", body = [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 112, 120, 70, 0, 16, 111, 70, 0, 0, 250, 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 160, 65] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_set_swim_back_speed"
+send = { opcode = "unhandled", name = "MSG_MOVE_SET_SWIM_BACK_SPEED", body = [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 112, 120, 70, 0, 16, 111, 70, 0, 0, 250, 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 160, 65] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_set_turn_rate"
+send = { opcode = "unhandled", name = "MSG_MOVE_SET_TURN_RATE", body = [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 112, 120, 70, 0, 16, 111, 70, 0, 0, 250, 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 192, 64] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_root"
+send = { opcode = "unhandled", name = "MSG_MOVE_ROOT", body = [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 112, 120, 70, 0, 16, 111, 70, 0, 0, 250, 67, 0, 0, 0, 0, 0, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_unroot"
+send = { opcode = "unhandled", name = "MSG_MOVE_UNROOT", body = [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 112, 120, 70, 0, 16, 111, 70, 0, 0, 250, 67, 0, 0, 0, 0, 0, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_knock_back"
+send = { opcode = "unhandled", name = "MSG_MOVE_KNOCK_BACK", body = [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 112, 120, 70, 0, 16, 111, 70, 0, 0, 250, 67, 0, 0, 0, 0, 0, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_hover"
+send = { opcode = "unhandled", name = "MSG_MOVE_HOVER", body = [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 112, 120, 70, 0, 16, 111, 70, 0, 0, 250, 67, 0, 0, 0, 0, 0, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_feather_fall"
+send = { opcode = "unhandled", name = "MSG_MOVE_FEATHER_FALL", body = [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 112, 120, 70, 0, 16, 111, 70, 0, 0, 250, 67, 0, 0, 0, 0, 0, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_water_walk"
+send = { opcode = "unhandled", name = "MSG_MOVE_WATER_WALK", body = [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 112, 120, 70, 0, 16, 111, 70, 0, 0, 250, 67, 0, 0, 0, 0, 0, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }

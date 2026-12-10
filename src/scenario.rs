@@ -188,6 +188,9 @@ pub enum ClientPacket {
         #[serde(default)]
         body: Vec<u8>,
     },
+    /// The client names a Character to move to.
+    #[serde(rename = "CMSG_TELEPORT_TO_UNIT")]
+    TeleportToUnit { name: String },
     #[serde(rename = "CMSG_TAXINODE_STATUS_QUERY")]
     TaxiNodeStatusQuery { target: Target },
     #[serde(rename = "CMSG_TAXIQUERYAVAILABLENODES")]
@@ -1226,6 +1229,8 @@ impl ClientPacket {
             Self::LootRelease { .. } => Some(0x0161),
             Self::Loot { .. } | Self::AutostoreLootItem { .. } => None,
             Self::Unhandled { .. } => None,
+            // The command Refusal is a system chat message.
+            Self::TeleportToUnit { .. } => Some(0x0096),
             Self::TaxiNodeStatusQuery { .. } => Some(0x01ab),
             Self::TaxiQueryAvailableNodes { .. } => Some(0x01a9),
             Self::ActivateTaxi { .. } => Some(0x01ae),
@@ -1260,6 +1265,7 @@ impl ClientPacket {
             Self::AttackStop
             | Self::Ping { .. }
             | Self::Unhandled { .. }
+            | Self::TeleportToUnit { .. }
             | Self::QuestQuery { .. }
             | Self::QuestLogSwap { .. }
             | Self::QuestLogRemove { .. }
@@ -1345,6 +1351,7 @@ impl ClientPacket {
                 ),
                 body.clone(),
             ),
+            Self::TeleportToUnit { name } => (0x0009, [name.as_bytes(), &[0]].concat()),
             Self::TaxiNodeStatusQuery { .. } => (0x01aa, guid.to_le_bytes().to_vec()),
             Self::TaxiQueryAvailableNodes { .. } => (0x01ac, guid.to_le_bytes().to_vec()),
             Self::QuestgiverStatus { .. } => (0x0182, guid.to_le_bytes().to_vec()),

@@ -1,0 +1,85 @@
+# vmangos discards these requests on receipt and sends nothing (docs/scenarios.md, "Silent
+# checkpoints"). Reply 81 is the barrier's SMSG_NAME_QUERY_RESPONSE, not a reply to the request.
+# No build-5875 layout source was found. Each non-empty body is a plausible argument a handler
+# would take, so a server that acts on the request for an ordinary Account differs. u32 1 turns a
+# mode on; speeds are f32 20.0 yd/s and the turn rate f32 6.0.
+schema_version = 3
+id = "debug_motion_controls"
+behavior = "debug_motion_controls"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Each silent scenario has its own point, 500 yd above open sea and at least 100 yd from any other
+# scenario point, so no creature or other scenario fixture is in view.
+[[fixtures]]
+verb = "character"
+name = "Conformant"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 15800.0, y = 15300.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "move_toggle_logging"
+send = { opcode = "unhandled", name = "MSG_MOVE_TOGGLE_LOGGING", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_toggle_fall_logging"
+send = { opcode = "unhandled", name = "MSG_MOVE_TOGGLE_FALL_LOGGING", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_set_run_speed_cheat"
+send = { opcode = "unhandled", name = "MSG_MOVE_SET_RUN_SPEED_CHEAT", body = [0, 0, 160, 65] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_set_run_back_speed_cheat"
+send = { opcode = "unhandled", name = "MSG_MOVE_SET_RUN_BACK_SPEED_CHEAT", body = [0, 0, 160, 65] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_set_walk_speed_cheat"
+send = { opcode = "unhandled", name = "MSG_MOVE_SET_WALK_SPEED_CHEAT", body = [0, 0, 160, 65] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_set_swim_speed_cheat"
+send = { opcode = "unhandled", name = "MSG_MOVE_SET_SWIM_SPEED_CHEAT", body = [0, 0, 160, 65] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_set_swim_back_speed_cheat"
+send = { opcode = "unhandled", name = "MSG_MOVE_SET_SWIM_BACK_SPEED_CHEAT", body = [0, 0, 160, 65] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_set_all_speed_cheat"
+send = { opcode = "unhandled", name = "MSG_MOVE_SET_ALL_SPEED_CHEAT", body = [0, 0, 160, 65] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_set_turn_rate_cheat"
+send = { opcode = "unhandled", name = "MSG_MOVE_SET_TURN_RATE_CHEAT", body = [0, 0, 192, 64] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_toggle_collision_cheat"
+send = { opcode = "unhandled", name = "MSG_MOVE_TOGGLE_COLLISION_CHEAT", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "move_toggle_gravity_cheat"
+send = { opcode = "unhandled", name = "MSG_MOVE_TOGGLE_GRAVITY_CHEAT", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "ignore_knockback_cheat"
+send = { opcode = "unhandled", name = "CMSG_IGNORE_KNOCKBACK_CHEAT", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
