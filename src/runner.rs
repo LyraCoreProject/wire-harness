@@ -212,15 +212,7 @@ pub fn run_on(scenario: &Scenario, transport: &mut impl Transport) -> Result<Vec
 /// from that unit's CREATE. An empty bar names no unit and keeps the earlier binding, so a later
 /// request can address a pet that has left.
 fn bind_pet(observations: &[Observation], bindings: &mut BTreeMap<String, u64>) {
-    let Some(pet) = observations.iter().rev().find_map(|observation| {
-        match (
-            observation.packet.opcode,
-            observation.packet.fields.get("guid"),
-        ) {
-            (0x0179, Some(Field::Guid(guid))) if *guid != 0 => Some(*guid),
-            _ => None,
-        }
-    }) else {
+    let Some(pet) = observations.iter().rev().find_map(Observation::pet_bar) else {
         return;
     };
     bindings.insert(PET_GUID.into(), pet);

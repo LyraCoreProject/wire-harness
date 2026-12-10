@@ -637,8 +637,8 @@ mod tests {
         };
         let pet = 0xF140_0000_0100_0001;
         let bar = |guid| observation(0x0179, "guid", Field::Guid(guid));
-        assert_eq!(super::super::pet_bar_guid(&bar(pet)), Some(pet));
-        assert_eq!(super::super::pet_bar_guid(&bar(0)), None);
+        assert_eq!(bar(pet).pet_bar(), Some(pet));
+        assert_eq!(bar(0).pet_bar(), None);
         let values = [("field_3".to_owned(), Field::Unsigned(299))].into();
         let create = observation(
             0x00a9,

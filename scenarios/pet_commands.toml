@@ -79,6 +79,7 @@ path = ["spline_id"]
 
 [[rules.unexpected_packets]]
 name = "interrupted_run_path"
-reason = "Follow stops a pet in mid run, so where it turns back depends on when the order arrives. The path of that run is not compared; the attack stop is."
+reason = "Follow stops a pet in mid run, so where it turns back depends on when the order arrives. The path of that run is not compared; the attack stop is. Only the pet's own moves (HIGHGUID_PET) are excused."
 checkpoint = "follow"
 opcode = 221
+subject_guid_high = 61760

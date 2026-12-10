@@ -3152,6 +3152,14 @@ fn query_body(entry: u32) -> Vec<u8> {
 }
 
 impl Observation {
+    /// The pet or charm a pet bar names; an empty bar, which removes the bar, names none.
+    pub fn pet_bar(&self) -> Option<u64> {
+        match (self.packet.opcode, self.packet.fields.get("guid")) {
+            (0x0179, Some(crate::decode::Field::Guid(guid))) if *guid != 0 => Some(*guid),
+            _ => None,
+        }
+    }
+
     /// Opening packets retain decoded fields where supported; unsupported bodies never reach disk.
     pub fn opening(opcode: u16, body: &[u8]) -> Self {
         Self {
