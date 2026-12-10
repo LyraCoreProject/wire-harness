@@ -223,6 +223,11 @@ supply a replacement tolerance or random range to `compare`. General rule kinds 
   `all_objects = true` keeps every object, including fixture creatures, and splits its VALUES updates
   the same way. Use it when a scenario compares what a cast does to a creature: the server may put
   the creature's and the Character's updates in one packet or in two.
+  `unordered_characters = true` also separates each scenario Character's split updates, for a
+  server whose one tick names the Characters in no fixed order. Each Character's own updates of a
+  field keep their order and multiplicity.
+  `exclude_transports = true` leaves out boats and zeppelins, which enter and leave a map on the
+  world's clock. Use it for a long scenario on a continent that is not about transports.
   Schema 4 `exclude_self_for` can omit selected recipients' own object updates while retaining
   their peer updates. `exclude_create_values` entries name a reason, recipient and inclusive
   `field_<first>` through `field_<last>` range to exclude only from CREATE values. VALUES updates,

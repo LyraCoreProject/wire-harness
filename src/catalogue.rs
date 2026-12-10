@@ -62,6 +62,31 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/gossip_menu.json"),
     },
     Entry {
+        id: "guild_authority",
+        scenario: include_str!("../scenarios/guild_authority.toml"),
+        trace: include_str!("../traces/guild_authority.json"),
+    },
+    Entry {
+        id: "guild_emblem",
+        scenario: include_str!("../scenarios/guild_emblem.toml"),
+        trace: include_str!("../traces/guild_emblem.json"),
+    },
+    Entry {
+        id: "guild_membership",
+        scenario: include_str!("../scenarios/guild_membership.toml"),
+        trace: include_str!("../traces/guild_membership.json"),
+    },
+    Entry {
+        id: "guild_petitions",
+        scenario: include_str!("../scenarios/guild_petitions.toml"),
+        trace: include_str!("../traces/guild_petitions.json"),
+    },
+    Entry {
+        id: "guild_roster",
+        scenario: include_str!("../scenarios/guild_roster.toml"),
+        trace: include_str!("../traces/guild_roster.json"),
+    },
+    Entry {
         id: "legacy_macro_request",
         scenario: include_str!("../scenarios/legacy_macro_request.toml"),
         trace: include_str!("../traces/legacy_macro_request.json"),
@@ -75,6 +100,21 @@ pub const ENTRIES: &[Entry] = &[
         id: "minigame_requests",
         scenario: include_str!("../scenarios/minigame_requests.toml"),
         trace: include_str!("../traces/minigame_requests.json"),
+    },
+    Entry {
+        id: "party_leadership",
+        scenario: include_str!("../scenarios/party_leadership.toml"),
+        trace: include_str!("../traces/party_leadership.json"),
+    },
+    Entry {
+        id: "party_membership",
+        scenario: include_str!("../scenarios/party_membership.toml"),
+        trace: include_str!("../traces/party_membership.json"),
+    },
+    Entry {
+        id: "party_status",
+        scenario: include_str!("../scenarios/party_status.toml"),
+        trace: include_str!("../traces/party_status.json"),
     },
     Entry {
         id: "pet_debug_controls",
