@@ -1,0 +1,408 @@
+# Three Characters stand together. The leader invites an unknown name (Refusal), the third
+# declines, the others join, and members are removed by name and by GUID. The last member
+# leaves, which dissolves the party.
+schema_version = 4
+id = "party_membership"
+behavior = "party_membership"
+
+[opening]
+window_ms = 3000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "The Behavior is what the scenario Characters learn about each other and their own objects. Which Character a tick names first varies between recordings."
+all_objects = true
+unordered_characters = true
+exclude_transports = true
+packets = []
+
+[[characters]]
+id = "lead"
+fixtures = [
+    { verb = "character", name = "Partylead", race = "human", class = "warrior", level = 1, at = { map = 1, x = 16000.0, y = 12000.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "second"
+fixtures = [
+    { verb = "character", name = "Partytwo", race = "human", class = "warrior", level = 1, at = { map = 1, x = 16002.0, y = 12000.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "third"
+fixtures = [
+    { verb = "character", name = "Partythree", race = "human", class = "warrior", level = 1, at = { map = 1, x = 16004.0, y = 12000.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[steps]]
+id = "invite_unknown"
+character = "lead"
+send = { opcode = "CMSG_GROUP_INVITE", name = "Nobody" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [127]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 127
+path = ["result"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps]]
+id = "invite_third"
+character = "lead"
+send = { opcode = "CMSG_GROUP_INVITE", name = "Partythree" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [127]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 127
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 111, stream = "invite" }]
+
+[[steps]]
+id = "third_declines"
+character = "third"
+send = { opcode = "CMSG_GROUP_DECLINE" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 116, stream = "decline" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 116
+path = ["name"]
+value = { type = "text_sha256", value = "98e04bacc4a586bf8a20cc6aeab25c03d493e756c8b69a5288d70729b8afdbcc" }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps]]
+id = "invite_second"
+character = "lead"
+send = { opcode = "CMSG_GROUP_INVITE", name = "Partytwo" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [127]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 127
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 111, stream = "invite" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps]]
+id = "second_accepts"
+character = "second"
+send = { opcode = "CMSG_GROUP_ACCEPT" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps]]
+id = "invite_third_again"
+character = "lead"
+send = { opcode = "CMSG_GROUP_INVITE", name = "Partythree" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [127]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 127
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 111, stream = "invite" }]
+
+[[steps]]
+id = "third_accepts"
+character = "third"
+send = { opcode = "CMSG_GROUP_ACCEPT" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 2 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 2 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "third"
+replies = [125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 2 }
+count = 1
+
+[[steps]]
+id = "remove_by_name"
+character = "lead"
+send = { opcode = "CMSG_GROUP_UNINVITE", name = "Partythree" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 119, stream = "removed" }, { opcode = 124, stream = "destroyed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 119, stream = "removed" }, { opcode = 124, stream = "destroyed" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 119, stream = "removed" }, { opcode = 124, stream = "destroyed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps]]
+id = "invite_third_for_guid"
+character = "lead"
+send = { opcode = "CMSG_GROUP_INVITE", name = "Partythree" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [127]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 127
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 111, stream = "invite" }]
+
+[[steps]]
+id = "third_rejoins"
+character = "third"
+send = { opcode = "CMSG_GROUP_ACCEPT" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 2 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 2 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "third"
+replies = [125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 2 }
+count = 1
+
+[[steps]]
+id = "remove_by_guid"
+character = "lead"
+send = { opcode = "CMSG_GROUP_UNINVITE_GUID", target = { named_character = "third" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 119, stream = "removed" }, { opcode = 124, stream = "destroyed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 119, stream = "removed" }, { opcode = 124, stream = "destroyed" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 119, stream = "removed" }, { opcode = 124, stream = "destroyed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps]]
+id = "second_leaves"
+character = "second"
+send = { opcode = "CMSG_GROUP_DISBAND" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 119, stream = "removed" }, { opcode = 124, stream = "destroyed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [127]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 119, stream = "removed" }, { opcode = 124, stream = "destroyed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 127
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 119, stream = "removed" }, { opcode = 124, stream = "destroyed" }]
