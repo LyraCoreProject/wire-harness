@@ -220,8 +220,9 @@ remain separate per recipient; GUID mapping remains shared across all recipients
 | `quest` | `entry`, `state = "incomplete"` or `"complete"` | Add a quest to the next log slot, with no objective progress or timer. The normal grant path must produce the declared state. Entries are nonzero and unique; at most 20. |
 | `known_flight_node` | `node_id` | Learn one node, from 1 through 256; no duplicates. |
 | `creature` | `id`, `entry`, `offset` | Spawn a creature at a signed forward offset in yards, at most 100 from the Character. |
+| `creature_corpse` | `id`, `entry`, `offset` | Spawn a creature like `creature`, then leave it dead and tapped by the Character so the Character has loot rights. Both adapters require health 0 and the tapped-by-player dynamic flag in the final login CREATE. |
 
-Creature ids are unique bindings for packet targets, for example `target = { fixture = "master" }`.
+Creature and corpse ids are unique bindings for packet targets, for example `target = { fixture = "master" }`.
 `target = "character"` names the Character. An unresolved binding fails before sending its packet.
 Item ids bind full item GUIDs for `CMSG_SELL_ITEM` through its `item` field. Both adapters check
 the final login snapshot for one backpack stack of the declared entry, owner and exact count.
@@ -240,7 +241,9 @@ fixture test for each adapter. Record the scenario through `reference.sh record-
 review the scrubbed trace. Keep the verb tied to the scenario that first needs it.
 
 The LyraCore adapter calls `debug_set_level`, `debug_teleport`, `debug_set_money`,
-`debug_learn_taxi_node(character_guid: u64, node_id: u32)` and `debug_spawn_at_feet` as the Operator.
+`debug_learn_taxi_node(character_guid: u64, node_id: u32)`, `debug_spawn_at_feet` and
+`debug_spawn_corpse_at_feet(character_guid: u64, creature_entry: u32, offset: f32)` as the Operator.
+The corpse reducer needs a core revision that has it.
 Set `WIRE_ADAPTER=lyracore`, `WIRE_REALM_URL=http://127.0.0.1:PORT`, `WIRE_SHARD` and
 `WIRE_OPERATOR_TOKEN_FILE`. The Module needs `debug_reducers`; curl receives the token on stdin.
 The known-node reducer is the agreed T2d interface; its live verification is pending that slice.
@@ -251,8 +254,12 @@ A separate GM World Session uses `WIRE_GM_ACCOUNT`, `WIRE_GM_CHARACTER` and the 
 It uses `.levelup`, `.go xyzo`, `.namego` and `.modify money`. To discover a node, it uses
 `.go taxinode`, summons the Character, spawns a temporary flight master and queries its menu until
 the node's bit is present. It then deletes that creature. Requested creatures use `.npc spawn add`
-and are deleted after capture. Both clients finish the introductory cinematic before setup and
-acknowledge setup teleports. Gameplay always uses the ordinary Account.
+and are deleted after capture. For each corpse it enters GM mode, spawns the creature, selects it and
+sends `.freeze`. It then summons the Character 2 yards away, lands one Character melee hit so the
+Character becomes the loot recipient, and kills the creature with `.die`. It leaves GM mode even
+when a corpse step fails. Setup pins and checks `GM.CreditOnDie = 1`, the vmangos default, so the
+kill keeps that recipient; no existing trace changes. Both clients finish the introductory
+cinematic before setup and acknowledge setup teleports. Gameplay always uses the ordinary Account.
 
 The commands were checked at vmangos source `d9173eca3ea08dd985c52dabbcc826898d1d0b77` in
 [CharacterCommands.cpp](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Commands/CharacterCommands.cpp),
@@ -262,12 +269,16 @@ Setup and recording instructions are in [adapters/vmangos/](../adapters/vmangos/
 
 Gossip requests are `CMSG_GOSSIP_HELLO`, `CMSG_GOSSIP_SELECT_OPTION` (`index`, the option's
 position in the last menu) and `CMSG_NPC_TEXT_QUERY` (`text_id`), each naming a `target`. vmangos
-answers nothing when it refuses a hello out of range or an option the menu does not offer, so these
-two may assert an empty checkpoint. Reply GUIDs must name their fixtures from opening.
-`gossip_menu` walks a condition-free menu and its submenus. `gossip_conditions` has a level 10
-warrior meet a warrior trainer's class and level conditions and miss a priest trainer's. Option
-text and the first NPC text slot are world data. Menu ids, icons, language, emotes and the server's
-filler text in the other seven slots stay strict.
+answers nothing when it refuses a hello out of range or an option the menu does not offer, so write
+those Refusals as [silent checkpoints](#silent-checkpoints). Every gossip reply that names a
+creature must name the step's fixture from opening. If a Character holds two creature fixtures of
+one entry, the opening CREATE position tells them apart.
+
+`gossip_menu` walks a condition-free menu and its submenus, then has a level 1 warrior miss a
+trainer's level condition. `gossip_conditions` has a level 10 warrior meet that trainer's class and
+level conditions and miss a priest trainer's. Option text is strict, so a Realm must carry the
+Reference Server's option strings. The first NPC text slot is world data. Menu ids, icons,
+language, emotes and the server's filler text in the other seven slots stay strict.
 
 Vendor requests include `CMSG_LIST_INVENTORY`, `CMSG_BUY_ITEM` (`entry`, byte-sized `count`),
 `CMSG_BUY_ITEM_IN_SLOT` (`entry`, backpack `slot`, byte-sized `count`), `CMSG_SELL_ITEM` (`item`,
@@ -275,6 +286,13 @@ byte-sized `count`, where zero sells the entire stack), and `CMSG_BUYBACK_ITEM` 
 names a vendor `target`. Buy-in-slot uses the acting Character's GUID as the bag GUID. In build
 5875 the buyback slots start at 69. Vendor replies and sell Refusals must name their fixtures
 from opening. The independent decoders retain offer stock, prices, purchase counts and Refusal reasons.
+
+Loot requests include `CMSG_LOOT` and `CMSG_LOOT_RELEASE`, which each name a corpse `target`,
+`CMSG_LOOT_MONEY`, and `CMSG_AUTOSTORE_LOOT_ITEM` (loot window `slot`). Loot and release replies
+must name their fixtures from opening. `SMSG_LOOT_RESPONSE` decodes `guid` and `loot_type`, then
+either `error` when `loot_type` is 0 or `gold` and `items` (`slot`, `entry`, `count`, `display`,
+`unknown`, `random_property`, `slot_type`). `SMSG_LOOT_RELEASE_RESPONSE` decodes `guid` and
+`result`, `SMSG_LOOT_REMOVED` decodes `slot`, and `SMSG_LOOT_CLEAR_MONEY` has no fields.
 
 ## Opening and checkpoints
 
@@ -297,6 +315,64 @@ broadcast field, except quest-log requests, whose no-op and out-of-range cases h
 state update. An empty quest-log checkpoint compares the absence of updates. A quest-giver query may instead
 assert its fieldless gossip-close reply when the giver has no relation to the requested quest. vmangos sends a Character VALUES update, without `SMSG_BUY_BANK_SLOT_RESULT`,
 when it sells a bank bag slot. It sends that result opcode for refusals.
+
+### Silent checkpoints
+
+A request that the server must not answer takes a silent checkpoint. A request with no handler
+uses the `unhandled` form:
+
+```toml
+[[steps]]
+id = "macro"
+send = { opcode = "unhandled", name = "CMSG_PLAYER_MACRO_OBSOLETE" }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+```
+
+`name` must be one of the 160 build-5875 client requests in `src/unhandled_requests.rs`. These
+are the requests the pinned vmangos dispatch table marks unhandled or invalid. `body` is an
+optional fixed byte array of at most 64 bytes; it defaults to empty. A handled request cannot
+use this form, so it still needs a typed packet. The `unhandled` form requires `silent = true`.
+
+`silent = true` accepts only requests the pinned vmangos finishes before it reads the barrier:
+
+| Request | Why it is ordered with the barrier |
+| --- | --- |
+| `unhandled` | Discarded before it reaches a queue. |
+| `CMSG_GOSSIP_HELLO` | Queued for the map thread ([`Opcodes.cpp:464`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L464)), as the barrier is. |
+| `CMSG_GOSSIP_SELECT_OPTION` | The same queue ([`Opcodes.cpp:465`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L465)). |
+
+`CMSG_NPC_TEXT_QUERY` is queued for the database query thread
+([`Opcodes.cpp:468`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L468)), so it cannot be silent. Add a
+request to the list only after checking its queue. Silent checkpoints are schema 3 only.
+
+After sending the request, the runner sends a `CMSG_NAME_QUERY` for the acting Character. The
+checkpoint must declare exactly `replies = [81]`, the barrier's `SMSG_NAME_QUERY_RESPONSE`, and no
+broadcasts or `expect` assertions. No unexpected-packet rule may name it. Any other packet in the window, before or after
+the barrier reply, is an `unexpected_packet` difference. A missing barrier reply is a
+`checkpoint_replies` difference. The barrier reply's fields are compared like any reply, so a
+name-query difference shows in every silent scenario. As with every checkpoint, a packet that
+arrives after the last step's window is never read.
+
+The barrier is ordered at the pinned vmangos commit. A Ping would not work as a barrier:
+
+- [`WorldSocket.cpp:126-129, 146-148`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/WorldSocket.cpp#L126-L148)
+  reads the next packet only after the current one is handled.
+- [`WorldSocket.cpp:167`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/WorldSocket.cpp#L167) answers `CMSG_PING` on the socket
+  without queueing it, so a Ping can overtake queued requests.
+- [`WorldSession.cpp:344-356`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/WorldSession.cpp#L344-L356) discards a request
+  with no handler before it reads the body or queues the request.
+- [`Opcodes.cpp:161`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L161) queues `CMSG_NAME_QUERY` for the map
+  thread.
+- [`QueryHandler.cpp:97-105`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Handlers/QueryHandler.cpp#L97-L105) answers it at once for an
+  online Character.
+
+An unhandled request is therefore gone before the barrier is read. vmangos keeps a separate
+receive queue for each processing type
+([`WorldSession.cpp:331`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/WorldSession.cpp#L331)) and drains each one in arrival
+order ([`WorldSession.cpp:548-552`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/WorldSession.cpp#L548-L552),
+[`LockedQueue.h:82-95`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/shared/LockedQueue.h#L82-L95)), so a map-thread request is handled
+before the name query behind it. In both cases a reply to the request would precede the barrier
+reply. A request on another queue has no ordering with this barrier.
 
 Every received opcode is recorded. Undeclared packets normally retain no body and become `unexpected_packet`
 differences unless a named scenario rule excuses them. Undecodable declared packets become
@@ -337,11 +413,28 @@ fixture's view during the 61-second wait. The scenario makes no movement or coll
 The chat decoder checks counted strings and retains sender identity before the recorder hashes text;
 the restock wait permits only creature-subject chat and despawns, in addition to creature movement.
 
+Trainer requests are `CMSG_TRAINER_LIST` and `CMSG_TRAINER_BUY_SPELL` (`spell_id`, the offered
+spell, which is not always the spell it teaches). Both name a trainer `target`. The
+`SMSG_TRAINER_LIST` decoder returns the offered ids in wire order as `order` and each offer's fields
+under `offers.<spell id>`, so one differing offer does not shift the others. `trainer_offers` and
+`trainer_purchases` use World Source trainers 911 and 914 (warrior), 925 (paladin) and 198 (mage).
+Visibility ignores height, so they stand over open sea near GM Island, where no World Source
+creature is in view.
+
 `CMSG_CAST_SPELL` takes `spell_id` and an optional `target`. Omit `target` for a self effect
 such as Conjure Water; this sends an empty target mask. An explicit target uses the unit mask
 and a packed GUID. `CMSG_CANCEL_CAST` takes `spell_id`. The `cast_and_interrupt` scenario learns
 Conjure Water (5504), interrupts it, completes a second cast to create two items 5350, and requires
 Fireball (133) on self to fail with bad-target reason 10. Its compared packets have no world-text fields.
+
+`spell_cast_kinds` covers an instant self buff (Demon Skin, 687), a friendly-only spell refused on a
+hostile creature (Unending Breath, 5697, reason 10) and a cast-time spell with a fixed periodic
+effect (Corruption, 172: 10 shadow damage after 3 s). `spell_cast_channel` covers Mind Flay (15407):
+a refusal for a target behind the caster (reason 124, from the spell's face-target custom flag), then
+three 25-damage ticks, the slow's speed packets, and the `MSG_CHANNEL_UPDATE` of zero and channel fields that vmangos
+sends 1 s after the channel runs out. Both strike a Testing Totem (13838), which never
+moves or swings and cannot resist, and compare its object updates, so the debuff, the damage and the
+removed channel Aura are part of each Golden Trace. Each stands on its own empty ground in Gilneas.
 
 `spell_direct_damage_outcomes` declares `[spell_rolls]`: sample sizes, pinned spell and Character
 inputs, two target levels and five exact rational probabilities per level. The

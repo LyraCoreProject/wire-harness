@@ -617,6 +617,88 @@ fn verify_spell_fixtures(prepared: &mut PreparedClient, fixtures: &[FixtureVerb]
     bail!("spell fixture verification did not receive the final login spell list")
 }
 
+/// The corpse's UNIT_FIELD_HEALTH (22) and UNIT_DYNAMIC_FLAGS (143) in a final login CREATE.
+fn corpse_state(observation: &Observation, corpse: u64) -> Option<(u64, u64)> {
+    use wire_client::decode::Field;
+    let Some(Field::List(objects)) = observation.packet.fields.get("objects") else {
+        return None;
+    };
+    objects.iter().find_map(|object| {
+        let Field::Object(object) = object else {
+            return None;
+        };
+        if object.get("guid") != Some(&Field::Guid(corpse))
+            || !matches!(object.get("kind"), Some(Field::Unsigned(2 | 3)))
+        {
+            return None;
+        }
+        let word = |index: u16| match object.get("values") {
+            Some(Field::Object(values)) => match values.get(&format!("field_{index}")) {
+                Some(Field::Unsigned(value)) => *value,
+                _ => 0,
+            },
+            _ => 0,
+        };
+        Some((word(22), word(143)))
+    })
+}
+
+/// A corpse fixture is dead and tapped by the viewing Character (UNIT_DYNFLAG_TAPPED_BY_PLAYER).
+/// The final login CREATE cannot show UNIT_DYNFLAG_LOOTABLE on vmangos: `Map::Add` sends nearby
+/// objects before `HandlePlayerLogin` registers the Character with `ObjectAccessor`, so
+/// `Player::IsAllowedToLoot` cannot find the loot recipient yet. The tap flag compares GUIDs.
+fn corpse_tagged_dead((health, dynamic_flags): (u64, u64)) -> bool {
+    health == 0 && dynamic_flags & 0x8 != 0
+}
+
+fn verify_corpse_fixtures(
+    prepared: &mut PreparedClient,
+    fixtures: &[FixtureVerb],
+    bindings: &BTreeMap<String, u64>,
+) -> Result<()> {
+    prepared
+        .client
+        .set_recv_timeout(Duration::from_millis(100))?;
+    for fixture in fixtures {
+        let FixtureVerb::CreatureCorpse { id, .. } = fixture else {
+            continue;
+        };
+        let corpse = *bindings.get(id).context("unbound corpse fixture")?;
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let mut seen = 0;
+        loop {
+            if let Some((health, dynamic_flags)) = prepared.opening[seen..]
+                .iter()
+                .find_map(|observation| corpse_state(observation, corpse))
+            {
+                ensure!(
+                    corpse_tagged_dead((health, dynamic_flags)),
+                    "corpse fixture {id} is not dead and tapped by the Character at final login \
+                     (health {health}, dynamic flags {dynamic_flags:#x})"
+                );
+                break;
+            }
+            seen = prepared.opening.len();
+            ensure!(
+                Instant::now() < deadline,
+                "corpse fixture {id} missing from final login"
+            );
+            match prepared.client.recv_raw() {
+                Ok((opcode, body)) => {
+                    ensure!(
+                        prepared.opening.len() < 4096,
+                        "corpse fixture verification exceeded 4096 frames"
+                    );
+                    prepared.opening.push(Observation::opening(opcode, &body));
+                }
+                Err(error) if wire_client::is_read_timeout(&error) => (),
+                Err(error) => return Err(error),
+            }
+        }
+    }
+    Ok(())
+}
+
 fn new_creature(
     client: &mut WireClient,
     before: &[u64],
@@ -818,6 +900,48 @@ mod tests {
         };
         assert!(super::spell_snapshot_matches(&snapshot(5504), &fixtures).unwrap());
         assert!(super::spell_snapshot_matches(&snapshot(133), &fixtures).is_err());
+    }
+
+    #[test]
+    fn corpse_fixture_requires_a_dead_tapped_create() {
+        use std::collections::BTreeMap;
+        use wire_client::decode::{Field, Packet};
+        use wire_client::scenario::{Observation, Stream};
+        let create = |kind, health, dynamic_flags| Observation {
+            character: None,
+            received_after_ms: None,
+            checkpoint: "opening".into(),
+            stream: Stream::Opening,
+            packet: Packet {
+                opcode: 169,
+                fields: BTreeMap::from([(
+                    "objects".into(),
+                    Field::List(vec![Field::Object(BTreeMap::from([
+                        ("guid".into(), Field::Guid(0xF130000DF1000007)),
+                        ("kind".into(), Field::Unsigned(kind)),
+                        (
+                            "values".into(),
+                            Field::Object(BTreeMap::from([
+                                ("field_22".into(), Field::Unsigned(health)),
+                                ("field_143".into(), Field::Unsigned(dynamic_flags)),
+                            ])),
+                        ),
+                    ]))]),
+                )]),
+            },
+        };
+        let corpse = 0xF130000DF1000007;
+        assert_eq!(
+            super::corpse_state(&create(2, 0, 0x0c), corpse),
+            Some((0, 0x0c))
+        );
+        assert_eq!(super::corpse_state(&create(2, 0, 0x0c), corpse + 1), None);
+        assert_eq!(super::corpse_state(&create(0, 0, 0x0c), corpse), None);
+        assert!(super::corpse_tagged_dead((0, 0x0c)));
+        assert!(super::corpse_tagged_dead((0, 0x0d)));
+        for state in [(1, 0x0d), (0, 0x05), (0, 0x00)] {
+            assert!(!super::corpse_tagged_dead(state));
+        }
     }
 
     #[test]
