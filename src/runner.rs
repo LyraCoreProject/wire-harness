@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 
 use anyhow::{ensure, Context, Result};
 
-use crate::scenario::{FixtureVerb, Observation, Position, Scenario, SessionAction};
+use crate::scenario::{ClientPacket, FixtureVerb, Observation, Position, Scenario, SessionAction};
 use crate::{is_read_timeout, WireClient};
 
 pub trait FixtureAdapter {
@@ -140,6 +140,10 @@ pub fn run_on(scenario: &Scenario, transport: &mut impl Transport) -> Result<Vec
             .encode(transport.character_guid(), &fixtures)?;
         let sent_at = transport.now();
         transport.send(opcode, &body)?;
+        if step.checkpoint.silent {
+            let (opcode, body) = ClientPacket::silence_barrier(transport.character_guid());
+            transport.send(opcode, &body)?;
+        }
         let deadline = transport.now() + Duration::from_millis(step.checkpoint.window_ms);
         let mut previous_sample = sent_at;
         let mut frames = 0;
