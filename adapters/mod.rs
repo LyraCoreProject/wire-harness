@@ -758,18 +758,6 @@ fn verify_gameobject_fixtures(
     Ok(())
 }
 
-/// Whether `observation` is a pet bar that names a pet, and which one.
-fn pet_bar_guid(observation: &Observation) -> Option<u64> {
-    use wire_client::decode::Field;
-    match (
-        observation.packet.opcode,
-        observation.packet.fields.get("guid"),
-    ) {
-        (0x0179, Some(Field::Guid(guid))) if *guid != 0 => Some(*guid),
-        _ => None,
-    }
-}
-
 /// Whether `observation` is a CREATE of `guid` as a creature of `entry`.
 fn pet_created(observation: &Observation, guid: u64, entry: u32) -> bool {
     use wire_client::decode::Field;
@@ -800,7 +788,7 @@ fn verify_pet_fixture(prepared: &mut PreparedClient, fixtures: &[FixtureVerb]) -
         .set_recv_timeout(Duration::from_millis(100))?;
     let deadline = Instant::now() + Duration::from_secs(5);
     loop {
-        if let Some(pet) = prepared.opening.iter().find_map(pet_bar_guid) {
+        if let Some(pet) = prepared.opening.iter().find_map(Observation::pet_bar) {
             if prepared
                 .opening
                 .iter()
