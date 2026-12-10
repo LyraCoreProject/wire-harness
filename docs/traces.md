@@ -174,9 +174,11 @@ supply a replacement tolerance or random range to `compare`. General rule kinds 
   scenario names ambient `SMSG_MONSTER_MOVE` as independent of its ping and name queries.
 - Random fields require a name, reason, opcode, path, numeric type and inclusive range. Both values
   must have that type and fall in the range. Random rules cannot override GUID or timestamp types.
-  An optional `same_as` names another random rule without `same_as`. Each value the linked rule
-  covers must then equal, in both traces and for the same Character, a value the named rule
-  matched. Use it when one roll appears twice, such as loot gold and the coinage it credits.
+  An optional `same_as` on a rule (the linked rule) names another random rule without `same_as`
+  (the named rule). Each value the linked rule covers must then equal, in both traces and for the
+  same Character, some value the named rule matched. The link is neither ordered nor one-to-one:
+  with two loot windows, a credited coinage may equal either window's gold. Use it when one roll
+  appears twice, such as loot gold and the coinage it credits.
   An unused rule is a reported difference; invalid or duplicate rules fail scenario parsing.
 - Named `identities` rules map unsigned 32-bit identifiers bijectively per rule, including zero.
   They cover server-local counters such as spline ids; they cannot override GUID or time fields.
