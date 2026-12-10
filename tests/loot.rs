@@ -128,10 +128,83 @@ fn corpse_fixtures_need_unique_ids_and_bounded_offsets_and_bind_loot_targets() {
         SCENARIO.replace("replies = [357]", "replies = []"),
         SCENARIO.replace("replies = [353]", "replies = []"),
         SCENARIO.replace(
-            "entry = 1501\noffset = 8.0",
-            "entry = 1501\noffset = 8.0\ntypo = 1",
+            "entry = 1501\noffset = 6.0",
+            "entry = 1501\noffset = 6.0\ntypo = 1",
         ),
     ] {
+        assert!(Scenario::parse(&invalid).is_err());
+    }
+}
+
+#[test]
+fn credited_money_must_name_another_random_rule() {
+    let linked = "same_as = \"corpse_money_roll\"";
+    assert!(SCENARIO.contains(linked));
+    for invalid in [
+        SCENARIO.replace(linked, "same_as = \"absent\""),
+        SCENARIO.replace(linked, "same_as = \"looted_money_balance\""),
+    ] {
+        assert!(Scenario::parse(&invalid).is_err());
+    }
+}
+
+#[test]
+fn credited_money_must_equal_the_loot_window_gold() {
+    use wire_client::trace::RecordedField;
+    fn coinage(fields: &mut BTreeMap<String, RecordedField>) -> Option<&mut RecordedField> {
+        let RecordedField::List(objects) = fields.get_mut("objects")? else {
+            return None;
+        };
+        let RecordedField::Object(object) = objects.first_mut()? else {
+            return None;
+        };
+        let RecordedField::Object(values) = object.get_mut("values")? else {
+            return None;
+        };
+        values.get_mut("field_1176")
+    }
+    let golden = wire_client::catalogue::get("corpse_loot").unwrap();
+    assert!(wire_client::compare::compare(&golden, golden.trace(), &[])
+        .unwrap()
+        .is_match());
+    let gold = golden
+        .trace()
+        .packets
+        .iter()
+        .find_map(|packet| match (packet.opcode, packet.fields.get("gold")) {
+            (352, Some(RecordedField::Unsigned(gold))) => Some(*gold),
+            _ => None,
+        })
+        .unwrap();
+    let mut candidate = golden.trace().clone();
+    let credited = candidate
+        .packets
+        .iter_mut()
+        .filter(|packet| packet.checkpoint == "take_money" && packet.opcode == 169)
+        .find_map(|packet| coinage(&mut packet.fields))
+        .unwrap();
+    assert_eq!(*credited, RecordedField::Unsigned(gold));
+    // Another value inside the 1 through 4 copper range still differs from the shown gold.
+    *credited = RecordedField::Unsigned(if gold == 2 { 3 } else { 2 });
+    let comparison = wire_client::compare::compare(&golden, &candidate, &[]).unwrap();
+    assert!(!comparison.is_match());
+    assert!(comparison
+        .differences
+        .iter()
+        .any(|difference| difference.rule == "looted_money_balance"));
+}
+
+#[test]
+fn loot_and_autostore_requests_need_checkpoint_assertions() {
+    let without_expect = |step: &str| {
+        let start = SCENARIO.find(&format!("id = \"{step}\"")).unwrap();
+        let expect = start + SCENARIO[start..].find("expect = [").unwrap();
+        let end = expect + SCENARIO[expect..].find("\n]\n").unwrap() + 3;
+        format!("{}{}", &SCENARIO[..expect], &SCENARIO[end..])
+    };
+    for step in ["open", "take_item"] {
+        let invalid = without_expect(step);
+        assert!(invalid.len() < SCENARIO.len());
         assert!(Scenario::parse(&invalid).is_err());
     }
 }

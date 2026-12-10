@@ -147,7 +147,8 @@ GM_CONFIG = {
     'GM.LoginState': '0',
     'GM.Visible': '1',
     'GM.AcceptTickets': '0',
-    # The creature_corpse Fixture Verb kills with .die and needs the kill to keep its tag.
+    # Pins the vmangos default: the creature_corpse Fixture Verb kills with .die and needs the kill
+    # to keep its tag.
     'GM.CreditOnDie': '1',
     'GM.Chat': '0',
     'GM.WhisperingTo': '0',

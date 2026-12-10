@@ -150,31 +150,22 @@ impl FixtureAdapter for Adapter {
             .any(|verb| matches!(verb, FixtureVerb::CreatureCorpse { .. }))
         {
             // GM mode keeps each new corpse fixture from attacking the GM before it is frozen.
+            // Leave it even when a corpse fails, so later runs on this server start without it.
             command(gm, ".gm on".into())?;
-            drain(gm, &mut client)?;
-            for verb in &fixtures[1..] {
-                let FixtureVerb::CreatureCorpse { id, entry, offset } = verb else {
-                    continue;
-                };
-                command(gm, position_command(at, *offset))?;
-                drain(gm, &mut client)?;
-                let before = gm.seen_guids.clone();
-                command(gm, format!(".npc spawn add {entry}"))?;
-                let guid = super::new_creature(gm, &before, *entry, &at.offset(*offset))?;
-                self.1.push(guid);
-                bindings.insert(id.clone(), guid);
-                gm.set_selection(guid)?;
-                for message in corpse_commands(name, at, *offset) {
-                    command(gm, message)?;
-                    drain(gm, &mut client)?;
-                }
-                tag_creature(&mut client, guid)?;
-                gm.set_selection(guid)?;
-                command(gm, ".die".into())?;
-                drain(gm, &mut client)?;
-            }
-            command(gm, ".gm off".into())?;
-            drain(gm, &mut client)?;
+            let spawned = drain(gm, &mut client).and_then(|()| {
+                spawn_corpses(
+                    gm,
+                    &mut client,
+                    &mut self.1,
+                    &mut bindings,
+                    &fixtures[1..],
+                    name,
+                    at,
+                )
+            });
+            let left = command(gm, ".gm off".into()).and_then(|()| drain(gm, &mut client));
+            spawned?;
+            left?;
         }
         command(gm, position_command(at, 0.0))?;
         drain(gm, &mut client)?;
@@ -255,6 +246,40 @@ fn corpse_commands(name: &str, at: &wire_client::scenario::Position, offset: f32
         position_command(at, offset - CORPSE_TAG_DISTANCE),
         format!(".namego {name}"),
     ]
+}
+
+/// Spawns, tags and kills each corpse fixture while the GM is in GM mode.
+fn spawn_corpses(
+    gm: &mut WireClient,
+    client: &mut WireClient,
+    spawned: &mut Vec<u64>,
+    bindings: &mut std::collections::BTreeMap<String, u64>,
+    fixtures: &[FixtureVerb],
+    name: &str,
+    at: &wire_client::scenario::Position,
+) -> Result<()> {
+    for verb in fixtures {
+        let FixtureVerb::CreatureCorpse { id, entry, offset } = verb else {
+            continue;
+        };
+        command(gm, position_command(at, *offset))?;
+        drain(gm, client)?;
+        let before = gm.seen_guids.clone();
+        command(gm, format!(".npc spawn add {entry}"))?;
+        let guid = super::new_creature(gm, &before, *entry, &at.offset(*offset))?;
+        spawned.push(guid);
+        bindings.insert(id.clone(), guid);
+        gm.set_selection(guid)?;
+        for message in corpse_commands(name, at, *offset) {
+            command(gm, message)?;
+            drain(gm, client)?;
+        }
+        tag_creature(client, guid)?;
+        gm.set_selection(guid)?;
+        command(gm, ".die".into())?;
+        drain(gm, client)?;
+    }
+    Ok(())
 }
 
 fn tag_creature(client: &mut WireClient, guid: u64) -> Result<()> {

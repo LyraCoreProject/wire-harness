@@ -38,8 +38,9 @@ and checks them. An older single-Account runtime retains its gameplay password w
 
 Setup explicitly sets `GM.LoginState`, `GM.AcceptTickets`, `GM.Chat`, `GM.WhisperingTo` and
 `GM.CheatGod` to zero. `GM.Visible = 1` keeps the GM visible rather than applying hidden mode.
-`GM.CreditOnDie = 1` makes `.die` deal the killing damage as the GM, so a corpse fixture keeps the
-Character as its loot recipient.
+`GM.CreditOnDie = 1` pins the vmangos default (`World.cpp` and `mangosd.conf.dist` at the pinned
+revision), so earlier runtimes already ran with it. With it, `.die` deals the killing damage as the
+GM, and a corpse fixture keeps the Character as its loot recipient.
 It reads these values back, then recreates the auth and world containers so the new configuration
 is loaded. Before each fixture, the adapter checks the configuration and both gameplay security
 levels again. You can run the same read-only check yourself:

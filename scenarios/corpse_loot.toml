@@ -20,7 +20,7 @@ name = "Corpselooter"
 race = "human"
 class = "mage"
 level = 60
-at = { map = 1, x = 16222.1, y = 16252.1, z = 12.5872, orientation = 0.0 }
+at = { map = 1, x = 16264.0, y = 16332.0, z = 12.9834, orientation = 0.0 }
 
 # Bogling: 100% Bogling Root (5206) and 1 through 4 copper.
 [[fixtures]]
@@ -29,12 +29,13 @@ id = "corpse"
 entry = 3569
 offset = 2.0
 
-# Mindless Zombie, beyond loot reach of the Character.
+# Mindless Zombie, 1 yard beyond loot reach. vmangos loot reach is
+# max(5.0, 1.5 + max(1.5, 0.85) + 1.333) = 5.0 yards for this Character and zombie.
 [[fixtures]]
 verb = "creature_corpse"
 id = "distant"
 entry = 1501
-offset = 8.0
+offset = 6.0
 
 [[steps]]
 id = "too_far"
@@ -104,10 +105,11 @@ range = { type = "unsigned", minimum = 1, maximum = 4 }
 
 [[rules.random]]
 name = "looted_money_balance"
-reason = "The Character starts with no money, so its balance after looting is the rolled 1 through 4 copper."
+reason = "The Character starts with no money, so its balance after looting is exactly the gold its loot window showed."
 opcode = 169
 path = ["objects", "0", "values", "field_1176"]
 range = { type = "unsigned", minimum = 1, maximum = 4 }
+same_as = "corpse_money_roll"
 
 [[rules.identities]]
 name = "looted_stack_guid"
