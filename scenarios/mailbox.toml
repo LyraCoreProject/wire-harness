@@ -1,0 +1,297 @@
+# A Character uses a mailbox: an empty list, a list request that names no mailbox (Refusal), then
+# a letter from a second Character that arrives, is listed, read and deleted. Each Character stands
+# at its own mailbox.
+schema_version = 4
+id = "mailbox"
+behavior = "mailbox"
+
+[opening]
+window_ms = 3000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "The Behavior is what the scenario Characters learn about each other and their own objects. Which Character a tick names first varies between recordings."
+all_objects = true
+unordered_characters = true
+exclude_transports = true
+packets = []
+
+[[rules.identities]]
+name = "listed_mail_id"
+reason = "The server numbers mails and letter texts as it makes them. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 571
+path = ["mails", "0", "id"]
+
+[[rules.identities]]
+name = "listed_text_id"
+reason = "The server numbers mails and letter texts as it makes them. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 571
+path = ["mails", "0", "text_id"]
+
+[[rules.identities]]
+name = "result_mail_id"
+reason = "The server numbers mails and letter texts as it makes them. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 569
+path = ["mail"]
+
+[[rules.tolerances]]
+name = "mail_days_left"
+reason = "The days left count down in whole seconds from the send, so they depend on when the list was read."
+opcode = 571
+path = ["mails", "0", "days_left"]
+tolerance = 0.00005
+
+[[characters]]
+id = "owner"
+fixtures = [
+    { verb = "character", name = "Mailowner", race = "human", class = "warrior", level = 1, at = { map = 1, x = 14300.0, y = 11000.0, z = 500.0, orientation = 0.0 } },
+    { verb = "gameobject", id = "box", entry = 142075, offset = -2.0 },
+]
+
+[[characters]]
+id = "sender"
+fixtures = [
+    { verb = "character", name = "Mailsender", race = "human", class = "warrior", level = 1, at = { map = 1, x = 14302.0, y = 11000.0, z = 500.0, orientation = 0.0 } },
+    { verb = "money", copper = 1000 },
+    { verb = "gameobject", id = "senderbox", entry = 142089, offset = 2.0 },
+]
+
+[[steps]]
+id = "empty_list"
+character = "owner"
+send = { opcode = "CMSG_GET_MAIL_LIST", target = { fixture = "box" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+replies = [571]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 571
+path = ["mail_count"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "sender"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "nothing_unread"
+character = "owner"
+send = { opcode = "MSG_QUERY_NEXT_MAIL_TIME" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+replies = [644]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "sender"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+# Refusal: a list request that names no mailbox gets no answer.
+[[steps]]
+id = "no_mailbox"
+character = "owner"
+send = { opcode = "CMSG_GET_MAIL_LIST", target = "character" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "sender"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+# A letter with no money or item is delivered at once, and the online receiver is told.
+[[steps]]
+id = "letter_arrives"
+character = "sender"
+send = { opcode = "CMSG_SEND_MAIL", target = { fixture = "senderbox" }, receiver = "Mailowner", subject = "Greetings", body = "See you at the mailbox" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 645, stream = "arrival" }]
+
+[[steps.checkpoint.characters]]
+character = "sender"
+replies = [569]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["action"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["error"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps]]
+id = "unread_waiting"
+character = "owner"
+send = { opcode = "MSG_QUERY_NEXT_MAIL_TIME" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+replies = [644]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "sender"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "list_letter"
+character = "owner"
+send = { opcode = "CMSG_GET_MAIL_LIST", target = { fixture = "box" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+replies = [571]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 571
+path = ["mail_count"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "sender"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "mark_read"
+character = "owner"
+send = { opcode = "CMSG_MAIL_MARK_AS_READ", target = { fixture = "box" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "sender"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "read_time"
+character = "owner"
+send = { opcode = "MSG_QUERY_NEXT_MAIL_TIME" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+replies = [644]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "sender"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+# The letter carries the read flag.
+[[steps]]
+id = "list_read"
+character = "owner"
+send = { opcode = "CMSG_GET_MAIL_LIST", target = { fixture = "box" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+replies = [571]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 571
+path = ["mail_count"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "sender"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "delete"
+character = "owner"
+send = { opcode = "CMSG_MAIL_DELETE", target = { fixture = "box" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+replies = [569]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["action"]
+value = { type = "unsigned", value = 4 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["error"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "sender"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "list_after_delete"
+character = "owner"
+send = { opcode = "CMSG_GET_MAIL_LIST", target = { fixture = "box" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+replies = [571]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 571
+path = ["mail_count"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "sender"
+broadcasts = [{ opcode = 169, stream = "objects" }]
