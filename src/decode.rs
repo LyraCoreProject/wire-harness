@@ -1758,10 +1758,7 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             }
         }
         0x01fc => {
-            fields.insert(
-                "guid".into(),
-                Field::Guid(u64::from_le_bytes(body.bytes()?)),
-            );
+            fields.insert("guid".into(), body.guid()?);
             fields.insert("kind".into(), Field::Unsigned(body.u8()?.into()));
             for name in ["damage", "absorb"] {
                 fields.insert(name.into(), Field::Unsigned(body.u32()?.into()));
@@ -1782,10 +1779,7 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             fields.insert("delay".into(), Field::Unsigned(body.u32()?.into()));
         }
         0x0276 => {
-            fields.insert(
-                "guid".into(),
-                Field::Guid(u64::from_le_bytes(body.bytes()?)),
-            );
+            fields.insert("guid".into(), body.guid()?);
             fields.insert("message".into(), Field::Unsigned(body.u8()?.into()));
         }
         0x02bd => (),
