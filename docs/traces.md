@@ -183,6 +183,9 @@ supply a replacement tolerance or random range to `compare`. General rule kinds 
   The link uses the trace-wide GUID bijection, including across inventory slots, rather than a
   separate 32-bit mapping. Zero links remain zero; GUID type bits remain strict. Missing words
   and invalid word types retain their ordinary field checks.
+  An identity rule on `field_16` (unit target) or `field_20` (channel object) binds a unit's two
+  words the same way, so the link must name the same Character or creature. It binds nothing else:
+  a lone word, and these field numbers on items and game objects, compare exactly.
   A single sample checks the unsigned 32-bit shape only. A rule's reason must state that identity
   consistency is unchecked when the scenario has one sample. Golden Trace validation counts
   declared field occurrences after excluding opening and out-of-scope packets. With one occurrence,
