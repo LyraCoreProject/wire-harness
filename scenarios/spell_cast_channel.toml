@@ -10,8 +10,9 @@ time_tolerance_ms = 100
 wall_clock_tolerance_ms = 2000
 
 [rules.character_scope]
-name = "character_spell_state"
-reason = "Retain every Character update field; the two fixture creatures' object updates are outside the comparison."
+name = "fixture_object_updates"
+reason = "Compare every update field of the Character and the fixture creatures, each field in its own order. vmangos puts their updates in one packet or in two."
+all_objects = true
 packets = []
 
 [[fixtures]]
@@ -20,7 +21,7 @@ name = "Castchannel"
 race = "human"
 class = "priest"
 level = 60
-at = { map = 1, x = 16222.1, y = 16252.1, z = 12.5872, orientation = 0.0 }
+at = { map = 0, x = -1155.0, y = 1652.0, z = 54.1667, orientation = 0.0 }
 
 [[fixtures]]
 verb = "spell"
@@ -29,13 +30,13 @@ spell_id = 15407
 [[fixtures]]
 verb = "creature"
 id = "front"
-entry = 1392
-offset = 22.0
+entry = 13838
+offset = 10.0
 
 [[fixtures]]
 verb = "creature"
 id = "behind"
-entry = 1392
+entry = 13838
 offset = -10.0
 
 [[steps]]
@@ -54,8 +55,8 @@ expect = [
 id = "channel"
 send = { opcode = "CMSG_CAST_SPELL", target = { fixture = "front" }, spell_id = 15407 }
 [steps.checkpoint]
-window_ms = 3400
-replies = [305, 304, 306, 313]
+window_ms = 4500
+replies = [305, 304, 306, 313, 314]
 broadcasts = [
   { opcode = 169, stream = "values" },
   { opcode = 816, stream = "chain_targets" },
@@ -63,24 +64,22 @@ broadcasts = [
   { opcode = 766, stream = "target_run_speed" },
   { opcode = 767, stream = "target_run_back_speed" },
   { opcode = 768, stream = "target_swim_speed" },
-  { opcode = 781, stream = "target_run_mode" },
   { opcode = 316, stream = "target_reaction" },
-  { opcode = 323, stream = "target_attack" },
 ]
 expect = [
   { opcode = 305, path = ["spell"], value = { type = "unsigned", value = 15407 }, count = 1 },
   { opcode = 305, path = ["duration"], value = { type = "time_ms", value = 0 }, count = 1 },
   { opcode = 313, path = ["duration"], value = { type = "time_ms", value = 3000 }, count = 1 },
+  { opcode = 314, path = ["duration"], value = { type = "time_ms", value = 0 }, count = 1 },
   { opcode = 590, path = ["damage"], value = { type = "unsigned", value = 25 }, count = 3 },
   { opcode = 590, path = ["school"], value = { type = "unsigned", value = 5 }, count = 3 },
 ]
 
-[[rules.unexpected_packets]]
-name = "chasing_creature_movement"
-reason = "The struck creature runs at the caster; its path follows creature AI, not the cast."
-checkpoint = "channel"
-opcode = 221
-subject_guid_high = 61744
+[[rules.identities]]
+name = "target_guid_word"
+reason = "The struck totem's target repeats the server-assigned Character GUID word; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_16"]
 
 [[rules.identities]]
 name = "channel_object_guid_word"

@@ -10,9 +10,16 @@ time_tolerance_ms = 100
 wall_clock_tolerance_ms = 2000
 
 [rules.character_scope]
-name = "character_spell_state"
-reason = "Retain every Character update field; the two fixture creatures' object updates are outside the comparison."
+name = "fixture_object_updates"
+reason = "Compare every update field of the Character and the fixture creatures, each field in its own order. vmangos puts their updates in one packet or in two."
+all_objects = true
 packets = []
+
+[[rules.identities]]
+name = "target_guid_word"
+reason = "The struck totem's target repeats the server-assigned Character GUID word; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_16"]
 
 [[fixtures]]
 verb = "character"
@@ -20,7 +27,7 @@ name = "Castkinds"
 race = "human"
 class = "warlock"
 level = 60
-at = { map = 1, x = 16222.1, y = 16252.1, z = 12.5872, orientation = 0.0 }
+at = { map = 0, x = -1083.0, y = 1484.0, z = 54.1667, orientation = 0.0 }
 
 [[fixtures]]
 verb = "spell"
@@ -43,7 +50,7 @@ offset = 20.0
 [[fixtures]]
 verb = "creature"
 id = "victim"
-entry = 3444
+entry = 13838
 offset = 10.0
 
 [[steps]]
@@ -83,6 +90,7 @@ replies = [305, 304, 306]
 broadcasts = [
   { opcode = 169, stream = "values" },
   { opcode = 590, stream = "periodic_log" },
+  { opcode = 316, stream = "target_reaction" },
 ]
 expect = [
   { opcode = 305, path = ["spell"], value = { type = "unsigned", value = 172 }, count = 1 },

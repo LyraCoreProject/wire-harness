@@ -163,6 +163,10 @@ pub struct CharacterScope {
     pub reason: String,
     #[serde(default)]
     pub all_characters: bool,
+    /// Keeps every object's updates, split per field like the Character's, so that how the server
+    /// batches several objects into packets is not compared.
+    #[serde(default)]
+    pub all_objects: bool,
     #[serde(default)]
     pub creates_only: bool,
     #[serde(default)]
@@ -1163,7 +1167,8 @@ pub(crate) fn scoped_trace(
             .copied()
             .unwrap_or(trace.header.character_guid);
         let in_scope = |guid: u64| {
-            guid == character_guid
+            scope.all_objects
+                || guid == character_guid
                 || (scope.all_characters
                     && trace.header.characters.values().any(|value| *value == guid))
         };

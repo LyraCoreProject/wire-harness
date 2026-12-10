@@ -774,6 +774,9 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
             fields.insert("duration".into(), Field::TimeMs(body.u32()?.into()));
         }
+        0x013a => {
+            fields.insert("duration".into(), Field::TimeMs(body.u32()?.into()));
+        }
         0x024e => {
             fields.insert("target".into(), body.packed_guid()?);
             fields.insert("caster".into(), body.packed_guid()?);

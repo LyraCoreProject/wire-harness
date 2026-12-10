@@ -211,6 +211,9 @@ supply a replacement tolerance or random range to `compare`. General rule kinds 
   sequence and preserves the original `received_after_ms` on every update. Packet batching may vary;
   field multiplicity and any `packet_timing` bound still apply. A delayed fare therefore fails even
   when the final balance matches. Other updates naming the Character remain strict.
+  `all_objects = true` keeps every object, including fixture creatures, and splits its VALUES updates
+  the same way. Use it when a scenario compares what a cast does to a creature: the server may put
+  the creature's and the Character's updates in one packet or in two.
   Schema 4 `exclude_self_for` can omit selected recipients' own object updates while retaining
   their peer updates. `exclude_create_values` entries name a reason, recipient and inclusive
   `field_<first>` through `field_<last>` range to exclude only from CREATE values. VALUES updates,
