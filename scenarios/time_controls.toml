@@ -1,6 +1,7 @@
 # vmangos discards these requests on receipt and sends nothing (docs/scenarios.md, "Silent
-# checkpoints"). Each body is empty: the Reference Server never reads it, and no build-5875 layout
-# is documented. Reply 81 is the barrier's SMSG_NAME_QUERY_RESPONSE, not a reply to the request.
+# checkpoints"). Reply 81 is the barrier's SMSG_NAME_QUERY_RESPONSE, not a reply to the request.
+# Each body is a well-formed cheat a handler would accept, so a server that acts on the cheat for
+# an ordinary Account differs; an empty body would show only that a short body is ignored.
 schema_version = 3
 id = "time_controls"
 behavior = "time_controls"
@@ -12,25 +13,32 @@ window_ms = 2000
 time_tolerance_ms = 100
 wall_clock_tolerance_ms = 2000
 
+# Each silent scenario has its own point, 500 yd above open sea and at least 100 yd from any other
+# scenario point, so no creature or other scenario fixture is in view.
 [[fixtures]]
 verb = "character"
 name = "Conformant"
 race = "human"
 class = "warrior"
 level = 1
-at = { map = 1, x = 16222.1, y = 16252.1, z = 12.5872, orientation = 0.0 }
+at = { map = 1, x = 16000.0, y = 15800.0, z = 500.0, orientation = 0.0 }
 
+# DateTime 0x1673320A (2022-08-13 08:10), the field and test value of SMSG_LOGIN_SETTIMESPEED:
+# https://github.com/gtker/wow_messages/blob/acd88349fa7341113141af7f34289924476b277c/wow_message_parser/wowm/world/login_logout/smsg_login_settimespeed.wowm
 [[steps]]
 id = "game_time_set"
-send = { opcode = "unhandled", name = "CMSG_GAMETIME_SET" }
+send = { opcode = "unhandled", name = "CMSG_GAMETIME_SET", body = [10, 50, 115, 22] }
 checkpoint = { window_ms = 1000, silent = true, replies = [81] }
 
+# f32 timescale 1.0 (one game minute per second), the timescale field of SMSG_LOGIN_SETTIMESPEED.
 [[steps]]
 id = "game_speed_set"
-send = { opcode = "unhandled", name = "CMSG_GAMESPEED_SET" }
+send = { opcode = "unhandled", name = "CMSG_GAMESPEED_SET", body = [0, 0, 128, 63] }
 checkpoint = { window_ms = 1000, silent = true, replies = [81] }
 
+# No layout source was found. The same DateTime, whose format is
+# https://github.com/gtker/wow_messages/blob/acd88349fa7341113141af7f34289924476b277c/wowm_language/src/types/datetime.md
 [[steps]]
 id = "server_time"
-send = { opcode = "unhandled", name = "CMSG_SERVERTIME" }
+send = { opcode = "unhandled", name = "CMSG_SERVERTIME", body = [10, 50, 115, 22] }
 checkpoint = { window_ms = 1000, silent = true, replies = [81] }

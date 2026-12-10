@@ -12,13 +12,15 @@ window_ms = 2000
 time_tolerance_ms = 100
 wall_clock_tolerance_ms = 2000
 
+# Each silent scenario has its own point, 500 yd above open sea and at least 100 yd from any other
+# scenario point, so no creature or other scenario fixture is in view.
 [[fixtures]]
 verb = "character"
 name = "Conformant"
 race = "human"
 class = "warrior"
 level = 1
-at = { map = 1, x = 16222.1, y = 16252.1, z = 12.5872, orientation = 0.0 }
+at = { map = 1, x = 15700.0, y = 15800.0, z = 500.0, orientation = 0.0 }
 
 [[steps]]
 id = "lottery_query"

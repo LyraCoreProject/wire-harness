@@ -300,7 +300,7 @@ send = { opcode = "unhandled", name = "CMSG_PLAYER_MACRO_OBSOLETE" }
 checkpoint = { window_ms = 1000, silent = true, replies = [81] }
 ```
 
-`name` must be one of the 159 build-5875 client requests in `src/unhandled_requests.rs`. These
+`name` must be one of the 160 build-5875 client requests in `src/unhandled_requests.rs`. These
 are the requests the pinned vmangos dispatch table marks unhandled or invalid. `body` is an
 optional fixed byte array of at most 64 bytes; it defaults to empty. A handled request cannot
 use this form, so it still needs a typed packet. The `unhandled` form requires `silent = true`,
@@ -308,9 +308,11 @@ and `silent = true` accepts only that form. Silent checkpoints are schema 3 only
 
 After sending the request, the runner sends a `CMSG_NAME_QUERY` for the acting Character. The
 checkpoint must declare exactly `replies = [81]`, the barrier's `SMSG_NAME_QUERY_RESPONSE`, and no
-broadcasts. No unexpected-packet rule may name it. Any other packet in the window, before or after
+broadcasts or `expect` assertions. No unexpected-packet rule may name it. Any other packet in the window, before or after
 the barrier reply, is an `unexpected_packet` difference. A missing barrier reply is a
-`checkpoint_replies` difference.
+`checkpoint_replies` difference. The barrier reply's fields are compared like any reply, so a
+name-query difference shows in every silent scenario. As with every checkpoint, a packet that
+arrives after the last step's window is never read.
 
 The barrier is ordered at the pinned vmangos commit. A Ping would not work as a barrier:
 

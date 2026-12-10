@@ -131,7 +131,7 @@ fn silent_rules(observed: &[wire_client::scenario::Observation]) -> Vec<String> 
 fn silent_checkpoint_sends_the_request_then_the_name_query_barrier() {
     let scenario = Scenario::parse(SILENT).unwrap();
     let mut connection = connection();
-    connection.replies = [name_reply(), None].into();
+    connection.replies = [None, name_reply(), None].into();
     let observed = run_on(&scenario, &mut connection).unwrap();
     assert_eq!(
         connection.sent,
@@ -146,14 +146,14 @@ fn silent_checkpoint_fails_on_any_packet_or_a_missing_barrier() {
     let scenario = Scenario::parse(SILENT).unwrap();
     for (replies, rule) in [
         (
-            vec![Some((0x00dd, vec![])), name_reply()],
+            vec![None, Some((0x00dd, vec![])), name_reply()],
             "unexpected_packet",
         ),
         (
-            vec![name_reply(), Some((0x00dd, vec![]))],
+            vec![None, name_reply(), Some((0x00dd, vec![]))],
             "unexpected_packet",
         ),
-        (vec![None], "checkpoint_replies"),
+        (vec![None, None], "checkpoint_replies"),
     ] {
         let mut connection = connection();
         connection.replies = replies.into();
@@ -178,6 +178,10 @@ fn silent_checkpoints_and_unhandled_requests_refuse_nonsense() {
         SILENT.replace("silent = true", "silent = false"),
         SILENT.replace("replies = [81]", "replies = []"),
         SILENT.replace("replies = [81]", "replies = [81, 81]"),
+        SILENT.replace(
+            "replies = [81]",
+            "replies = [81], expect = [{ opcode = 81, path = [\"race\"], value = { type = \"unsigned\", value = 1 }, count = 1 }]",
+        ),
         SILENT.replace("replies = [81]", "replies = [81], broadcasts = [{ opcode = 169, stream = \"values\" }]"),
         SILENT.replace(request, "send = { opcode = \"CMSG_NAME_QUERY\", target = \"character\" }"),
         format!("{SILENT}\n[[rules.unexpected_packets]]\nname = \"ambient\"\nreason = \"none\"\ncheckpoint = \"macro\"\nopcode = 221\n"),

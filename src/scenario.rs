@@ -474,7 +474,8 @@ impl Scenario {
             if checkpoint.silent {
                 ensure!(
                     checkpoint.replies == [SILENCE_BARRIER_REPLY]
-                        && checkpoint.broadcasts.is_empty(),
+                        && checkpoint.broadcasts.is_empty()
+                        && checkpoint.expect.is_empty(),
                     "a silent checkpoint declares only the barrier reply"
                 );
             } else if let Some(expected) = expected {
