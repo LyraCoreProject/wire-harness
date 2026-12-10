@@ -1713,6 +1713,10 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             fields.insert("result".into(), Field::Unsigned(body.u32()?.into()));
         }
         0x01af => (),
+        0x01f8 => {
+            fields.insert("area".into(), Field::Unsigned(body.u32()?.into()));
+            fields.insert("experience".into(), Field::Unsigned(body.u32()?.into()));
+        }
         0x00dd => {
             fields.insert("guid".into(), body.packed_guid()?);
             fields.insert("position".into(), body.vector()?);
@@ -1909,6 +1913,9 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                 })
                 .collect::<Result<_>>()?;
             fields.insert("factions".into(), Field::List(factions));
+        }
+        0x00fa => {
+            fields.insert("sequence".into(), Field::Unsigned(body.u32()?.into()));
         }
         0x00fd => {
             let flags = (0..8)
