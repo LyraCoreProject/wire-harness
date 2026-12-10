@@ -226,8 +226,8 @@ supply a replacement tolerance or random range to `compare`. General rule kinds 
   `unordered_characters = true` also separates each scenario Character's split updates, for a
   server whose one tick names the Characters in no fixed order. Each Character's own updates of a
   field keep their order and multiplicity.
-  `exclude_transports = true` leaves out boats and zeppelins, which enter and leave a map on the
-  world's clock. Use it for a long scenario on a continent that is not about transports.
+  `exclude_transports = true` has no effect: every comparison leaves boats and zeppelins out (see
+  below). Committed scenarios keep it because their Golden Traces record the scenario's hash.
   Schema 4 `exclude_self_for` can omit selected recipients' own object updates while retaining
   their peer updates. `exclude_create_values` entries name a reason, recipient and inclusive
   `field_<first>` through `field_<last>` range to exclude only from CREATE values. VALUES updates,
@@ -236,6 +236,14 @@ supply a replacement tolerance or random range to `compare`. General rule kinds 
   CREATE updates for selected Characters retain all fields outside named exclusions. Every original
   packet remains in the trace. This scopes a Behavior's outcome when nearby entities
   differ with world data.
+- Moving transports are never compared. vmangos announces boats and zeppelins (GUID high bits
+  `0x1FC0`, HIGHGUID_MO_TRANSPORT) to every player on map 0 or 1 when they arrive or leave, on the
+  world's clock. Before any other rule, the comparison removes their object blocks and their GUIDs in
+  out-of-range lists from every object update, compressed ones included, on both sides and in every
+  checkpoint and stream, declared, undeclared or silent. A packet with nothing else left is dropped;
+  a mixed packet keeps its other blocks, which stay strict. The recorder keeps the whole packet:
+  an undeclared object update keeps its decoded body so that the comparison can see these GUIDs.
+  The strictness analyzer neither mutates nor injects what this removes.
 - Named `tolerances` compare a scalar's absolute difference with a finite nonnegative `tolerance`.
   They accept matching `time_ms`, `unsigned` or `float` types; GUIDs, wall clocks, missing fields and
   changed types fail. Each rule names its reason, opcode and path, with optional `character` and

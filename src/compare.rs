@@ -185,8 +185,9 @@ pub struct CharacterScope {
     /// VALUES updates form their own ordered sequence.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub unordered_characters: bool,
-    /// A boat or zeppelin enters and leaves a map on the world's clock, whatever the Characters
-    /// do, so the updates for these moving transports are left out.
+    /// Has no effect: the comparison always leaves moving transports out (see
+    /// `strip_transports`). Accepted because changing a committed scenario's text changes the
+    /// scenario hash its Golden Trace records.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub exclude_transports: bool,
     #[serde(default)]
@@ -196,13 +197,6 @@ pub struct CharacterScope {
     #[serde(default)]
     pub exclude_create_values: Vec<CreateValueExclusion>,
     pub packets: Vec<PacketSubjects>,
-}
-
-impl CharacterScope {
-    pub(crate) fn excludes(&self, guid: u64) -> bool {
-        // HIGHGUID_MO_TRANSPORT
-        self.exclude_transports && guid >> 48 == 0x1fc0
-    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -1254,21 +1248,73 @@ fn contains_guid(field: &Field, guid: u64) -> bool {
     }
 }
 
+/// A boat or zeppelin (HIGHGUID_MO_TRANSPORT).
+pub(crate) fn is_transport(guid: u64) -> bool {
+    guid >> 48 == 0x1fc0
+}
+
+/// vmangos announces boats and zeppelins to every player on their map whenever they arrive or
+/// leave, on the world's clock and whatever the scenario does. So an object update loses its
+/// transport blocks and the transport GUIDs of its out-of-range lists, on both sides and in every
+/// checkpoint and stream. Returns false when nothing else is left, so the packet is dropped.
+pub(crate) fn strip_transports(packet: &mut RecordedPacket) -> bool {
+    if packet.opcode != 0x00a9 {
+        return true;
+    }
+    let Some(Field::List(objects)) = packet.fields.get_mut("objects") else {
+        return true;
+    };
+    if objects.is_empty() {
+        return true;
+    }
+    objects.retain_mut(|object| {
+        let Field::Object(fields) = object else {
+            return true;
+        };
+        if let Some(Field::Guid(guid)) = fields.get("guid") {
+            return !is_transport(*guid);
+        }
+        let Some(Field::List(guids)) = fields.get_mut("guids") else {
+            return true;
+        };
+        if guids.is_empty() {
+            return true;
+        }
+        guids.retain(|guid| !matches!(guid, Field::Guid(guid) if is_transport(*guid)));
+        !guids.is_empty()
+    });
+    !objects.is_empty()
+}
+
+fn without_transports(trace: &Trace) -> Trace {
+    let mut trace = trace.clone();
+    trace.packets.retain_mut(strip_transports);
+    trace
+}
+
 pub(crate) fn scoped_trace(
     scenario: &Scenario,
     trace: &Trace,
     rules: &EquivalenceRules,
 ) -> Result<Trace> {
+    character_scoped(scenario, without_transports(trace), rules)
+}
+
+fn character_scoped(
+    scenario: &Scenario,
+    mut trace: Trace,
+    rules: &EquivalenceRules,
+) -> Result<Trace> {
     let Some(scope) = &rules.character_scope else {
-        return Ok(trace.clone());
+        return Ok(trace);
     };
     ensure!(
         trace.header.character_guid != 0 || !trace.header.characters.is_empty(),
         "Character-scoped rules require the recorded Character GUID"
     );
-    let mut result = trace.clone();
-    result.packets.clear();
-    for packet in &trace.packets {
+    let packets = std::mem::take(&mut trace.packets);
+    let mut result = Vec::with_capacity(packets.len());
+    for packet in &packets {
         let character_guid = packet
             .character
             .as_ref()
@@ -1276,11 +1322,10 @@ pub(crate) fn scoped_trace(
             .copied()
             .unwrap_or(trace.header.character_guid);
         let in_scope = |guid: u64| {
-            !scope.excludes(guid)
-                && (scope.all_objects
-                    || guid == character_guid
-                    || (scope.all_characters
-                        && trace.header.characters.values().any(|value| *value == guid)))
+            scope.all_objects
+                || guid == character_guid
+                || (scope.all_characters
+                    && trace.header.characters.values().any(|value| *value == guid))
         };
         let exclude_self = scope.creates_only
             || packet
@@ -1304,7 +1349,7 @@ pub(crate) fn scoped_trace(
             || packet.stream == Stream::Malformed
             || declared_stream.as_ref() != Some(&packet.stream)
         {
-            result.packets.push(packet.clone());
+            result.push(packet.clone());
             continue;
         }
         if let Some(subjects) = scope
@@ -1409,23 +1454,22 @@ pub(crate) fn scoped_trace(
                                                 value.clone(),
                                             )])),
                                         );
-                                        result
-                                            .packets
-                                            .push(object_packet(packet, Field::Object(single)));
+                                        result.push(object_packet(packet, Field::Object(single)));
                                     }
                                     continue;
                                 }
                             }
                         }
                     }
-                    result.packets.push(object_packet(packet, object));
+                    result.push(object_packet(packet, object));
                 }
                 continue;
             }
         }
-        result.packets.push(packet.clone());
+        result.push(packet.clone());
     }
-    Ok(result)
+    trace.packets = result;
+    Ok(trace)
 }
 
 fn object_packet(packet: &RecordedPacket, object: Field) -> RecordedPacket {
@@ -2032,7 +2076,10 @@ pub(crate) fn compare_with_rules(
 ) -> Result<Comparison> {
     actual.validate()?;
     let scenario = expected.scenario();
-    let expected = expected.trace();
+    let expected_trace = without_transports(expected.trace());
+    let actual_trace = without_transports(actual);
+    let expected = &expected_trace;
+    let actual = &actual_trace;
     let mut comparator = comparator(
         rules,
         (
@@ -2414,8 +2461,8 @@ pub(crate) fn compare_with_rules(
             ),
         }
     }
-    let expected = scoped_trace(scenario, expected, rules)?;
-    let actual = scoped_trace(scenario, actual, rules)?;
+    let expected = character_scoped(scenario, expected_trace, rules)?;
+    let actual = character_scoped(scenario, actual_trace, rules)?;
     let expected_streams = comparator.packets(scenario, &expected, true, true);
     let actual_streams = comparator.packets(scenario, &actual, false, false);
     let mut keys: Vec<_> = expected_streams
