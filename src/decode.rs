@@ -594,6 +594,13 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             );
             fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
         }
+        0x02aa => {
+            fields.insert(
+                "guid".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+            fields.insert("cost".into(), Field::Unsigned(body.u32()?.into()));
+        }
         0x017d => {
             fields.insert(
                 "guid".into(),
@@ -627,6 +634,21 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             fields.insert("quests".into(), Field::List(quests));
         }
         0x017e => (),
+        0x0180 => {
+            fields.insert("text_id".into(), Field::Unsigned(body.u32()?.into()));
+            let mut texts = Vec::new();
+            for _ in 0..8 {
+                let mut text = BTreeMap::new();
+                text.insert("probability".into(), body.float()?);
+                for name in ["male_text", "female_text"] {
+                    text.insert(name.into(), Field::Text(body.text()?));
+                }
+                text.insert("language".into(), Field::Unsigned(body.u32()?.into()));
+                text.insert("emotes".into(), body.records(3, &["delay", "emote"])?);
+                texts.push(Field::Object(text));
+            }
+            fields.insert("texts".into(), Field::List(texts));
+        }
         0x0183 => {
             fields.insert(
                 "guid".into(),

@@ -271,6 +271,19 @@ The commands were checked at vmangos source `d9173eca3ea08dd985c52dabbcc826898d1
 and [TeleportCommands.cpp](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Commands/TeleportCommands.cpp).
 Setup and recording instructions are in [adapters/vmangos/](../adapters/vmangos/README.md).
 
+Gossip requests are `CMSG_GOSSIP_HELLO`, `CMSG_GOSSIP_SELECT_OPTION` (`index`, the option's
+position in the last menu) and `CMSG_NPC_TEXT_QUERY` (`text_id`), each naming a `target`. vmangos
+answers nothing when it refuses a hello out of range or an option the menu does not offer, so write
+those Refusals as [silent checkpoints](#silent-checkpoints). Every gossip reply that names a
+creature must name the step's fixture from opening. If a Character holds two creature fixtures of
+one entry, the opening CREATE position tells them apart.
+
+`gossip_menu` walks a condition-free menu and its submenus, then has a level 1 warrior miss a
+trainer's level condition. `gossip_conditions` has a level 10 warrior meet that trainer's class and
+level conditions and miss a priest trainer's. Option text is strict, so a Realm must carry the
+Reference Server's option strings. The first NPC text slot is world data. Menu ids, icons,
+language, emotes and the server's filler text in the other seven slots stay strict.
+
 Vendor requests include `CMSG_LIST_INVENTORY`, `CMSG_BUY_ITEM` (`entry`, byte-sized `count`),
 `CMSG_BUY_ITEM_IN_SLOT` (`entry`, backpack `slot`, byte-sized `count`), `CMSG_SELL_ITEM` (`item`,
 byte-sized `count`, where zero sells the entire stack), and `CMSG_BUYBACK_ITEM` (`slot`). Each
@@ -319,7 +332,8 @@ when it sells a bank bag slot. It sends that result opcode for refusals.
 
 ### Silent checkpoints
 
-A request that the server must ignore uses the `unhandled` form and a silent checkpoint:
+A request that the server must not answer takes a silent checkpoint. A request with no handler
+uses the `unhandled` form:
 
 ```toml
 [[steps]]
@@ -331,8 +345,21 @@ checkpoint = { window_ms = 1000, silent = true, replies = [81] }
 `name` must be one of the 160 build-5875 client requests in `src/unhandled_requests.rs`. These
 are the requests the pinned vmangos dispatch table marks unhandled or invalid. `body` is an
 optional fixed byte array of at most 64 bytes; it defaults to empty. A handled request cannot
-use this form, so it still needs a typed packet. The `unhandled` form requires `silent = true`,
-and `silent = true` accepts only that form. Silent checkpoints are schema 3 only.
+use this form, so it still needs a typed packet. The `unhandled` form requires `silent = true`.
+
+`silent = true` accepts only requests the pinned vmangos finishes before it reads the barrier:
+
+| Request | Why it is ordered with the barrier |
+| --- | --- |
+| `unhandled` | Discarded before it reaches a queue. |
+| `CMSG_GOSSIP_HELLO` | Queued for the map thread ([`Opcodes.cpp:464`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L464)), as the barrier is. |
+| `CMSG_GOSSIP_SELECT_OPTION` | The same queue ([`Opcodes.cpp:465`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L465)). |
+
+`CMSG_NPC_TEXT_QUERY` is queued for the database query thread
+([`Opcodes.cpp:468`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L468)), so it cannot be silent. Add a
+request to the list only after checking its queue and that its refused path sends nothing later:
+`CMSG_GAMEOBJ_USE` is also on the map queue, but vmangos sends a gameobject's changes at the end of
+the map tick, after the barrier reply, so it cannot be silent. Silent checkpoints are schema 3 only.
 
 After sending the request, the runner sends a `CMSG_NAME_QUERY` for the acting Character. The
 checkpoint must declare exactly `replies = [81]`, the barrier's `SMSG_NAME_QUERY_RESPONSE`, and no
@@ -355,10 +382,13 @@ The barrier is ordered at the pinned vmangos commit. A Ping would not work as a 
 - [`QueryHandler.cpp:97-105`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Handlers/QueryHandler.cpp#L97-L105) answers it at once for an
   online Character.
 
-The request is therefore gone before the barrier is read. A reply to it would precede the barrier
-reply. vmangos keeps a separate receive queue for each processing type
-([`WorldSession.cpp:331`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/WorldSession.cpp#L331)). A handled request on another queue
-has no ordering with this barrier, which is why only the `unhandled` form accepts it.
+An unhandled request is therefore gone before the barrier is read. vmangos keeps a separate
+receive queue for each processing type
+([`WorldSession.cpp:331`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/WorldSession.cpp#L331)) and drains each one in arrival
+order ([`WorldSession.cpp:548-552`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/WorldSession.cpp#L548-L552),
+[`LockedQueue.h:82-95`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/shared/LockedQueue.h#L82-L95)), so a map-thread request is handled
+before the name query behind it. In both cases a reply to the request would precede the barrier
+reply. A request on another queue has no ordering with this barrier.
 
 Every received opcode is recorded. Undeclared packets normally retain no body and become `unexpected_packet`
 differences unless a named scenario rule excuses them. Undecodable declared packets become

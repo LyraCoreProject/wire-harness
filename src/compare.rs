@@ -4,7 +4,8 @@ use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 
 use crate::scenario::{
-    identifier, ClientPacket, FixtureVerb, Observation, Scenario, SessionAction, Stream, Target,
+    identifier, ClientPacket, FixtureVerb, Observation, Position, Scenario, SessionAction, Stream,
+    Target,
 };
 use crate::trace::{GoldenTrace, Header, RecordedField as Field, RecordedPacket, Trace};
 
@@ -701,7 +702,50 @@ fn subject(fields: &BTreeMap<String, Field>) -> Option<u64> {
     None
 }
 
-fn opening_fixture_guid(trace: &Trace, character: Option<&str>, entry: u32) -> Option<u64> {
+/// Where a creature fixture stands, if the Character holds another creature fixture of the same
+/// entry. The entry alone then names two creatures, so the opening CREATE position decides.
+fn duplicate_creature_position(fixtures: &[FixtureVerb], id: &str) -> Option<Position> {
+    let creature = |fixture: &FixtureVerb| match fixture {
+        FixtureVerb::Creature { id, entry, offset }
+        | FixtureVerb::CreatureCorpse { id, entry, offset } => Some((id.clone(), *entry, *offset)),
+        _ => None,
+    };
+    let (_, entry, offset) = fixtures
+        .iter()
+        .filter_map(creature)
+        .find(|(own, _, _)| own == id)?;
+    let shared = fixtures
+        .iter()
+        .filter_map(creature)
+        .filter(|(_, other, _)| *other == entry)
+        .count();
+    let at = fixtures.iter().find_map(|fixture| match fixture {
+        FixtureVerb::Character { at, .. } => Some(at),
+        _ => None,
+    })?;
+    (shared > 1).then(|| at.offset(offset))
+}
+
+fn created_at(object: &BTreeMap<String, Field>, position: &Position) -> bool {
+    let Some(Field::Object(movement)) = object.get("movement") else {
+        return false;
+    };
+    let Some(Field::Object(created)) = movement.get("position") else {
+        return false;
+    };
+    [("x", position.x), ("y", position.y), ("z", position.z)]
+        .into_iter()
+        .all(|(name, wanted)| {
+            matches!(created.get(name), Some(Field::Float(value)) if (value - f64::from(wanted)).abs() < 0.1)
+        })
+}
+
+fn opening_fixture_guid(
+    trace: &Trace,
+    character: Option<&str>,
+    entry: u32,
+    position: Option<&Position>,
+) -> Option<u64> {
     let mut matches = trace
         .packets
         .iter()
@@ -718,7 +762,8 @@ fn opening_fixture_guid(trace: &Trace, character: Option<&str>, entry: u32) -> O
             Field::Object(object) => match (object.get("guid"), object.get("values")) {
                 (Some(Field::Guid(guid)), Some(Field::Object(values)))
                     if values.get("field_3") == Some(&Field::Unsigned(u64::from(entry)))
-                        && matches!(object.get("kind"), Some(Field::Unsigned(2 | 3))) =>
+                        && matches!(object.get("kind"), Some(Field::Unsigned(2 | 3)))
+                        && position.map_or(true, |position| created_at(object, position)) =>
                 {
                     Some(*guid)
                 }
@@ -2103,7 +2148,14 @@ pub(crate) fn compare_with_rules(
                 (id, *opcode)
             }
             Some(
-                ClientPacket::TrainerList {
+                ClientPacket::GossipHello {
+                    target: Target::Fixture(id),
+                }
+                | ClientPacket::GossipSelectOption {
+                    target: Target::Fixture(id),
+                    ..
+                }
+                | ClientPacket::TrainerList {
                     target: Target::Fixture(id),
                 }
                 | ClientPacket::TrainerBuySpell {
@@ -2115,17 +2167,18 @@ pub(crate) fn compare_with_rules(
                     &step
                         .checkpoint
                         .for_character(actor)
-                        .context("trainer actor checkpoint")?
+                        .context("gossip or trainer actor checkpoint")?
                         .replies
                 } else {
                     &step.checkpoint.replies
                 };
-                // A trainer that refuses the Character's class answers with gossip, and a refused
-                // purchase adds the failure reply, so one step can hold two of the trainer's replies.
+                // A trainer that refuses the Character's class answers with gossip, a refused
+                // purchase adds the failure reply, and a gossip option can open a trainer list or
+                // ask for a fee, so one step can hold two replies that name the creature.
                 let mut bound = replies
                     .iter()
                     .copied()
-                    .filter(|opcode| matches!(opcode, 381 | 433 | 435 | 436));
+                    .filter(|opcode| matches!(opcode, 381 | 433 | 435 | 436 | 682));
                 let Some(opcode) = bound.next() else {
                     continue;
                 };
@@ -2221,8 +2274,9 @@ pub(crate) fn compare_with_rules(
                     _ => None,
                 })
                 .context("bound fixture")?;
-            let expected_guid = opening_fixture_guid(expected, character, entry);
-            let actual_guid = opening_fixture_guid(actual, character, entry);
+            let position = duplicate_creature_position(fixtures, id);
+            let expected_guid = opening_fixture_guid(expected, character, entry, position.as_ref());
+            let actual_guid = opening_fixture_guid(actual, character, entry, position.as_ref());
             let location = Location {
                 character: character.map(str::to_owned),
                 checkpoint: step.id.clone(),
@@ -2283,10 +2337,13 @@ pub(crate) fn compare_with_rules(
                 _ => None,
             })
             .context("opening CREATE fixture")?;
-        let expected_create = opening_fixture_guid(expected, Some(&create.actor), entry)
-            .and_then(|guid| opening_fixture_create(expected, &create.recipient, guid));
-        let actual_create = opening_fixture_guid(actual, Some(&create.actor), entry)
-            .and_then(|guid| opening_fixture_create(actual, &create.recipient, guid));
+        let position = duplicate_creature_position(&actor.fixtures, &create.fixture);
+        let expected_create =
+            opening_fixture_guid(expected, Some(&create.actor), entry, position.as_ref())
+                .and_then(|guid| opening_fixture_create(expected, &create.recipient, guid));
+        let actual_create =
+            opening_fixture_guid(actual, Some(&create.actor), entry, position.as_ref())
+                .and_then(|guid| opening_fixture_create(actual, &create.recipient, guid));
         let location = Location {
             character: Some(create.recipient.clone()),
             checkpoint: "opening".into(),
