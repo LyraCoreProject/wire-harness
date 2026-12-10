@@ -40,6 +40,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/area_updates.json"),
     },
     Entry {
+        id: "auction_house",
+        scenario: include_str!("../scenarios/auction_house.toml"),
+        trace: include_str!("../traces/auction_house.json"),
+    },
+    Entry {
         id: "bag_management",
         scenario: include_str!("../scenarios/bag_management.toml"),
         trace: include_str!("../traces/bag_management.json"),
@@ -60,6 +65,11 @@ pub const ENTRIES: &[Entry] = &[
             "../scenarios/generated/bank_slot_purchase__spawn_beside_viewer.toml"
         ),
         trace: include_str!("../traces/bank_slot_purchase__spawn_beside_viewer.json"),
+    },
+    Entry {
+        id: "bug_reports",
+        scenario: include_str!("../scenarios/bug_reports.toml"),
+        trace: include_str!("../traces/bug_reports.json"),
     },
     Entry {
         id: "cast_and_interrupt",
@@ -137,6 +147,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/debug_motion_controls.json"),
     },
     Entry {
+        id: "direct_trade",
+        scenario: include_str!("../scenarios/direct_trade.toml"),
+        trace: include_str!("../traces/direct_trade.json"),
+    },
+    Entry {
         id: "duel_response",
         scenario: include_str!("../scenarios/duel_response.toml"),
         trace: include_str!("../traces/duel_response.json"),
@@ -165,6 +180,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "gameobject_interaction",
         scenario: include_str!("../scenarios/gameobject_interaction.toml"),
         trace: include_str!("../traces/gameobject_interaction.json"),
+    },
+    Entry {
+        id: "gm_tickets",
+        scenario: include_str!("../scenarios/gm_tickets.toml"),
+        trace: include_str!("../traces/gm_tickets.json"),
     },
     Entry {
         id: "gossip_conditions",
@@ -257,9 +277,24 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/lottery_requests.json"),
     },
     Entry {
+        id: "mail_delivery",
+        scenario: include_str!("../scenarios/mail_delivery.toml"),
+        trace: include_str!("../traces/mail_delivery.json"),
+    },
+    Entry {
+        id: "mailbox",
+        scenario: include_str!("../scenarios/mailbox.toml"),
+        trace: include_str!("../traces/mailbox.json"),
+    },
+    Entry {
         id: "map_and_trigger_rules",
         scenario: include_str!("../scenarios/map_and_trigger_rules.toml"),
         trace: include_str!("../traces/map_and_trigger_rules.json"),
+    },
+    Entry {
+        id: "meeting_stone",
+        scenario: include_str!("../scenarios/meeting_stone.toml"),
+        trace: include_str!("../traces/meeting_stone.json"),
     },
     Entry {
         id: "minigame_requests",
@@ -335,6 +370,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "quest_reward",
         scenario: include_str!("../scenarios/quest_reward.toml"),
         trace: include_str!("../traces/quest_reward.json"),
+    },
+    Entry {
+        id: "raid_management",
+        scenario: include_str!("../scenarios/raid_management.toml"),
+        trace: include_str!("../traces/raid_management.json"),
     },
     Entry {
         id: "readable_pages",
