@@ -137,6 +137,7 @@ pub fn run_on(scenario: &Scenario, transport: &mut impl Transport) -> Result<Vec
         observations.push(Observation::opening(opcode, &body));
     }
     let mut fixtures = transport.fixture_guids();
+    let mut movement_flags = 0;
     for step in &scenario.steps {
         bind_pet(&observations, &mut fixtures);
         let send = step.send.as_ref().context("step needs a packet")?;
@@ -200,6 +201,16 @@ pub fn run_on(scenario: &Scenario, transport: &mut impl Transport) -> Result<Vec
                         ack.extend(u32::try_from(*timestamp)?.to_le_bytes());
                         transport.send(0x00c7, &ack)?;
                     }
+                }
+            }
+            if let Some(stand) = &scenario.acknowledge_movement {
+                if let Some((opcode, ack)) = stand.acknowledge(
+                    &observation.packet,
+                    transport.character_guid(),
+                    &mut movement_flags,
+                    received_at.as_millis() as u32,
+                )? {
+                    transport.send(opcode, &ack)?;
                 }
             }
             observations.push(observation);

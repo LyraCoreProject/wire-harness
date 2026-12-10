@@ -23,6 +23,10 @@ pub struct Scenario {
     pub rolls: Option<crate::rolls::Specification>,
     #[serde(default)]
     pub spell_rolls: Option<crate::spell_rolls::Specification>,
+    /// Where the Character stands while its client acknowledges forced run speed, swim speed,
+    /// root and water walking changes. Schema 3 only.
+    #[serde(default)]
+    pub acknowledge_movement: Option<Movement>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -174,6 +178,12 @@ pub struct Movement {
     /// Sets `MOVEFLAG_ONTRANSPORT` and adds the transport block.
     #[serde(default)]
     pub transport: Option<TransportOffset>,
+    /// Sets `MOVEFLAG_FALLINGFAR`.
+    #[serde(default)]
+    pub falling: bool,
+    /// Milliseconds the mover has been falling.
+    #[serde(default)]
+    pub fall_time: u32,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -187,12 +197,56 @@ pub struct TransportOffset {
 }
 
 impl Movement {
+    /// The client's answer to a forced movement change of `guid` while it stands here, as opcode
+    /// and body. `flags` keeps the root and water walking state across changes.
+    pub(crate) fn acknowledge(
+        &self,
+        packet: &Packet,
+        guid: u64,
+        flags: &mut u32,
+        now_ms: u32,
+    ) -> Result<Option<(u32, Vec<u8>)>> {
+        const ROOT: u32 = 0x0000_1000;
+        const WATER_WALKING: u32 = 0x1000_0000;
+        let fields = &packet.fields;
+        if fields.get("guid") != Some(&crate::decode::Field::Guid(guid)) {
+            return Ok(None);
+        }
+        // Water and land walking share one acknowledgement, which says whether it applied.
+        let (opcode, set, clear, apply) = match packet.opcode {
+            0x00e2 => (0x00e3, 0, 0, None),
+            0x00e6 => (0x00e7, 0, 0, None),
+            0x00e8 => (0x00e9, ROOT, 0, None),
+            0x00ea => (0x00eb, 0, ROOT, None),
+            0x00de => (0x02d0, WATER_WALKING, 0, Some(1u32)),
+            0x00df => (0x02d0, 0, WATER_WALKING, Some(0u32)),
+            _ => return Ok(None),
+        };
+        *flags = (*flags | set) & !clear;
+        let Some(crate::decode::Field::Unsigned(counter)) = fields.get("counter") else {
+            anyhow::bail!("forced movement change without a counter");
+        };
+        let mut body = guid.to_le_bytes().to_vec();
+        body.extend(u32::try_from(*counter)?.to_le_bytes());
+        let movement_at = body.len();
+        self.encode(&mut body);
+        body[movement_at..movement_at + 4].copy_from_slice(&flags.to_le_bytes());
+        body[movement_at + 4..movement_at + 8].copy_from_slice(&now_ms.to_le_bytes());
+        if let Some(crate::decode::Field::Float(speed)) = fields.get("speed") {
+            body.extend((*speed as f32).to_le_bytes());
+        }
+        if let Some(apply) = apply {
+            body.extend(apply.to_le_bytes());
+        }
+        Ok(Some((opcode, body)))
+    }
+
     fn encode(&self, body: &mut Vec<u8>) {
-        let flags: u32 = if self.transport.is_some() {
-            0x0200_0000
+        let flags = if self.transport.is_some() {
+            0x0200_0000_u32
         } else {
             0
-        };
+        } | if self.falling { 0x4000 } else { 0 };
         body.extend(flags.to_le_bytes());
         body.extend(0u32.to_le_bytes());
         for value in [self.x, self.y, self.z, self.orientation] {
@@ -204,7 +258,7 @@ impl Movement {
                 body.extend(value.to_le_bytes());
             }
         }
-        body.extend(0u32.to_le_bytes());
+        body.extend(self.fall_time.to_le_bytes());
     }
 
     fn is_finite(&self) -> bool {
@@ -235,6 +289,15 @@ pub enum ClientPacket {
     SetActiveMover { target: Target },
     #[serde(rename = "MSG_MOVE_HEARTBEAT")]
     MoveHeartbeat { movement: Movement },
+    #[serde(rename = "MSG_MOVE_FALL_LAND")]
+    MoveFallLand { movement: Movement },
+    // Death requests.
+    #[serde(rename = "CMSG_REPOP_REQUEST")]
+    RepopRequest,
+    #[serde(rename = "MSG_CORPSE_QUERY")]
+    CorpseQuery,
+    #[serde(rename = "CMSG_RECLAIM_CORPSE")]
+    ReclaimCorpse { target: Target },
     #[serde(rename = "CMSG_ATTACKSWING")]
     AttackSwing { target: Target },
     #[serde(rename = "CMSG_ATTACKSTOP")]
@@ -448,6 +511,13 @@ pub enum ClientPacket {
     TaxiNodeStatusQuery { target: Target },
     #[serde(rename = "CMSG_TAXIQUERYAVAILABLENODES")]
     TaxiQueryAvailableNodes { target: Target },
+    /// `nodes` is the whole route, starting with the node at the flight master.
+    #[serde(rename = "CMSG_ACTIVATETAXIEXPRESS")]
+    ActivateTaxiExpress {
+        target: Target,
+        total_cost: u32,
+        nodes: Vec<u32>,
+    },
     #[serde(rename = "CMSG_ACTIVATETAXI")]
     ActivateTaxi {
         target: Target,
@@ -717,6 +787,11 @@ pub enum ClientPacket {
     QuestgiverQuery { target: Target, entry: u32 },
     #[serde(rename = "CMSG_QUEST_QUERY")]
     QuestQuery { entry: u32 },
+    #[serde(rename = "CMSG_PUSHQUESTTOPARTY")]
+    PushQuestToParty { entry: u32 },
+    /// The receiver of a shared quest answers its sharer.
+    #[serde(rename = "MSG_QUEST_PUSH_RESULT")]
+    QuestPushResult { target: Target, message: u8 },
     #[serde(rename = "CMSG_QUESTLOG_SWAP_QUEST")]
     QuestLogSwap { first: u8, second: u8 },
     #[serde(rename = "CMSG_QUESTLOG_REMOVE_QUEST")]
@@ -962,7 +1037,17 @@ impl Scenario {
             "unsupported scenario schema"
         );
         if self.schema_version == 4 {
+            ensure!(
+                self.acknowledge_movement.is_none(),
+                "only schema 3 acknowledges movement changes"
+            );
             return self.validate_multi();
+        }
+        if let Some(stand) = &self.acknowledge_movement {
+            ensure!(
+                stand.is_finite() && stand.transport.is_none() && !stand.falling,
+                "an acknowledging Character stands still"
+            );
         }
         ensure!(
             self.characters.is_empty(),
@@ -1054,6 +1139,7 @@ impl Scenario {
                     "taxi endpoints must be distinct known-node fixtures"
                 );
             }
+            send.validate_route(&nodes)?;
             send.validate_items(&self.fixtures)?;
             send.validate_gameobject_target(&self.fixtures)?;
             send.validate_text()?;
@@ -1387,6 +1473,7 @@ impl Scenario {
                     .find(|c| c.id == actor)
                     .context("step actor")?
                     .fixtures;
+                send.validate_route(&validate_fixtures(actor_fixtures)?.1)?;
                 send.validate_items(actor_fixtures)?;
                 send.validate_movement()?;
                 send.validate_gameobject_target(actor_fixtures)?;
@@ -1734,6 +1821,17 @@ fn validate_empty_checkpoint(rules: &EquivalenceRules, step: &str, window_ms: u6
 }
 
 impl ClientPacket {
+    /// An express route has at least two nodes, each a known-node fixture.
+    fn validate_route(&self, known: &BTreeSet<u32>) -> Result<()> {
+        if let Self::ActivateTaxiExpress { nodes, .. } = self {
+            ensure!(
+                (2..=16).contains(&nodes.len()) && nodes.iter().all(|node| known.contains(node)),
+                "taxi route must name known-node fixtures"
+            );
+        }
+        Ok(())
+    }
+
     /// A gameobject use, a mailbox request and a meeting stone join name a gameobject fixture,
     /// and no other request does.
     fn validate_gameobject_target(&self, fixtures: &[FixtureVerb]) -> Result<()> {
@@ -2162,7 +2260,14 @@ impl ClientPacket {
             | Self::MoveNotActiveMover { .. }
             | Self::ResetInstances
             | Self::SetActiveMover { .. }
-            | Self::MoveHeartbeat { .. } => None,
+            | Self::MoveHeartbeat { .. }
+            | Self::MoveFallLand { .. }
+            | Self::RepopRequest
+            | Self::ReclaimCorpse { .. }
+            | Self::QuestPushResult { .. } => None,
+            Self::CorpseQuery => Some(0x0216),
+            Self::PushQuestToParty { .. } => Some(0x0276),
+            Self::ActivateTaxiExpress { .. } => Some(0x01ae),
             Self::LootRelease { .. } => Some(0x0161),
             Self::Loot { .. } | Self::AutostoreLootItem { .. } => None,
             Self::Unhandled { .. } => None,
@@ -2254,6 +2359,7 @@ impl ClientPacket {
         matches!(
             self,
             Self::GroupDecline
+                | Self::QuestPushResult { .. }
                 | Self::MinimapPing { .. }
                 | Self::GuildInvite { .. }
                 | Self::GuildDecline
@@ -2367,6 +2473,10 @@ impl ClientPacket {
             | Self::MountSpecialAnim
             | Self::ResetInstances
             | Self::MoveHeartbeat { .. }
+            | Self::MoveFallLand { .. }
+            | Self::RepopRequest
+            | Self::CorpseQuery
+            | Self::PushQuestToParty { .. }
             | Self::BeginTrade
             | Self::BusyTrade
             | Self::AcceptTrade
@@ -2439,6 +2549,9 @@ impl ClientPacket {
             | Self::UnstablePet { target }
             | Self::BuyStableSlot { target }
             | Self::ActivateTaxi { target, .. }
+            | Self::ActivateTaxiExpress { target, .. }
+            | Self::ReclaimCorpse { target }
+            | Self::QuestPushResult { target, .. }
             | Self::GroupUninviteGuid { target }
             | Self::GroupSetLeader { target }
             | Self::RequestPartyMemberStats { target }
@@ -2477,7 +2590,7 @@ impl ClientPacket {
     /// for a speed acknowledgement, the pending change's counter and speed.
     pub fn finish(&self, body: &mut [u8], now_ms: u32, pending: Option<(u32, f32)>) -> Result<()> {
         let time_at = match self {
-            Self::MoveHeartbeat { .. } => 4,
+            Self::MoveHeartbeat { .. } | Self::MoveFallLand { .. } => 4,
             Self::MoveNotActiveMover { .. } => 12,
             Self::ForceRunSpeedChangeAck { .. } => {
                 let (counter, speed) =
@@ -2502,6 +2615,9 @@ impl ClientPacket {
                 | Self::MountSpecialAnim
                 | Self::MoveNotActiveMover { .. }
                 | Self::MoveHeartbeat { .. }
+                | Self::MoveFallLand { .. }
+                | Self::RepopRequest
+                | Self::ReclaimCorpse { .. }
                 | Self::QuestLogSwap { .. }
                 | Self::QuestLogRemove { .. }
                 | Self::QuestgiverQuery { .. }
@@ -2518,7 +2634,8 @@ impl ClientPacket {
     fn validate_movement(&self) -> Result<()> {
         if let Self::ForceRunSpeedChangeAck { movement }
         | Self::MoveNotActiveMover { movement, .. }
-        | Self::MoveHeartbeat { movement } = self
+        | Self::MoveHeartbeat { movement }
+        | Self::MoveFallLand { movement } = self
         {
             ensure!(movement.is_finite(), "movement values must be finite");
         }
@@ -2925,6 +3042,31 @@ impl ClientPacket {
                 let mut body = Vec::new();
                 movement.encode(&mut body);
                 (0x00ee, body)
+            }
+            Self::MoveFallLand { movement } => {
+                let mut body = Vec::new();
+                movement.encode(&mut body);
+                (0x00c9, body)
+            }
+            Self::RepopRequest => (0x015a, vec![]),
+            Self::CorpseQuery => (0x0216, vec![]),
+            Self::ReclaimCorpse { .. } => (0x01d2, guid.to_le_bytes().to_vec()),
+            Self::PushQuestToParty { entry } => (0x019d, entry.to_le_bytes().to_vec()),
+            Self::QuestPushResult { message, .. } => {
+                let mut body = guid.to_le_bytes().to_vec();
+                body.push(*message);
+                (0x0276, body)
+            }
+            Self::ActivateTaxiExpress {
+                total_cost, nodes, ..
+            } => {
+                let mut body = guid.to_le_bytes().to_vec();
+                body.extend(total_cost.to_le_bytes());
+                body.extend(u32::try_from(nodes.len())?.to_le_bytes());
+                for node in nodes {
+                    body.extend(node.to_le_bytes());
+                }
+                (0x0312, body)
             }
             Self::AttackSwing { .. } => (0x0141, guid.to_le_bytes().to_vec()),
             Self::AttackStop => (0x0142, vec![]),
