@@ -1003,7 +1003,7 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                 order.push(Field::Unsigned(spell.into()));
                 let mut offer =
                     BTreeMap::from([("state".into(), Field::Unsigned(body.u8()?.into()))]);
-                for name in ["cost", "talent_points", "profession_first_rank"] {
+                for name in ["cost", "profession_can_learn", "profession_first_rank"] {
                     offer.insert(name.into(), Field::Unsigned(body.u32()?.into()));
                 }
                 offer.insert("level".into(), Field::Unsigned(body.u8()?.into()));

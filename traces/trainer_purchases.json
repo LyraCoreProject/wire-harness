@@ -4,8 +4,8 @@
     "character_guid": 3,
     "scenario": "trainer_purchases",
     "behavior": "trainer_purchases",
-    "scenario_sha256": "9cb205a6b0bdd6d42640f56fcb33fd32728c262f81e5c11e8786af1604c10c8d",
-    "recorded_at_unix_ms": 1796900412431,
+    "scenario_sha256": "77273cf0ff804509e6e5ae8faf42bd87a9c2cc86e22c85b2cdacfb561dc639a7",
+    "recorded_at_unix_ms": 1796901978187,
     "origin": {
       "kind": "golden",
       "provenance": {
@@ -862,7 +862,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 4.098571300506592
+                      "value": 4.205308437347412
                     },
                     "position": {
                       "type": "object",
@@ -883,7 +883,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17759
+                      "value": 19907
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -962,7 +962,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 4.90384578704834
+                      "value": 4.997044086456299
                     },
                     "position": {
                       "type": "object",
@@ -983,7 +983,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17759
+                      "value": 19907
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -1062,7 +1062,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 4.942695617675781
+                      "value": 4.9454345703125
                     },
                     "position": {
                       "type": "object",
@@ -1083,7 +1083,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 165150
+                      "value": 167298
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -1162,7 +1162,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 4.673654079437256
+                      "value": 4.6680426597595215
                     },
                     "position": {
                       "type": "object",
@@ -1183,7 +1183,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 182827
+                      "value": 184975
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -1262,7 +1262,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 2.5040571689605713
+                      "value": 2.3757638931274414
                     },
                     "position": {
                       "type": "object",
@@ -1283,7 +1283,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17759
+                      "value": 19907
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -1362,7 +1362,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 2.4061639308929443
+                      "value": 2.642725706100464
                     },
                     "position": {
                       "type": "object",
@@ -1383,7 +1383,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 169755
+                      "value": 171903
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -1483,7 +1483,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17759
+                      "value": 19907
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -1583,7 +1583,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17759
+                      "value": 19907
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -1707,7 +1707,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17759
+                      "value": 19907
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -1831,7 +1831,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17759
+                      "value": 19907
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -1955,7 +1955,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17759
+                      "value": 19907
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -2079,7 +2079,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17759
+                      "value": 19907
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -2203,7 +2203,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17759
+                      "value": 19907
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -2327,7 +2327,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17759
+                      "value": 19907
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -2451,7 +2451,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 17759
+                      "value": 19907
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -2575,7 +2575,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4425
+                      "value": 6573
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -2699,7 +2699,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4425
+                      "value": 6573
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -2823,7 +2823,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4425
+                      "value": 6573
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -3547,7 +3547,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 23239
+                      "value": 26605
                     },
                     "turn_rate": {
                       "type": "float",
@@ -4014,6 +4014,190 @@
               "value": {
                 "guid": {
                   "type": "guid",
+                  "value": 17379390977541972588
+                },
+                "kind": {
+                  "type": "unsigned",
+                  "value": 2
+                },
+                "movement": {
+                  "type": "object",
+                  "value": {
+                    "all": {
+                      "type": "unsigned",
+                      "value": 1
+                    },
+                    "back_speed": {
+                      "type": "float",
+                      "value": 4.5
+                    },
+                    "fall_time": {
+                      "type": "time_ms",
+                      "value": 0
+                    },
+                    "flags": {
+                      "type": "unsigned",
+                      "value": 256
+                    },
+                    "orientation": {
+                      "type": "float",
+                      "value": 0.0
+                    },
+                    "position": {
+                      "type": "object",
+                      "value": {
+                        "x": {
+                          "type": "float",
+                          "value": 15520.099609375
+                        },
+                        "y": {
+                          "type": "float",
+                          "value": 16252.099609375
+                        },
+                        "z": {
+                          "type": "float",
+                          "value": 200.0
+                        }
+                      }
+                    },
+                    "run_speed": {
+                      "type": "float",
+                      "value": 8.000020027160645
+                    },
+                    "swim_back_speed": {
+                      "type": "float",
+                      "value": 2.5
+                    },
+                    "swim_speed": {
+                      "type": "float",
+                      "value": 4.722221851348877
+                    },
+                    "timestamp": {
+                      "type": "unsigned",
+                      "value": 26605
+                    },
+                    "turn_rate": {
+                      "type": "float",
+                      "value": 3.1415939331054688
+                    },
+                    "update_flags": {
+                      "type": "unsigned",
+                      "value": 112
+                    },
+                    "walk_speed": {
+                      "type": "float",
+                      "value": 2.5
+                    }
+                  }
+                },
+                "object_type": {
+                  "type": "unsigned",
+                  "value": 3
+                },
+                "values": {
+                  "type": "object",
+                  "value": {
+                    "field_0": {
+                      "type": "unsigned",
+                      "value": 2634326636
+                    },
+                    "field_1": {
+                      "type": "unsigned",
+                      "value": 4046454787
+                    },
+                    "field_126": {
+                      "type": "unsigned",
+                      "value": 1500
+                    },
+                    "field_127": {
+                      "type": "unsigned",
+                      "value": 1500
+                    },
+                    "field_129": {
+                      "type": "unsigned",
+                      "value": 1050455048
+                    },
+                    "field_130": {
+                      "type": "unsigned",
+                      "value": 1069547520
+                    },
+                    "field_131": {
+                      "type": "unsigned",
+                      "value": 3346
+                    },
+                    "field_132": {
+                      "type": "unsigned",
+                      "value": 3346
+                    },
+                    "field_145": {
+                      "type": "unsigned",
+                      "value": 1065353216
+                    },
+                    "field_147": {
+                      "type": "unsigned",
+                      "value": 3
+                    },
+                    "field_164": {
+                      "type": "unsigned",
+                      "value": 4097
+                    },
+                    "field_2": {
+                      "type": "unsigned",
+                      "value": 9
+                    },
+                    "field_22": {
+                      "type": "unsigned",
+                      "value": 100
+                    },
+                    "field_28": {
+                      "type": "unsigned",
+                      "value": 100
+                    },
+                    "field_3": {
+                      "type": "unsigned",
+                      "value": 925
+                    },
+                    "field_34": {
+                      "type": "unsigned",
+                      "value": 5
+                    },
+                    "field_35": {
+                      "type": "unsigned",
+                      "value": 12
+                    },
+                    "field_36": {
+                      "type": "unsigned",
+                      "value": 16777472
+                    },
+                    "field_37": {
+                      "type": "unsigned",
+                      "value": 7439
+                    },
+                    "field_4": {
+                      "type": "unsigned",
+                      "value": 1065353216
+                    },
+                    "field_40": {
+                      "type": "unsigned",
+                      "value": 218235906
+                    },
+                    "field_41": {
+                      "type": "unsigned",
+                      "value": 3
+                    },
+                    "field_46": {
+                      "type": "unsigned",
+                      "value": 4864
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "value": {
+                "guid": {
+                  "type": "guid",
                   "value": 17379390977307091563
                 },
                 "kind": {
@@ -4074,7 +4258,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 23239
+                      "value": 26605
                     },
                     "turn_rate": {
                       "type": "float",
@@ -6443,7 +6627,7 @@
       }
     },
     {
-      "received_after_ms": 28,
+      "received_after_ms": 24,
       "checkpoint": "browse",
       "stream": {
         "kind": "reply",
@@ -6473,6 +6657,10 @@
                   "type": "unsigned",
                   "value": 6
                 },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
                 "profession_first_rank": {
                   "type": "unsigned",
                   "value": 0
@@ -6505,10 +6693,6 @@
                 "state": {
                   "type": "unsigned",
                   "value": 1
-                },
-                "talent_points": {
-                  "type": "unsigned",
-                  "value": 0
                 }
               }
             },
@@ -6522,6 +6706,10 @@
                 "level": {
                   "type": "unsigned",
                   "value": 4
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
                 },
                 "profession_first_rank": {
                   "type": "unsigned",
@@ -6553,10 +6741,6 @@
                   "value": 0
                 },
                 "state": {
-                  "type": "unsigned",
-                  "value": 0
-                },
-                "talent_points": {
                   "type": "unsigned",
                   "value": 0
                 }
@@ -6573,6 +6757,10 @@
                   "type": "unsigned",
                   "value": 4
                 },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
                 "profession_first_rank": {
                   "type": "unsigned",
                   "value": 0
@@ -6603,10 +6791,6 @@
                   "value": 0
                 },
                 "state": {
-                  "type": "unsigned",
-                  "value": 0
-                },
-                "talent_points": {
                   "type": "unsigned",
                   "value": 0
                 }
@@ -6623,6 +6807,10 @@
                   "type": "unsigned",
                   "value": 6
                 },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
                 "profession_first_rank": {
                   "type": "unsigned",
                   "value": 0
@@ -6655,10 +6843,6 @@
                 "state": {
                   "type": "unsigned",
                   "value": 1
-                },
-                "talent_points": {
-                  "type": "unsigned",
-                  "value": 0
                 }
               }
             },
@@ -6673,6 +6857,10 @@
                   "type": "unsigned",
                   "value": 1
                 },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
                 "profession_first_rank": {
                   "type": "unsigned",
                   "value": 0
@@ -6703,10 +6891,6 @@
                   "value": 0
                 },
                 "state": {
-                  "type": "unsigned",
-                  "value": 0
-                },
-                "talent_points": {
                   "type": "unsigned",
                   "value": 0
                 }
@@ -6746,7 +6930,7 @@
       }
     },
     {
-      "received_after_ms": 128,
+      "received_after_ms": 122,
       "checkpoint": "level_too_low",
       "stream": {
         "kind": "reply",
@@ -6769,7 +6953,7 @@
       }
     },
     {
-      "received_after_ms": 97,
+      "received_after_ms": 92,
       "checkpoint": "buy",
       "stream": {
         "kind": "reply",
@@ -6813,7 +6997,7 @@
       }
     },
     {
-      "received_after_ms": 97,
+      "received_after_ms": 92,
       "checkpoint": "buy",
       "stream": {
         "kind": "reply",
@@ -6866,7 +7050,7 @@
       }
     },
     {
-      "received_after_ms": 97,
+      "received_after_ms": 92,
       "checkpoint": "buy",
       "stream": {
         "kind": "reply",
@@ -6881,7 +7065,7 @@
       }
     },
     {
-      "received_after_ms": 97,
+      "received_after_ms": 92,
       "checkpoint": "buy",
       "stream": {
         "kind": "reply",
@@ -6900,7 +7084,7 @@
       }
     },
     {
-      "received_after_ms": 99,
+      "received_after_ms": 95,
       "checkpoint": "buy",
       "stream": {
         "kind": "broadcast",
@@ -6942,7 +7126,7 @@
       }
     },
     {
-      "received_after_ms": 74,
+      "received_after_ms": 72,
       "checkpoint": "too_little_money",
       "stream": {
         "kind": "reply",
@@ -6965,7 +7149,188 @@
       }
     },
     {
-      "received_after_ms": 53,
+      "received_after_ms": 49,
+      "checkpoint": "buy_exact",
+      "stream": {
+        "kind": "reply",
+        "id": "buy_exact"
+      },
+      "opcode": 305,
+      "fields": {
+        "cast_item": {
+          "type": "guid",
+          "value": 17379390977307091563
+        },
+        "caster": {
+          "type": "guid",
+          "value": 17379390977307091563
+        },
+        "duration": {
+          "type": "time_ms",
+          "value": 0
+        },
+        "flags": {
+          "type": "unsigned",
+          "value": 2
+        },
+        "spell": {
+          "type": "unsigned",
+          "value": 6674
+        },
+        "targets": {
+          "type": "object",
+          "value": {
+            "flags": {
+              "type": "unsigned",
+              "value": 2
+            },
+            "unit": {
+              "type": "guid",
+              "value": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "received_after_ms": 49,
+      "checkpoint": "buy_exact",
+      "stream": {
+        "kind": "reply",
+        "id": "buy_exact"
+      },
+      "opcode": 306,
+      "fields": {
+        "cast_item": {
+          "type": "guid",
+          "value": 17379390977307091563
+        },
+        "caster": {
+          "type": "guid",
+          "value": 17379390977307091563
+        },
+        "flags": {
+          "type": "unsigned",
+          "value": 256
+        },
+        "hits": {
+          "type": "list",
+          "value": [
+            {
+              "type": "guid",
+              "value": 3
+            }
+          ]
+        },
+        "misses": {
+          "type": "list",
+          "value": []
+        },
+        "spell": {
+          "type": "unsigned",
+          "value": 6674
+        },
+        "targets": {
+          "type": "object",
+          "value": {
+            "flags": {
+              "type": "unsigned",
+              "value": 2
+            },
+            "unit": {
+              "type": "guid",
+              "value": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "received_after_ms": 49,
+      "checkpoint": "buy_exact",
+      "stream": {
+        "kind": "reply",
+        "id": "buy_exact"
+      },
+      "opcode": 299,
+      "fields": {
+        "spell": {
+          "type": "unsigned",
+          "value": 6673
+        }
+      }
+    },
+    {
+      "received_after_ms": 49,
+      "checkpoint": "buy_exact",
+      "stream": {
+        "kind": "reply",
+        "id": "buy_exact"
+      },
+      "opcode": 435,
+      "fields": {
+        "guid": {
+          "type": "guid",
+          "value": 17379390977307091563
+        },
+        "spell": {
+          "type": "unsigned",
+          "value": 6674
+        }
+      }
+    },
+    {
+      "received_after_ms": 151,
+      "checkpoint": "buy_exact",
+      "stream": {
+        "kind": "broadcast",
+        "id": "values"
+      },
+      "opcode": 169,
+      "fields": {
+        "has_transport": {
+          "type": "unsigned",
+          "value": 0
+        },
+        "objects": {
+          "type": "list",
+          "value": [
+            {
+              "type": "object",
+              "value": {
+                "guid": {
+                  "type": "guid",
+                  "value": 3
+                },
+                "kind": {
+                  "type": "unsigned",
+                  "value": 0
+                },
+                "values": {
+                  "type": "object",
+                  "value": {
+                    "field_1176": {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    "field_757": {
+                      "type": "unsigned",
+                      "value": 256
+                    },
+                    "field_758": {
+                      "type": "unsigned",
+                      "value": 1310740
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "received_after_ms": 28,
       "checkpoint": "already_known",
       "stream": {
         "kind": "reply",
@@ -6988,7 +7353,80 @@
       }
     },
     {
-      "received_after_ms": 32,
+      "received_after_ms": 108,
+      "checkpoint": "not_offered",
+      "stream": {
+        "kind": "reply",
+        "id": "not_offered"
+      },
+      "opcode": 436,
+      "fields": {
+        "guid": {
+          "type": "guid",
+          "value": 17379390977307091563
+        },
+        "reason": {
+          "type": "unsigned",
+          "value": 0
+        },
+        "spell": {
+          "type": "unsigned",
+          "value": 1875
+        }
+      }
+    },
+    {
+      "received_after_ms": 87,
+      "checkpoint": "wrong_class_buy",
+      "stream": {
+        "kind": "reply",
+        "id": "wrong_class_buy"
+      },
+      "opcode": 381,
+      "fields": {
+        "guid": {
+          "type": "guid",
+          "value": 17379390977541972588
+        },
+        "options": {
+          "type": "list",
+          "value": []
+        },
+        "quests": {
+          "type": "list",
+          "value": []
+        },
+        "text_id": {
+          "type": "unsigned",
+          "value": 1635
+        }
+      }
+    },
+    {
+      "received_after_ms": 87,
+      "checkpoint": "wrong_class_buy",
+      "stream": {
+        "kind": "reply",
+        "id": "wrong_class_buy"
+      },
+      "opcode": 436,
+      "fields": {
+        "guid": {
+          "type": "guid",
+          "value": 17379390977541972588
+        },
+        "reason": {
+          "type": "unsigned",
+          "value": 0
+        },
+        "spell": {
+          "type": "unsigned",
+          "value": 1875
+        }
+      }
+    },
+    {
+      "received_after_ms": 66,
       "checkpoint": "browse_after",
       "stream": {
         "kind": "reply",
@@ -7017,6 +7455,10 @@
                 "level": {
                   "type": "unsigned",
                   "value": 6
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
                 },
                 "profession_first_rank": {
                   "type": "unsigned",
@@ -7050,10 +7492,6 @@
                 "state": {
                   "type": "unsigned",
                   "value": 1
-                },
-                "talent_points": {
-                  "type": "unsigned",
-                  "value": 0
                 }
               }
             },
@@ -7067,6 +7505,10 @@
                 "level": {
                   "type": "unsigned",
                   "value": 4
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
                 },
                 "profession_first_rank": {
                   "type": "unsigned",
@@ -7100,10 +7542,6 @@
                 "state": {
                   "type": "unsigned",
                   "value": 2
-                },
-                "talent_points": {
-                  "type": "unsigned",
-                  "value": 0
                 }
               }
             },
@@ -7117,6 +7555,10 @@
                 "level": {
                   "type": "unsigned",
                   "value": 4
+                },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
                 },
                 "profession_first_rank": {
                   "type": "unsigned",
@@ -7148,10 +7590,6 @@
                   "value": 0
                 },
                 "state": {
-                  "type": "unsigned",
-                  "value": 0
-                },
-                "talent_points": {
                   "type": "unsigned",
                   "value": 0
                 }
@@ -7168,6 +7606,10 @@
                   "type": "unsigned",
                   "value": 6
                 },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
                 "profession_first_rank": {
                   "type": "unsigned",
                   "value": 0
@@ -7200,10 +7642,6 @@
                 "state": {
                   "type": "unsigned",
                   "value": 1
-                },
-                "talent_points": {
-                  "type": "unsigned",
-                  "value": 0
                 }
               }
             },
@@ -7218,6 +7656,10 @@
                   "type": "unsigned",
                   "value": 1
                 },
+                "profession_can_learn": {
+                  "type": "unsigned",
+                  "value": 0
+                },
                 "profession_first_rank": {
                   "type": "unsigned",
                   "value": 0
@@ -7249,11 +7691,7 @@
                 },
                 "state": {
                   "type": "unsigned",
-                  "value": 0
-                },
-                "talent_points": {
-                  "type": "unsigned",
-                  "value": 0
+                  "value": 2
                 }
               }
             }

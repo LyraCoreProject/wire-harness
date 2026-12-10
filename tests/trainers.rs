@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use wire_client::catalogue;
 use wire_client::compare::compare;
 use wire_client::decode::{decode, Field};
-use wire_client::scenario::{ClientPacket, Stream, Target};
+use wire_client::scenario::{ClientPacket, Target};
 use wire_client::trace::RecordedField;
 
 fn unsigned(value: u32) -> Field {
@@ -62,7 +62,7 @@ fn trainer_list_keeps_wire_order_beside_offers_keyed_by_spell() {
     let offer = Field::Object(BTreeMap::from([
         ("state".into(), unsigned(1)),
         ("cost".into(), unsigned(100)),
-        ("talent_points".into(), unsigned(0)),
+        ("profession_can_learn".into(), unsigned(0)),
         ("profession_first_rank".into(), unsigned(0)),
         ("level".into(), unsigned(6)),
         ("skill".into(), unsigned(0)),
@@ -115,17 +115,32 @@ fn gossip_message_keeps_the_text_id_of_an_empty_menu() {
 
 #[test]
 fn a_trainer_reply_that_names_another_creature_differs() {
-    let golden = catalogue::get("trainer_offers").unwrap();
-    for opcode in [0x01b1, 0x017d] {
+    for (scenario, step, opcode) in [
+        ("trainer_offers", "list", 0x01b1),
+        ("trainer_offers", "wrong_class", 0x017d),
+        ("trainer_purchases", "buy", 0x01b3),
+        ("trainer_purchases", "level_too_low", 0x01b4),
+        // The second trainer reply of a step is bound too.
+        ("trainer_purchases", "wrong_class_buy", 0x01b4),
+    ] {
+        let golden = catalogue::get(scenario).unwrap();
         let mut candidate = golden.trace().clone();
         let reply = candidate
             .packets
             .iter_mut()
-            .find(|packet| packet.opcode == opcode && packet.stream != Stream::Opening)
+            .find(|packet| packet.checkpoint == step && packet.opcode == opcode)
             .unwrap();
         reply
             .fields
             .insert("guid".into(), RecordedField::Guid(u64::MAX));
-        assert!(!compare(&golden, &candidate, &[]).unwrap().is_match());
+        let comparison = compare(&golden, &candidate, &[]).unwrap();
+        assert!(
+            comparison.differences.iter().any(|difference| {
+                difference.rule == "fixture_guid"
+                    && difference.checkpoint == step
+                    && difference.opcode == Some(opcode)
+            }),
+            "{scenario} {step} {opcode}"
+        );
     }
 }
