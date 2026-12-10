@@ -1,0 +1,754 @@
+# A level 9 Character is refused the Warsong Gulch list. Four level 10 Characters of each faction
+# join the queue alone at their battlemasters; the last join fills both sides and invites all eight.
+# One Character accepts, finishes the world port into Warsong Gulch, leaves and returns.
+schema_version = 4
+id = "battleground_entry"
+behavior = "battleground_entry"
+
+[opening]
+window_ms = 3000
+
+[rules]
+time_tolerance_ms = 250
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "Each recipient's own login and object updates are outside this check; peer CREATE updates stay."
+all_characters = true
+creates_only = true
+exclude_transports = true
+packets = []
+
+[[characters]]
+id = "low"
+fixtures = [
+    { verb = "character", name = "Bglow", race = "human", class = "warrior", level = 9, at = { map = 1, x = 12004.0, y = 11200.0, z = 500.0, orientation = 0.0 } },
+    { verb = "creature", id = "master", entry = 2302, offset = 2.0 },
+]
+
+[[characters]]
+id = "a1"
+fixtures = [
+    { verb = "character", name = "Bgallya", race = "human", class = "warrior", level = 10, at = { map = 1, x = 12000.0, y = 11200.0, z = 500.0, orientation = 0.0 } },
+    { verb = "creature", id = "master", entry = 14981, offset = 2.0 },
+]
+
+[[characters]]
+id = "a2"
+fixtures = [
+    { verb = "character", name = "Bgallyb", race = "human", class = "warrior", level = 10, at = { map = 1, x = 12001.0, y = 11200.0, z = 500.0, orientation = 0.0 } },
+    { verb = "creature", id = "master", entry = 2302, offset = 2.0 },
+]
+
+[[characters]]
+id = "a3"
+fixtures = [
+    { verb = "character", name = "Bgallyc", race = "human", class = "warrior", level = 10, at = { map = 1, x = 12002.0, y = 11200.0, z = 500.0, orientation = 0.0 } },
+    { verb = "creature", id = "master", entry = 2302, offset = 2.0 },
+]
+
+[[characters]]
+id = "a4"
+fixtures = [
+    { verb = "character", name = "Bgallyd", race = "human", class = "warrior", level = 10, at = { map = 1, x = 12003.0, y = 11200.0, z = 500.0, orientation = 0.0 } },
+    { verb = "creature", id = "master", entry = 2302, offset = 2.0 },
+]
+
+[[characters]]
+id = "h1"
+fixtures = [
+    { verb = "character", name = "Bghordea", race = "orc", class = "warrior", level = 10, at = { map = 1, x = 12000.0, y = 11500.0, z = 500.0, orientation = 0.0 } },
+    { verb = "creature", id = "master", entry = 2804, offset = 2.0 },
+]
+
+[[characters]]
+id = "h2"
+fixtures = [
+    { verb = "character", name = "Bghordeb", race = "orc", class = "warrior", level = 10, at = { map = 1, x = 12001.0, y = 11500.0, z = 500.0, orientation = 0.0 } },
+    { verb = "creature", id = "master", entry = 2804, offset = 2.0 },
+]
+
+[[characters]]
+id = "h3"
+fixtures = [
+    { verb = "character", name = "Bghordec", race = "orc", class = "warrior", level = 10, at = { map = 1, x = 12002.0, y = 11500.0, z = 500.0, orientation = 0.0 } },
+    { verb = "creature", id = "master", entry = 2804, offset = 2.0 },
+]
+
+[[characters]]
+id = "h4"
+fixtures = [
+    { verb = "character", name = "Bghorded", race = "orc", class = "warrior", level = 10, at = { map = 1, x = 12003.0, y = 11500.0, z = 500.0, orientation = 0.0 } },
+    { verb = "creature", id = "master", entry = 2804, offset = 2.0 },
+]
+
+[[steps]]
+id = "below_level"
+character = "low"
+send = { opcode = "CMSG_BATTLEMASTER_HELLO", target = { fixture = "master" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "low"
+replies = [459]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a1"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h1"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "list"
+character = "a1"
+send = { opcode = "CMSG_BATTLEMASTER_HELLO", target = { fixture = "master" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "low"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a1"
+replies = [573]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h1"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "join_a1"
+character = "a1"
+send = { opcode = "CMSG_BATTLEMASTER_JOIN", target = { fixture = "master" }, map_id = 489 }
+
+[steps.checkpoint]
+window_ms = 1200
+
+[[steps.checkpoint.characters]]
+character = "low"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a1"
+replies = [724]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h1"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "join_a2"
+character = "a2"
+send = { opcode = "CMSG_BATTLEMASTER_JOIN", target = { fixture = "master" }, map_id = 489 }
+
+[steps.checkpoint]
+window_ms = 1200
+
+[[steps.checkpoint.characters]]
+character = "low"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a1"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a2"
+replies = [724]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h1"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "join_a3"
+character = "a3"
+send = { opcode = "CMSG_BATTLEMASTER_JOIN", target = { fixture = "master" }, map_id = 489 }
+
+[steps.checkpoint]
+window_ms = 1200
+
+[[steps.checkpoint.characters]]
+character = "low"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a1"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a3"
+replies = [724]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h1"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "join_a4"
+character = "a4"
+send = { opcode = "CMSG_BATTLEMASTER_JOIN", target = { fixture = "master" }, map_id = 489 }
+
+[steps.checkpoint]
+window_ms = 1200
+
+[[steps.checkpoint.characters]]
+character = "low"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a1"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a4"
+replies = [724]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h1"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "join_h1"
+character = "h1"
+send = { opcode = "CMSG_BATTLEMASTER_JOIN", target = { fixture = "master" }, map_id = 489 }
+
+[steps.checkpoint]
+window_ms = 1200
+
+[[steps.checkpoint.characters]]
+character = "low"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a1"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h1"
+replies = [724]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "join_h2"
+character = "h2"
+send = { opcode = "CMSG_BATTLEMASTER_JOIN", target = { fixture = "master" }, map_id = 489 }
+
+[steps.checkpoint]
+window_ms = 1200
+
+[[steps.checkpoint.characters]]
+character = "low"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a1"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h1"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h2"
+replies = [724]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "join_h3"
+character = "h3"
+send = { opcode = "CMSG_BATTLEMASTER_JOIN", target = { fixture = "master" }, map_id = 489 }
+
+[steps.checkpoint]
+window_ms = 1200
+
+[[steps.checkpoint.characters]]
+character = "low"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a1"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h1"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h3"
+replies = [724]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "join_h4"
+character = "h4"
+send = { opcode = "CMSG_BATTLEMASTER_JOIN", target = { fixture = "master" }, map_id = 489 }
+
+[steps.checkpoint]
+window_ms = 1200
+
+[[steps.checkpoint.characters]]
+character = "low"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a1"
+replies = [724]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a2"
+replies = [724]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a3"
+replies = [724]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a4"
+replies = [724]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h1"
+replies = [724]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h2"
+replies = [724]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h3"
+replies = [724]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h4"
+replies = [724, 724]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "accept"
+character = "a1"
+send = { opcode = "CMSG_BATTLEFIELD_PORT", map_id = 489, accept = true }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "low"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }]
+
+[[steps.checkpoint.characters]]
+character = "a1"
+replies = [724, 334, 63, 62, 811]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a2"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }]
+
+[[steps.checkpoint.characters]]
+character = "a3"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }]
+
+[[steps.checkpoint.characters]]
+character = "a4"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }]
+
+[[steps.checkpoint.characters]]
+character = "h1"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "arrive"
+character = "a1"
+send = { opcode = "MSG_MOVE_WORLDPORT_ACK" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "low"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a1"
+replies = [542, 341, 253, 297, 290, 66, 125, 706, 756, 311, 306]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h1"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "leave"
+character = "a1"
+send = { opcode = "CMSG_LEAVE_BATTLEFIELD", map_id = 489 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "low"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a1"
+replies = [311, 724, 125, 334, 63, 62, 811]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h1"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "back"
+character = "a1"
+send = { opcode = "MSG_MOVE_WORLDPORT_ACK" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "low"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 306, stream = "spells" }]
+
+[[steps.checkpoint.characters]]
+character = "a1"
+replies = [542, 341, 253, 297, 290, 66, 311, 306]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "a2"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 306, stream = "spells" }]
+
+[[steps.checkpoint.characters]]
+character = "a3"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 306, stream = "spells" }]
+
+[[steps.checkpoint.characters]]
+character = "a4"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 306, stream = "spells" }]
+
+[[steps.checkpoint.characters]]
+character = "h1"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h2"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h3"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "h4"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[rules.data_fields]]
+name = "login_game_time"
+reason = "The login carries the server's calendar time."
+opcode = 66
+path = ["game_time"]
+
+[[rules.clocks]]
+name = "create_movement_clock"
+reason = "The CREATE movement timestamp uses the Reference Server's monotonic clock. Clock consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "movement", "timestamp"]
+tolerance_ms = 100
+
+[[rules.identities]]
+name = "return_create_guid_word"
+reason = "The CREATE of a returning Character repeats its server-assigned GUID word. Where a recipient sees it once, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.unexpected_packets]]
+name = "initial_spell_order_arrive"
+reason = "The world port resends the initial spells in hash order, which varies between sessions. Character login scenarios compare that list."
+checkpoint = "arrive"
+character = "a1"
+opcode = 298
+
+[[rules.unexpected_packets]]
+name = "initial_spell_order_back"
+reason = "The world port resends the initial spells in hash order, which varies between sessions. Character login scenarios compare that list."
+checkpoint = "back"
+character = "a1"
+opcode = 298

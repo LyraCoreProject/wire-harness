@@ -2102,6 +2102,24 @@ pub(crate) fn compare_with_rules(
             Some(ClientPacket::BankerActivate {
                 target: Target::Fixture(id),
             }) => (id, 440),
+            // A battlemaster hello answers with the list, or a notification below the level.
+            Some(ClientPacket::BattlemasterHello {
+                target: Target::Fixture(id),
+            }) => {
+                let replies = if let Some(actor) = step.character.as_deref() {
+                    &step
+                        .checkpoint
+                        .for_character(actor)
+                        .context("battlemaster actor checkpoint")?
+                        .replies
+                } else {
+                    &step.checkpoint.replies
+                };
+                if !replies.contains(&573) {
+                    continue;
+                }
+                (id, 573)
+            }
             // A use answers with the used object's update; vmangos sends no reply opcode.
             Some(ClientPacket::GameobjUse {
                 target: Target::Fixture(id),
