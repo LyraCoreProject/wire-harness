@@ -2099,6 +2099,9 @@ pub(crate) fn compare_with_rules(
     for step in &scenario.steps {
         let mut further_replies = Vec::new();
         let (id, opcode) = match &step.send {
+            Some(ClientPacket::AuctionHello {
+                target: Target::Fixture(id),
+            }) => (id, 597),
             Some(ClientPacket::BankerActivate {
                 target: Target::Fixture(id),
             }) => (id, 440),

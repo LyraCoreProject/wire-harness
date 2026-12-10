@@ -629,6 +629,267 @@ fn party_and_guild(
     Ok(true)
 }
 
+/// Trade, mail and auction house replies. Returns false for any other opcode.
+fn trade_mail_and_auction(
+    opcode: u16,
+    body: &mut Body<'_>,
+    fields: &mut BTreeMap<String, Field>,
+) -> Result<bool> {
+    let mut set = |name: &str, value: Field| {
+        fields.insert(name.into(), value);
+    };
+    match opcode {
+        0x0120 => {
+            let status = body.u32()?;
+            set("status", Field::Unsigned(status.into()));
+            match status {
+                1 => set("guid", body.guid()?),
+                12 => {
+                    set("result", body.uint32()?);
+                    set("target_result", body.uint8()?);
+                    set("limit_category", body.uint32()?);
+                }
+                22 => set("trade_slot", body.uint8()?),
+                _ => (),
+            }
+        }
+        0x0121 => {
+            set("trader", body.uint8()?);
+            for name in ["slot_count", "enchant_slot_count", "money", "spell"] {
+                set(name, body.uint32()?);
+            }
+            let mut slots = Vec::new();
+            for _ in 0..7 {
+                let mut slot = BTreeMap::from([("trade_slot".into(), body.uint8()?)]);
+                for name in ["entry", "display", "count", "wrapped"] {
+                    slot.insert(name.into(), body.uint32()?);
+                }
+                slot.insert("gift_creator".into(), body.guid()?);
+                slot.insert("enchant".into(), body.uint32()?);
+                slot.insert("creator".into(), body.guid()?);
+                for name in [
+                    "charges",
+                    "suffix",
+                    "random",
+                    "lock",
+                    "max_durability",
+                    "durability",
+                ] {
+                    slot.insert(name.into(), body.uint32()?);
+                }
+                slots.push(Field::Object(slot));
+            }
+            set("slots", Field::List(slots));
+        }
+        0x0239 => {
+            set("mail", body.uint32()?);
+            let action = body.u32()?;
+            let error = body.u32()?;
+            set("action", Field::Unsigned(action.into()));
+            set("error", Field::Unsigned(error.into()));
+            if error == 1 {
+                set("equip_error", body.uint32()?);
+            } else if action == 2 {
+                set("item", body.uint32()?);
+                set("count", body.uint32()?);
+            }
+        }
+        0x023b => {
+            let count = body.u8()?;
+            let mut mails = Vec::new();
+            for _ in 0..count {
+                let mut mail = BTreeMap::from([("id".into(), body.uint32()?)]);
+                let kind = body.u8()?;
+                mail.insert("type".into(), Field::Unsigned(kind.into()));
+                match kind {
+                    0 => {
+                        mail.insert("sender".into(), body.guid()?);
+                    }
+                    2..=4 => {
+                        mail.insert("sender_entry".into(), body.uint32()?);
+                    }
+                    5 => (),
+                    _ => bail!("unknown mail message type {kind}"),
+                }
+                mail.insert("subject".into(), body.string()?);
+                for name in [
+                    "text_id",
+                    "package",
+                    "stationery",
+                    "item_entry",
+                    "enchant",
+                    "random",
+                    "suffix",
+                ] {
+                    mail.insert(name.into(), body.uint32()?);
+                }
+                mail.insert("item_count".into(), body.uint8()?);
+                for name in [
+                    "charges",
+                    "max_durability",
+                    "durability",
+                    "money",
+                    "cod",
+                    "checked",
+                ] {
+                    mail.insert(name.into(), body.uint32()?);
+                }
+                mail.insert("days_left".into(), body.float()?);
+                mail.insert("template".into(), body.uint32()?);
+                mails.push(Field::Object(mail));
+            }
+            set("mail_count", Field::Unsigned(count.into()));
+            set("mails", Field::List(mails));
+        }
+        0x0244 => {
+            set("text_id", body.uint32()?);
+            set("text", body.string()?);
+        }
+        0x0255 => {
+            set("guid", body.guid()?);
+            set("house", body.uint32()?);
+        }
+        0x025b => {
+            set("auction", body.uint32()?);
+            let action = body.u32()?;
+            let error = body.u32()?;
+            set("action", Field::Unsigned(action.into()));
+            set("error", Field::Unsigned(error.into()));
+            match error {
+                0 if action == 2 => set("outbid", body.uint32()?),
+                1 => set("equip_error", body.uint32()?),
+                5 => {
+                    set("bidder", body.guid()?);
+                    set("bid", body.uint32()?);
+                    set("outbid", body.uint32()?);
+                }
+                _ => (),
+            }
+        }
+        0x025c | 0x025d | 0x0265 => {
+            let count = body.u32()?;
+            ensure!(count <= 50, "invalid auction list count");
+            let mut auctions = Vec::new();
+            for _ in 0..count {
+                let mut auction = BTreeMap::new();
+                for name in [
+                    "auction", "entry", "enchant", "random", "suffix", "count", "charges",
+                ] {
+                    auction.insert(name.into(), body.uint32()?);
+                }
+                auction.insert("owner".into(), body.guid()?);
+                for name in ["start_bid", "outbid", "buyout"] {
+                    auction.insert(name.into(), body.uint32()?);
+                }
+                auction.insert("time_left".into(), Field::TimeMs(body.u32()?.into()));
+                auction.insert("bidder".into(), body.guid()?);
+                auction.insert("bid".into(), body.uint32()?);
+                auctions.push(Field::Object(auction));
+            }
+            set("auction_count", Field::Unsigned(count.into()));
+            set("auctions", Field::List(auctions));
+            set("total", body.uint32()?);
+        }
+        0x025e => {
+            set("house", body.uint32()?);
+            set("auction", body.uint32()?);
+            set("bidder", body.guid()?);
+            for name in ["bid", "outbid", "entry", "random"] {
+                set(name, body.uint32()?);
+            }
+        }
+        0x025f => {
+            for name in ["auction", "bid", "outbid"] {
+                set(name, body.uint32()?);
+            }
+            set("bidder", body.guid()?);
+            for name in ["entry", "random"] {
+                set(name, body.uint32()?);
+            }
+        }
+        0x0284 => set("seconds", body.float()?),
+        0x0285 => set("value", body.uint32()?),
+        0x028d => {
+            for name in ["auction", "entry", "random"] {
+                set(name, body.uint32()?);
+            }
+        }
+        _ => return Ok(false),
+    }
+    Ok(true)
+}
+
+/// Raid, meeting stone and GM ticket replies. Returns false for any other opcode.
+fn raid_stone_and_ticket(
+    opcode: u16,
+    body: &mut Body<'_>,
+    fields: &mut BTreeMap<String, Field>,
+) -> Result<bool> {
+    let mut set = |name: &str, value: Field| {
+        fields.insert(name.into(), value);
+    };
+    match opcode {
+        0x0206 | 0x0208 | 0x0218 | 0x021b => set("result", body.uint32()?),
+        0x0212 => {
+            let status = body.u32()?;
+            set("status", Field::Unsigned(status.into()));
+            if status == 6 {
+                set("text", body.string()?);
+                set("category", body.uint8()?);
+                for name in ["age_days", "oldest_age_days", "change_age_days"] {
+                    set(name, body.float()?);
+                }
+                set("escalation", body.uint8()?);
+                set("opened", body.uint8()?);
+            }
+        }
+        0x0295 => {
+            set("area", body.uint32()?);
+            set("status", body.uint8()?);
+        }
+        0x0297 | 0x0298 => (),
+        0x0299 => set("guid", body.guid()?),
+        0x02bb => set("reason", body.uint8()?),
+        0x02cc => {
+            let count = body.u32()?;
+            ensure!(count <= 64, "invalid raid instance count");
+            let mut instances = Vec::new();
+            for _ in 0..count {
+                let mut instance = BTreeMap::new();
+                for name in ["map", "reset", "instance"] {
+                    instance.insert(name.into(), body.uint32()?);
+                }
+                instances.push(Field::Object(instance));
+            }
+            set("instance_count", Field::Unsigned(count.into()));
+            set("instances", Field::List(instances));
+        }
+        // Mode 0 is one changed icon, mode 1 every marked icon.
+        0x0321 => {
+            let mode = body.u8()?;
+            ensure!(mode <= 1, "unknown raid target update mode");
+            set("mode", Field::Unsigned(mode.into()));
+            let mut targets = Vec::new();
+            while !body.0.is_empty() {
+                targets.push(Field::Object(BTreeMap::from([
+                    ("icon".into(), body.uint8()?),
+                    ("guid".into(), body.guid()?),
+                ])));
+            }
+            set("targets", Field::List(targets));
+        }
+        // A request to the group is empty; an answer to the leader names who answered.
+        0x0322 => {
+            if !body.0.is_empty() {
+                set("guid", body.guid()?);
+                set("state", body.uint8()?);
+            }
+        }
+        _ => return Ok(false),
+    }
+    Ok(true)
+}
+
 /// `SMSG_PARTY_MEMBER_STATS`: a mask, then one field for each set bit in bit order.
 fn member_stats(body: &mut Body<'_>, set: &mut impl FnMut(&str, Field)) -> Result<()> {
     set("guid", body.packed_guid()?);
@@ -1897,6 +2158,8 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             }
         }
         _ if party_and_guild(opcode, &mut body, &mut fields)? => (),
+        _ if trade_mail_and_auction(opcode, &mut body, &mut fields)? => (),
+        _ if raid_stone_and_ticket(opcode, &mut body, &mut fields)? => (),
         _ => bail!("unsupported conformance opcode {opcode:#06x}"),
     }
     if !body.0.is_empty() {
