@@ -893,7 +893,13 @@ fn guids(trace: &Trace) -> Vec<u64> {
     if trace.header.character_guid != 0 {
         values.insert(trace.header.character_guid);
     }
-    for packet in &trace.packets {
+    // Opening packets are not compared, so a GUID seen only there would make a mutation that
+    // cannot be caught: swapping in a GUID the comparison never pins down proves nothing.
+    for packet in trace
+        .packets
+        .iter()
+        .filter(|packet| packet.stream != Stream::Opening)
+    {
         packet
             .fields
             .values()
