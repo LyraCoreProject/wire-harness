@@ -139,6 +139,23 @@ adapters/vmangos/reference.sh record-checked \
 DOCKER
 ```
 
+To record several scenarios in one Reference Server session, pass more `SCENARIO OUTPUT` pairs:
+
+```sh
+newgrp docker <<'DOCKER'
+adapters/vmangos/reference.sh record-checked \
+  scenarios/time_controls.toml "$HOME/.cache/lyracore-scratch/reference-server/recordings/time.json" \
+  scenarios/lottery_requests.toml "$HOME/.cache/lyracore-scratch/reference-server/recordings/lottery.json"
+DOCKER
+```
+
+Every pair is validated before anything starts, and each needs its own output path. The server starts
+at most once. Each pair is then recorded as above. A failed pair loses only its own output, the
+remaining pairs still run, and the command ends with a `[reference] PASS <scenario>` or
+`[reference] FAIL <scenario>` line per pair. It exits with code 1 if any pair failed or the server
+could not be started or stopped. With several pairs, a failed shutdown keeps the outputs that
+passed.
+
 Exit code 2 means the command arguments, scenario, output path, missing provenance, or binary need
 attention. Exit code 1 means server startup, fixture setup, recording, cleanup, shutdown, or
 comparison failed; the last message names the failed step. Any failure removes the output. A partial
