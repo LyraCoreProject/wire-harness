@@ -102,22 +102,16 @@ fn reducer_calls(guid: u64, fixtures: &[FixtureVerb]) -> Vec<(&'static str, serd
             FixtureVerb::KnownFlightNode { node_id } => {
                 vec![("debug_learn_taxi_node", json!([guid, node_id]))]
             }
-            FixtureVerb::Creature { entry, offset, .. }
-            | FixtureVerb::CreatureCorpse { entry, offset, .. } => {
+            FixtureVerb::Creature { entry, offset, .. } => {
                 vec![("debug_spawn_at_feet", json!([guid, entry, offset]))]
+            }
+            // Core spawns, tags for the Character and kills in one transaction, so the creature
+            // never acts. This needs a core revision with the reducer.
+            FixtureVerb::CreatureCorpse { entry, offset, .. } => {
+                vec![("debug_spawn_corpse_at_feet", json!([guid, entry, offset]))]
             }
         })
         .collect()
-}
-
-/// The Character's damage takes the Loot Tag; the kill then credits the Character, as a vmangos
-/// GM kill keeps a Character's tag. The damage reducer leaves the creature at 1 health or more.
-fn corpse_calls(character: u64, creature: u64) -> [(&'static str, serde_json::Value); 2] {
-    use serde_json::json;
-    [
-        ("debug_apply_damage", json!([creature, u32::MAX, character])),
-        ("debug_kill_creature", json!([character, creature])),
-    ]
 }
 
 impl FixtureAdapter for Adapter {
@@ -152,13 +146,10 @@ impl FixtureAdapter for Adapter {
             for (reducer, args) in reducer_calls(guid, std::slice::from_ref(verb)) {
                 self.call(reducer, args)?;
             }
-            let creature = super::new_creature(&mut client, &before, *entry, &at.offset(*offset))?;
-            if matches!(verb, FixtureVerb::CreatureCorpse { .. }) {
-                for (reducer, args) in corpse_calls(guid, creature) {
-                    self.call(reducer, args)?;
-                }
-            }
-            bindings.insert(id.clone(), creature);
+            bindings.insert(
+                id.clone(),
+                super::new_creature(&mut client, &before, *entry, &at.offset(*offset))?,
+            );
         }
         drop(client);
         let mut prepared = super::reconnect_checked(&self.invocation, fixture)?;
@@ -180,7 +171,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn corpse_fixture_spawns_then_is_tagged_and_killed_by_the_character() {
+    fn corpse_fixture_spawns_a_tagged_corpse_in_one_reducer_call() {
         let fixtures = [FixtureVerb::CreatureCorpse {
             id: "corpse".into(),
             entry: 3569,
@@ -188,14 +179,10 @@ mod tests {
         }];
         assert_eq!(
             reducer_calls(17, &fixtures),
-            vec![("debug_spawn_at_feet", serde_json::json!([17, 3569, 2.0]))]
-        );
-        assert_eq!(
-            corpse_calls(17, 99),
-            [
-                ("debug_apply_damage", serde_json::json!([99, u32::MAX, 17])),
-                ("debug_kill_creature", serde_json::json!([17, 99])),
-            ]
+            vec![(
+                "debug_spawn_corpse_at_feet",
+                serde_json::json!([17, 3569, 2.0])
+            )]
         );
     }
 

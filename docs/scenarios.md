@@ -241,8 +241,9 @@ fixture test for each adapter. Record the scenario through `reference.sh record-
 review the scrubbed trace. Keep the verb tied to the scenario that first needs it.
 
 The LyraCore adapter calls `debug_set_level`, `debug_teleport`, `debug_set_money`,
-`debug_learn_taxi_node(character_guid: u64, node_id: u32)`, `debug_spawn_at_feet`,
-`debug_apply_damage` and `debug_kill_creature` as the Operator.
+`debug_learn_taxi_node(character_guid: u64, node_id: u32)`, `debug_spawn_at_feet` and
+`debug_spawn_corpse_at_feet(character_guid: u64, creature_entry: u32, offset: f32)` as the Operator.
+The corpse reducer needs a core revision that has it.
 Set `WIRE_ADAPTER=lyracore`, `WIRE_REALM_URL=http://127.0.0.1:PORT`, `WIRE_SHARD` and
 `WIRE_OPERATOR_TOKEN_FILE`. The Module needs `debug_reducers`; curl receives the token on stdin.
 The known-node reducer is the agreed T2d interface; its live verification is pending that slice.
@@ -255,9 +256,10 @@ It uses `.levelup`, `.go xyzo`, `.namego` and `.modify money`. To discover a nod
 the node's bit is present. It then deletes that creature. Requested creatures use `.npc spawn add`
 and are deleted after capture. For each corpse it enters GM mode, spawns the creature, selects it and
 sends `.freeze`. It then summons the Character 2 yards away, lands one Character melee hit so the
-Character becomes the loot recipient, and kills the creature with `.die`. Setup sets
-`GM.CreditOnDie = 1`, so the kill keeps that recipient. Both clients finish the introductory cinematic before setup and
-acknowledge setup teleports. Gameplay always uses the ordinary Account.
+Character becomes the loot recipient, and kills the creature with `.die`. It leaves GM mode even
+when a corpse step fails. Setup pins and checks `GM.CreditOnDie = 1`, the vmangos default, so the
+kill keeps that recipient; no existing trace changes. Both clients finish the introductory
+cinematic before setup and acknowledge setup teleports. Gameplay always uses the ordinary Account.
 
 The commands were checked at vmangos source `d9173eca3ea08dd985c52dabbcc826898d1d0b77` in
 [CharacterCommands.cpp](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Commands/CharacterCommands.cpp),
