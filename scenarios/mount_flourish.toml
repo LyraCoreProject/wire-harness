@@ -1,0 +1,118 @@
+# The Characters stand 500 yd above open sea, at a point no other scenario uses.
+# The nearby Character sees the flourish; the Reference Server does not require a mount.
+schema_version = 4
+id = "mount_flourish"
+behavior = "mount_flourish"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "Each recipient's own login and object updates are outside this check."
+all_characters = true
+creates_only = true
+packets = []
+
+[[rules.clocks]]
+name = "mount_speed_clock"
+reason = "The relayed movement timestamp is the Reference Server's monotonic clock. Clock consistency is unchecked: single sample."
+opcode = 205
+path = ["timestamp"]
+tolerance_ms = 100
+
+[[characters]]
+id = "rider"
+fixtures = [{ verb = "character", name = "Flourisher", race = "human", class = "warlock", level = 40, at = { map = 1, x = 14900.0, y = 14500.0, z = 500.0, orientation = 0.0 } }, { verb = "spell", spell_id = 5784 }]
+
+[[characters]]
+id = "watcher"
+fixtures = [{ verb = "character", name = "Flourwatch", race = "human", class = "warrior", level = 1, at = { map = 1, x = 14904.0, y = 14500.0, z = 500.0, orientation = 0.0 } }]
+
+[[steps]]
+id = "select"
+character = "rider"
+send = { opcode = "CMSG_SET_ACTIVE_MOVER", target = "character" }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "rider"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "unmounted"
+character = "rider"
+send = { opcode = "CMSG_MOUNTSPECIAL_ANIM" }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "rider"
+broadcasts = [{ opcode = 370, stream = "flourish" }, { opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 370, stream = "flourish" }, { opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "mount"
+character = "rider"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 5784 }
+
+[steps.checkpoint]
+window_ms = 4500
+
+[[steps.checkpoint.characters]]
+character = "rider"
+replies = [305, 304, 306, 366, 226, 306, 311]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 305, path = ["spell"], value = { type = "unsigned", value = 5784 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 305, stream = "casting" }, { opcode = 306, stream = "casting" }, { opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "speed"
+character = "rider"
+send = { opcode = "CMSG_FORCE_RUN_SPEED_CHANGE_ACK", movement = { x = 14900.0, y = 14500.0, z = 500.0, orientation = 0.0 } }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "rider"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 205, stream = "speed" }, { opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "mounted"
+character = "rider"
+send = { opcode = "CMSG_MOUNTSPECIAL_ANIM" }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "rider"
+broadcasts = [{ opcode = 370, stream = "flourish" }, { opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 370, stream = "flourish" }, { opcode = 169, stream = "objects" }]

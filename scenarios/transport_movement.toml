@@ -1,0 +1,105 @@
+# The Characters stand 500 yd above open sea, at a point no other scenario uses.
+# The transport GUID names no transport in the world. The Reference Server relays the movement
+# with its transport block unchanged and drops an offset beyond its 250 yd bound.
+schema_version = 4
+id = "transport_movement"
+behavior = "transport_movement"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "Each recipient's own login and object updates are outside this check."
+all_characters = true
+creates_only = true
+packets = []
+
+[[rules.clocks]]
+name = "aboard_clock"
+reason = "The relayed movement timestamp is the Reference Server's monotonic clock."
+opcode = 238
+path = ["timestamp"]
+tolerance_ms = 100
+
+[[characters]]
+id = "rider"
+fixtures = [{ verb = "character", name = "Boatrider", race = "human", class = "warrior", level = 1, at = { map = 1, x = 15200.0, y = 14500.0, z = 500.0, orientation = 0.0 } }]
+
+[[characters]]
+id = "watcher"
+fixtures = [{ verb = "character", name = "Boatwatch", race = "human", class = "warrior", level = 1, at = { map = 1, x = 15204.0, y = 14500.0, z = 500.0, orientation = 0.0 } }]
+
+[[steps]]
+id = "select"
+character = "rider"
+send = { opcode = "CMSG_SET_ACTIVE_MOVER", target = "character" }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "rider"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "aboard"
+character = "rider"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = 15200.0, y = 14501.0, z = 500.0, orientation = 0.0, transport = { guid = 2287828610704211969, x = 4.0, y = 2.0, z = 3.0, orientation = 1.5 } } }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "rider"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 238, stream = "movement" }, { opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 238, path = ["transport_position", "x"], value = { type = "float", value = 4.0 }, count = 1 },
+]
+
+[[steps]]
+id = "offset_too_far"
+character = "rider"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = 15200.0, y = 14502.0, z = 500.0, orientation = 0.0, transport = { guid = 2287828610704211969, x = 300.0, y = 2.0, z = 3.0, orientation = 1.5 } } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "rider"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "still_aboard"
+character = "rider"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = 15200.0, y = 14503.0, z = 500.0, orientation = 0.0, transport = { guid = 2287828610704211969, x = 5.0, y = 2.0, z = 3.0, orientation = 1.5 } } }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "rider"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 238, stream = "movement" }, { opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 238, path = ["transport_position", "x"], value = { type = "float", value = 5.0 }, count = 1 },
+]

@@ -1,0 +1,120 @@
+# The Characters stand 500 yd above open sea, at a point no other scenario uses.
+# A walk reaches the nearby Character; a position outside the map is dropped without a reply.
+schema_version = 4
+id = "character_movement"
+behavior = "character_movement"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "Each recipient's own login and object updates are outside this check."
+all_characters = true
+creates_only = true
+packets = []
+
+[[rules.clocks]]
+name = "walk_start_clock"
+reason = "The relayed movement timestamp is the Reference Server's monotonic clock. Clock consistency is unchecked: single sample."
+opcode = 181
+path = ["timestamp"]
+tolerance_ms = 100
+
+[[rules.clocks]]
+name = "walk_heartbeat_clock"
+reason = "The relayed movement timestamp is the Reference Server's monotonic clock."
+opcode = 238
+path = ["timestamp"]
+tolerance_ms = 100
+
+[[rules.clocks]]
+name = "walk_stop_clock"
+reason = "The relayed movement timestamp is the Reference Server's monotonic clock. Clock consistency is unchecked: single sample."
+opcode = 183
+path = ["timestamp"]
+tolerance_ms = 100
+
+[[characters]]
+id = "walker"
+fixtures = [{ verb = "character", name = "Walkera", race = "human", class = "warrior", level = 1, at = { map = 1, x = 14000.0, y = 14500.0, z = 500.0, orientation = 0.0 } }]
+
+[[characters]]
+id = "watcher"
+fixtures = [{ verb = "character", name = "Walkwatch", race = "human", class = "warrior", level = 1, at = { map = 1, x = 14004.0, y = 14500.0, z = 500.0, orientation = 0.0 } }]
+
+[[steps]]
+id = "select"
+character = "walker"
+send = { opcode = "CMSG_SET_ACTIVE_MOVER", target = "character" }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "walker"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "walk"
+character = "walker"
+action = { kind = "walk", to = { map = 1, x = 14000.0, y = 14503.5, z = 500.0, orientation = 0.0 }, speed = 7.0 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "walker"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 181, stream = "movement" }, { opcode = 238, stream = "movement" }, { opcode = 183, stream = "movement" }, { opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 181, path = ["position", "y"], value = { type = "float", value = 14500.0 }, count = 1 },
+  { opcode = 238, path = ["flags"], value = { type = "unsigned", value = 1 }, count = 2 },
+  { opcode = 183, path = ["position", "y"], value = { type = "float", value = 14503.5 }, count = 1 },
+]
+
+[[steps]]
+id = "off_map"
+character = "walker"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = 20000.0, y = 14503.5, z = 500.0, orientation = 0.0 } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "walker"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "on_map"
+character = "walker"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = 14000.5, y = 14503.5, z = 500.0, orientation = 0.0 } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "walker"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 238, stream = "movement" }, { opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 238, path = ["position", "x"], value = { type = "float", value = 14000.5 }, count = 1 },
+]

@@ -1,0 +1,158 @@
+# Enter the Stockade through its portal, ask to reset while inside, leave and reset. A reconnect
+# finishes each map transfer, so the reset request is the only one whose result is measured.
+# A reset from inside the instance is refused without a reply.
+schema_version = 4
+id = "instance_reset"
+behavior = "instance_reset"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "Each recipient's own login and object updates are outside this check."
+all_characters = true
+creates_only = true
+packets = []
+
+[[characters]]
+id = "owner"
+fixtures = [{ verb = "character", name = "Resetter", race = "human", class = "warrior", level = 20, at = { map = 0, x = -8761.85, y = 848.557, z = 87.8052, orientation = 0.0 } }]
+
+[[steps]]
+id = "enter"
+character = "owner"
+send = { opcode = "CMSG_AREATRIGGER", trigger_id = 101 }
+
+[steps.checkpoint]
+window_ms = 3000
+
+[[steps.checkpoint.characters]]
+character = "owner"
+replies = [334, 63, 62, 811]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "arrive"
+character = "owner"
+action = { kind = "reconnect" }
+
+[steps.checkpoint]
+window_ms = 4000
+
+[[steps.checkpoint.characters]]
+character = "owner"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "reset_inside"
+character = "owner"
+send = { opcode = "CMSG_RESET_INSTANCES" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "leave"
+character = "owner"
+send = { opcode = "CMSG_AREATRIGGER", trigger_id = 503 }
+
+[steps.checkpoint]
+window_ms = 3000
+
+[[steps.checkpoint.characters]]
+character = "owner"
+replies = [334, 63, 62, 811]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "outside"
+character = "owner"
+action = { kind = "reconnect" }
+
+[steps.checkpoint]
+window_ms = 4000
+
+[[steps.checkpoint.characters]]
+character = "owner"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "reset"
+character = "owner"
+send = { opcode = "CMSG_RESET_INSTANCES" }
+
+[steps.checkpoint]
+window_ms = 2000
+
+[[steps.checkpoint.characters]]
+character = "owner"
+replies = [798]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 798, path = ["map"], value = { type = "unsigned", value = 34 }, count = 1 },
+]
+
+[[rules.unexpected_packets]]
+name = "ambient_creature_chat_enter"
+reason = "Nearby creatures move, talk and emote on their own."
+checkpoint = "enter"
+opcode = 150
+subject_guid_high = 61744
+
+[[rules.unexpected_packets]]
+name = "ambient_creature_movement_enter"
+reason = "Nearby creatures move, talk and emote on their own."
+checkpoint = "enter"
+opcode = 221
+subject_guid_high = 61744
+
+[[rules.unexpected_packets]]
+name = "ambient_creature_emote_enter"
+reason = "Nearby creatures move, talk and emote on their own."
+checkpoint = "enter"
+opcode = 259
+subject_guid_high = 61744
+
+[[rules.unexpected_packets]]
+name = "ambient_creature_movement_reset_inside"
+reason = "Nearby creatures move, talk and emote on their own."
+checkpoint = "reset_inside"
+opcode = 221
+subject_guid_high = 61744
+
+[[rules.unexpected_packets]]
+name = "ambient_creature_movement_leave"
+reason = "Nearby creatures move, talk and emote on their own."
+checkpoint = "leave"
+opcode = 221
+subject_guid_high = 61744
+
+[[rules.unexpected_packets]]
+name = "ambient_creature_chat_reset"
+reason = "Nearby creatures move, talk and emote on their own."
+checkpoint = "reset"
+opcode = 150
+subject_guid_high = 61744
+
+[[rules.unexpected_packets]]
+name = "ambient_creature_movement_reset"
+reason = "Nearby creatures move, talk and emote on their own."
+checkpoint = "reset"
+opcode = 221
+subject_guid_high = 61744
+
+[[rules.unexpected_packets]]
+name = "ambient_creature_emote_reset"
+reason = "Nearby creatures move, talk and emote on their own."
+checkpoint = "reset"
+opcode = 259
+subject_guid_high = 61744
