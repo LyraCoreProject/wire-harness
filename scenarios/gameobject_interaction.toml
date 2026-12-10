@@ -1,0 +1,83 @@
+schema_version = 3
+id = "gameobject_interaction"
+behavior = "gameobject_interaction"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# 500 yards above open sea, with no creature or gameobject spawn within 250 yards.
+[[fixtures]]
+verb = "character"
+name = "Gatekeeper"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 16450.0, y = 16000.0, z = 500.0, orientation = 0.0 }
+
+# Iron Gates: doors (type 0) with no lock, no auto-close time, no script and no display bounds,
+# so vmangos measures reach from the centre: 5 yards (INTERACTION_DISTANCE). The three entries
+# differ only in size, so comparison can bind each gate from the opening by its entry.
+# The offsets pin reach to [4.75, 5.25) yards: the used gates stand 4.75 yards away and the far
+# gate 5.25 yards away. Both are exact in f32 at x = 16450. Do not move them apart.
+[[fixtures]]
+verb = "gameobject"
+id = "far_gate"
+entry = 175612
+offset = -5.25
+
+[[fixtures]]
+verb = "gameobject"
+id = "gate"
+entry = 175611
+offset = 4.75
+
+[[fixtures]]
+verb = "gameobject"
+id = "last_gate"
+entry = 175613
+offset = -4.75
+
+# vmangos ignores a use beyond reach and sends nothing.
+[[steps]]
+id = "too_far"
+send = { opcode = "CMSG_GAMEOBJ_USE", target = { fixture = "far_gate" } }
+[steps.checkpoint]
+window_ms = 1000
+
+# The gate opens and is marked in use: state 0 (active) and flags 0x21 (in use, no despawn).
+[[steps]]
+id = "open"
+send = { opcode = "CMSG_GAMEOBJ_USE", target = { fixture = "gate" } }
+[steps.checkpoint]
+window_ms = 1000
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_14"], value = { type = "unsigned", value = 0 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_9"], value = { type = "unsigned", value = 33 }, count = 1 },
+]
+
+# A gate with no auto-close time stays activated, and vmangos ignores a use of an activated
+# door: it neither closes nor sends anything.
+[[steps]]
+id = "already_open"
+send = { opcode = "CMSG_GAMEOBJ_USE", target = { fixture = "gate" } }
+[steps.checkpoint]
+window_ms = 1000
+
+# Barrier for both Refusals. vmangos handles uses in order on the map queue and sends a
+# gameobject's changes at the end of the map tick, so an update that a Refusal caused arrives in
+# this window at the latest. Every object update here must name the last gate.
+[[steps]]
+id = "barrier"
+send = { opcode = "CMSG_GAMEOBJ_USE", target = { fixture = "last_gate" } }
+[steps.checkpoint]
+window_ms = 1000
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_14"], value = { type = "unsigned", value = 0 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_9"], value = { type = "unsigned", value = 33 }, count = 1 },
+]

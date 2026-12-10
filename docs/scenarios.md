@@ -221,8 +221,10 @@ remain separate per recipient; GUID mapping remains shared across all recipients
 | `known_flight_node` | `node_id` | Learn one node, from 1 through 256; no duplicates. |
 | `creature` | `id`, `entry`, `offset` | Spawn a creature at a signed forward offset in yards, at most 100 from the Character. |
 | `creature_corpse` | `id`, `entry`, `offset` | Spawn a creature like `creature`, then leave it dead and tapped by the Character so the Character has loot rights. Both adapters require health 0 and the tapped-by-player dynamic flag in the final login CREATE. |
+| `gameobject` | `id`, `entry`, `offset` | Spawn the world template of `entry` at a signed forward offset, at most 100 yards, facing the Character's orientation. Entries are unique. Both adapters require its gameobject CREATE in the final login. |
 
-Creature and corpse ids are unique bindings for packet targets, for example `target = { fixture = "master" }`.
+Creature, corpse and gameobject ids are unique bindings for packet targets, for example `target = { fixture = "master" }`.
+Only `CMSG_GAMEOBJ_USE` may name a gameobject fixture, and it names only one.
 `target = "character"` names the Character. An unresolved binding fails before sending its packet.
 Item ids bind full item GUIDs for `CMSG_SELL_ITEM` through its `item` field. Both adapters check
 the final login snapshot for one backpack stack of the declared entry, owner and exact count.
@@ -254,7 +256,9 @@ A separate GM World Session uses `WIRE_GM_ACCOUNT`, `WIRE_GM_CHARACTER` and the 
 It uses `.levelup`, `.go xyzo`, `.namego` and `.modify money`. To discover a node, it uses
 `.go taxinode`, summons the Character, spawns a temporary flight master and queries its menu until
 the node's bit is present. It then deletes that creature. Requested creatures use `.npc spawn add`
-and are deleted after capture. For each corpse it enters GM mode, spawns the creature, selects it and
+and are deleted after capture; requested gameobjects use `.gobject add` and `.gobject delete`.
+Both commands save the spawn to the world database, so a recording killed before cleanup leaves it
+standing. For each corpse it enters GM mode, spawns the creature, selects it and
 sends `.freeze`. It then summons the Character 2 yards away, lands one Character melee hit so the
 Character becomes the loot recipient, and kills the creature with `.die`. It leaves GM mode even
 when a corpse step fails. Setup pins and checks `GM.CreditOnDie = 1`, the vmangos default, so the
@@ -293,6 +297,16 @@ must name their fixtures from opening. `SMSG_LOOT_RESPONSE` decodes `guid` and `
 either `error` when `loot_type` is 0 or `gold` and `items` (`slot`, `entry`, `count`, `display`,
 `unknown`, `random_property`, `slot_type`). `SMSG_LOOT_RELEASE_RESPONSE` decodes `guid` and
 `result`, `SMSG_LOOT_REMOVED` decodes `slot`, and `SMSG_LOOT_CLEAR_MONEY` has no fields.
+
+`CMSG_GAMEOBJ_USE` names a gameobject `target`. vmangos answers a use with the object's update
+and no reply opcode, so the step must assert an update field, or declare no reply and no broadcast
+when vmangos refuses it. A refused use needs a window of at least 1,000 ms, and no
+unexpected-packet rule may name it, so any packet in its window is a difference. Every object
+update in a use step must name the used fixture from opening. vmangos handles uses in order on the
+map queue and sends a gameobject's field changes at the end of the map tick, so a later successful
+use catches a late update from a Refusal. `gameobject_interaction` opens an Iron Gate 4.75 yards
+away, refuses a gate 5.25 yards away and a second use of the open gate, which has no auto-close
+time, then opens a third gate as that barrier. The offsets pin reach to [4.75, 5.25) yards.
 
 ## Opening and checkpoints
 
@@ -343,7 +357,9 @@ use this form, so it still needs a typed packet. The `unhandled` form requires `
 
 `CMSG_NPC_TEXT_QUERY` is queued for the database query thread
 ([`Opcodes.cpp:468`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L468)), so it cannot be silent. Add a
-request to the list only after checking its queue. Silent checkpoints are schema 3 only.
+request to the list only after checking its queue and that its refused path sends nothing later:
+`CMSG_GAMEOBJ_USE` is also on the map queue, but vmangos sends a gameobject's changes at the end of
+the map tick, after the barrier reply, so it cannot be silent. Silent checkpoints are schema 3 only.
 
 After sending the request, the runner sends a `CMSG_NAME_QUERY` for the acting Character. The
 checkpoint must declare exactly `replies = [81]`, the barrier's `SMSG_NAME_QUERY_RESPONSE`, and no

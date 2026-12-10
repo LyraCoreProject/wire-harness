@@ -47,6 +47,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/faction_debug_controls.json"),
     },
     Entry {
+        id: "gameobject_interaction",
+        scenario: include_str!("../scenarios/gameobject_interaction.toml"),
+        trace: include_str!("../traces/gameobject_interaction.json"),
+    },
+    Entry {
         id: "gossip_conditions",
         scenario: include_str!("../scenarios/gossip_conditions.toml"),
         trace: include_str!("../traces/gossip_conditions.json"),
