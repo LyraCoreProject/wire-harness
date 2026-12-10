@@ -20,6 +20,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/ammunition.json"),
     },
     Entry {
+        id: "bag_management",
+        scenario: include_str!("../scenarios/bag_management.toml"),
+        trace: include_str!("../traces/bag_management.json"),
+    },
+    Entry {
         id: "bank_slot_purchase",
         scenario: include_str!("../scenarios/bank_slot_purchase.toml"),
         trace: include_str!("../traces/bank_slot_purchase.json"),
@@ -75,6 +80,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "gossip_menu",
         scenario: include_str!("../scenarios/gossip_menu.toml"),
         trace: include_str!("../traces/gossip_menu.json"),
+    },
+    Entry {
+        id: "item_use",
+        scenario: include_str!("../scenarios/item_use.toml"),
+        trace: include_str!("../traces/item_use.json"),
     },
     Entry {
         id: "legacy_macro_request",
