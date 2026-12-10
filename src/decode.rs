@@ -54,10 +54,6 @@ impl Body<'_> {
         Ok(Field::Unsigned(self.u32()?.into()))
     }
 
-    fn int32(&mut self) -> Result<Field> {
-        Ok(Field::Signed(i32::from_le_bytes(self.bytes()?).into()))
-    }
-
     fn guid(&mut self) -> Result<Field> {
         Ok(Field::Guid(u64::from_le_bytes(self.bytes()?)))
     }
@@ -448,7 +444,7 @@ fn party_and_guild(
                 "border_color",
                 "background_color",
             ] {
-                set(name, body.int32()?);
+                set(name, body.i32()?);
             }
         }
         0x006f | 0x0074 | 0x0079 | 0x0086 => set("name", body.string()?),
