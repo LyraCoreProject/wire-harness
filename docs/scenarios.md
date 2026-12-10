@@ -262,6 +262,10 @@ adapters apply and verify its effect. Add a malformed-input test in `tests/scena
 fixture test for each adapter. Record the scenario through `reference.sh record-checked`, then
 review the scrubbed trace. Keep the verb tied to the scenario that first needs it.
 
+`record-checked` also takes several `SCENARIO OUTPUT` pairs and records them in one Reference Server
+session. A failed pair loses only its own output and the rest still run. See the
+[Reference Server adapter](../adapters/vmangos/README.md#login-and-recording).
+
 The LyraCore adapter calls `debug_set_level`, `debug_teleport`, `debug_set_money`,
 `debug_learn_taxi_node(character_guid: u64, node_id: u32)`, `debug_spawn_at_feet` and
 `debug_spawn_corpse_at_feet(character_guid: u64, creature_entry: u32, offset: f32)` as the Operator.

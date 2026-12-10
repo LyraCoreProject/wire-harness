@@ -38,7 +38,7 @@ PY
       peers+=("CONFORMANCE${peer}")
     done
     passwords+=("$REFERENCE_ROOT/credentials/gm-password")
-    peer_accounts=$(IFS=,; echo "${peers[*]}")
+    peer_accounts=$(IFS=,; echo "${peers[*]-}")
     cat "${passwords[@]}" |
       env WIRE_ADAPTER=vmangos WIRE_PEER_ACCOUNTS="$peer_accounts" "$wire_bin" record "$scenario" \
       "$REFERENCE_ROOT/provenance.json" "$2" \
@@ -46,13 +46,25 @@ PY
       --account CONFORMANCE --password-stdin
     ;;
   record-checked)
-    [[ $# == 3 ]] || { echo "usage: reference.sh record-checked SCENARIO OUTPUT" >&2; exit 2; }
-    scenario=$2
-    output=$3
-    [[ -f $scenario && ! -e $output && -d $(dirname -- "$output") ]] || {
-      echo "scenario and output directory must exist; output file must be new" >&2
+    [[ $# -ge 3 && $(($# % 2)) == 1 ]] || {
+      echo "usage: reference.sh record-checked SCENARIO OUTPUT [SCENARIO OUTPUT ...]" >&2
       exit 2
     }
+    shift
+    scenarios=()
+    outputs=()
+    while [[ $# -gt 0 ]]; do
+      [[ -f $1 && ! -e $2 && -d $(dirname -- "$2") ]] || {
+        echo "scenario and output directory must exist; output file must be new: $1 $2" >&2
+        exit 2
+      }
+      for output in ${outputs[@]+"${outputs[@]}"}; do
+        [[ $output != "$2" ]] || { echo "each pair needs its own output: $2" >&2; exit 2; }
+      done
+      scenarios+=("$1")
+      outputs+=("$2")
+      shift 2
+    done
     [[ -f $REFERENCE_ROOT/provenance.json ]] || { echo "Reference Server is not provisioned; run setup.py" >&2; exit 2; }
     exec 9> "$REFERENCE_ROOT/.audit.lock"
     if ! python3 - <<'PY'
@@ -68,7 +80,9 @@ PY
     fi
     wire_bin=${WIRE_BIN:-$repo/target/debug/vanilla-wire}
     [[ -x $wire_bin ]] || { echo "build vanilla-wire or set WIRE_BIN" >&2; exit 2; }
-    characters=$(python3 - "$scenario" <<'PY'
+    casts=()
+    for scenario in "${scenarios[@]}"; do
+      cast=$(python3 - "$scenario" <<'PY'
 import sys
 import tomllib
 with open(sys.argv[1], 'rb') as source:
@@ -93,21 +107,28 @@ else:
         raise SystemExit('first fixture must be a Character')
     print(f"CONFORMANCE\t{fixtures[0]['name']}\tplayer")
 PY
-    ) || exit 2
-    character_accounts=()
-    while IFS= read -r entry; do
-      if [[ -n $entry ]]; then character_accounts+=("$entry"); fi
-    done <<< "$characters"
+      ) || exit 2
+      casts+=("$cast")
+    done
     mkdir -p "$REFERENCE_ROOT/recordings"
     scratch=$(mktemp -d "$REFERENCE_ROOT/recordings/checked.XXXXXXXX")
     started=0
     written=0
+    output=
+    results=()
+    for scenario in "${scenarios[@]}"; do results+=(FAIL); done
+    discard_pair() {
+      if [[ $written == 1 ]]; then
+        reset_characters || echo "[reference] could not remove all fixture Characters" >&2
+        written=0
+      fi
+      rm -f -- "$output"
+      output=
+    }
     finish() {
       status=$?
       trap - EXIT
-      if [[ $written == 1 ]]; then
-        reset_characters || echo "[reference] could not remove all fixture Characters" >&2
-      fi
+      if [[ -n $output ]]; then discard_pair; fi
       if [[ $started == 1 ]]; then
         echo "[reference] stopping Reference Server started by this command" >&2
         if ! "$adapter/reference.sh" down; then
@@ -115,7 +136,13 @@ PY
           [[ $status != 0 ]] || status=1
         fi
       fi
-      if [[ $status != 0 && -e $output ]]; then rm -f -- "$output"; fi
+      if [[ ${#outputs[@]} == 1 ]]; then
+        if [[ $status != 0 ]]; then rm -f -- "${outputs[0]}"; fi
+      else
+        for index in "${!scenarios[@]}"; do
+          echo "[reference] ${results[index]} ${scenarios[index]}" >&2
+        done
+      fi
       rm -rf -- "$scratch"
       exit "$status"
     }
@@ -153,6 +180,39 @@ PY
       done
       return "$failed"
     }
+    record_pair() {
+      if [[ ${#character_accounts[@]} -gt 1 ]]; then
+        python3 "$adapter/setup.py" --ensure-peers "$((${#character_accounts[@]} - 1))" || return 1
+      fi
+      reset_characters 1 || return 1
+      written=1
+      echo "[reference] recording first sample" >&2
+      "$adapter/reference.sh" record "$output" "$scenario" || return 1
+      reset_characters || return 1
+      if python3 - "$scenario" <<'PYROLL'
+import sys, tomllib
+with open(sys.argv[1], 'rb') as source:
+    scenario = tomllib.load(source)
+    raise SystemExit(0 if 'rolls' in scenario or 'spell_rolls' in scenario else 1)
+PYROLL
+      then
+        echo "[reference] single diagnostic roll check written to $output" >&2
+        written=0
+        return 0
+      fi
+      echo "[reference] recording repeat sample" >&2
+      rm -f -- "$scratch/repeat.json"
+      "$adapter/reference.sh" record "$scratch/repeat.json" "$scenario" || return 1
+      echo "[reference] comparing repeat with first sample" >&2
+      "$wire_bin" compare "$scenario" "$output" "$scratch/repeat.json" > "$scratch/comparison.json" || {
+        cat "$scratch/comparison.json" >&2
+        echo "[reference] repeat differs under scenario Equivalence Rules" >&2
+        return 1
+      }
+      echo "[reference] repeat matches; Golden Trace written to $output" >&2
+      reset_characters || return 1
+      written=0
+    }
     trap finish EXIT
     trap 'exit 129' HUP
     trap 'exit 130' INT
@@ -187,39 +247,26 @@ PYPORT
       if [[ $attempt == 120 ]]; then echo "[reference] server ports did not open; inspect reference.sh logs" >&2; exit 1; fi
       sleep 1
     done
-    if [[ ${#character_accounts[@]} -gt 1 ]]; then
-      python3 "$adapter/setup.py" --ensure-peers "$((${#character_accounts[@]} - 1))" || exit 1
-    fi
-    reset_characters 1 || exit 1
-    written=1
-    echo "[reference] recording first sample" >&2
-    "$adapter/reference.sh" record "$output" "$scenario" || exit 1
-    reset_characters || exit 1
-    if python3 - "$scenario" <<'PYROLL'
-import sys, tomllib
-with open(sys.argv[1], 'rb') as source:
-    scenario = tomllib.load(source)
-    raise SystemExit(0 if 'rolls' in scenario or 'spell_rolls' in scenario else 1)
-PYROLL
-    then
-      echo "[reference] single diagnostic roll check written to $output" >&2
-      written=0
-      exit 0
-    fi
-    echo "[reference] recording repeat sample" >&2
-    "$adapter/reference.sh" record "$scratch/repeat.json" "$scenario" || exit 1
-    echo "[reference] comparing repeat with first sample" >&2
-    "$wire_bin" compare "$scenario" "$output" "$scratch/repeat.json" > "$scratch/comparison.json" || {
-      cat "$scratch/comparison.json" >&2
-      echo "[reference] repeat differs under scenario Equivalence Rules" >&2
-      exit 1
-    }
-    echo "[reference] repeat matches; Golden Trace written to $output" >&2
-    reset_characters || exit 1
-    written=0
+    failed=0
+    for index in "${!scenarios[@]}"; do
+      scenario=${scenarios[index]}
+      output=${outputs[index]}
+      character_accounts=()
+      while IFS= read -r entry; do
+        if [[ -n $entry ]]; then character_accounts+=("$entry"); fi
+      done <<< "${casts[index]}"
+      if record_pair; then
+        results[index]=PASS
+        output=
+      else
+        discard_pair
+        failed=1
+      fi
+    done
+    exit "$failed"
     ;;
   *)
-    echo "usage: reference.sh {up|down|ps|logs} [COMPOSE_ARGS...] | record OUTPUT [SCENARIO] | record-checked SCENARIO OUTPUT" >&2
+    echo "usage: reference.sh {up|down|ps|logs} [COMPOSE_ARGS...] | record OUTPUT [SCENARIO] | record-checked SCENARIO OUTPUT [SCENARIO OUTPUT ...]" >&2
     exit 2
     ;;
 esac

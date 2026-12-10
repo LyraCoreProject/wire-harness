@@ -71,11 +71,15 @@ if 'down' in sys.argv:
 from pathlib import Path
 import sys
 if sys.argv[1] == 'record':
-    Path(sys.argv[4]).write_text('{}\\n')
+    with Path(sys.argv[4]).open('x') as output:
+        output.write('{}\\n')
+    if Path(sys.argv[2]).stem == 'broken':
+        raise SystemExit(1)
 elif sys.argv[1] == 'compare':
     print('{}')
 """,
         )
+
     def _listen_for_reference(self):
         for port in self.ports:
             listener = socket.socket()
@@ -127,6 +131,44 @@ elif sys.argv[1] == 'compare':
         commands = (self.root / 'docker.log').read_text().splitlines()
         self.assertTrue(commands)
         self.assertTrue(all(' ps ' in command for command in commands), commands)
+        self.assertFalse(self.output.exists())
+
+    def test_several_pairs_share_one_server_and_continue_after_a_failure(self):
+        self._write_executable(
+            self.bin / 'docker',
+            """#!/bin/sh
+echo "$*" >> "$DOCKER_LOG"
+case " $* " in *" ps "*) printf 'auth\\ndatabase\\nworld\\n';; esac
+""",
+        )
+        self._listen_for_reference()
+        broken = self.root / 'broken.toml'
+        broken.write_text(self.scenario.read_text())
+        outputs = [self.root / f'{name}.json' for name in ('first', 'second', 'third')]
+        command = self._command()[:3]
+        for scenario, output in zip((self.scenario, broken, self.scenario), outputs):
+            command += [str(scenario), str(output)]
+        result = subprocess.run(command, env=self._environment(),
+                                capture_output=True, text=True, timeout=10)
+
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual([output.exists() for output in outputs], [True, False, True])
+        self.assertEqual(
+            [line for line in result.stderr.splitlines()
+             if line.startswith(('[reference] PASS ', '[reference] FAIL '))],
+            [f'[reference] PASS {self.scenario}', f'[reference] FAIL {broken}',
+             f'[reference] PASS {self.scenario}'],
+        )
+        commands = (self.root / 'docker.log').read_text().splitlines()
+        self.assertTrue(all(' ps ' in command for command in commands), commands)
+
+    def test_a_bad_later_pair_records_nothing(self):
+        command = self._command() + [str(self.root / 'absent.toml'), str(self.root / 'other.json')]
+        result = subprocess.run(command, env=self._environment(),
+                                capture_output=True, text=True, timeout=10)
+
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertFalse((self.root / 'docker.log').exists())
         self.assertFalse(self.output.exists())
 
     def test_checked_recording_rejects_held_reference_lock(self):
