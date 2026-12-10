@@ -85,6 +85,7 @@ ignore requests, the Chat Channel requests, `CMSG_INSPECT` and the duel answers 
 strings hold 1 through 64 bytes on one line, and chat text cannot start with `.` or `!`, which the
 Reference Server reads as a command. `CMSG_DUEL_ACCEPTED` and `CMSG_DUEL_CANCELLED` take no
 argument: the runner names the flag of the last `SMSG_DUEL_REQUESTED` the acting Character received.
+The same string limit holds for `CMSG_TELEPORT_TO_UNIT` and the party, guild and petition requests.
 
 Several of these requests answer with different packets, or with none, so they need no `expect`
 assertion: the checkpoint's exact reply list and its broadcasts state the outcome. A Refusal that

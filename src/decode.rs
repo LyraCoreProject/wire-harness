@@ -415,10 +415,6 @@ impl Body<'_> {
         Ok(Field::Float(f64::from(value)))
     }
 
-    fn guid(&mut self) -> Result<Field> {
-        Ok(Field::Guid(u64::from_le_bytes(self.bytes()?)))
-    }
-
     /// Where an online friend is, in a friend list row or a friend status.
     fn presence(&mut self, fields: &mut BTreeMap<String, Field>) -> Result<()> {
         for name in ["area", "level", "class"] {
