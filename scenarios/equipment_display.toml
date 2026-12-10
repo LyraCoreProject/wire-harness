@@ -1,0 +1,67 @@
+schema_version = 3
+id = "equipment_display"
+behavior = "equipment_display"
+
+[opening]
+window_ms = 5000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "own_character_updates"
+reason = "Compare every update field of the Character, each field on its own. Ships and zeppelins cross the map on their own schedule."
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Helmtoggler"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 15700.0, y = 13600.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "hide_helm"
+send = { opcode = "CMSG_TOGGLE_HELM" }
+[steps.checkpoint]
+window_ms = 1000
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_190"], value = { type = "unsigned", value = 1024 }, count = 1 },
+]
+
+[[steps]]
+id = "hide_cloak"
+send = { opcode = "CMSG_TOGGLE_CLOAK" }
+[steps.checkpoint]
+window_ms = 1000
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_190"], value = { type = "unsigned", value = 3072 }, count = 1 },
+]
+
+[[steps]]
+id = "show_helm"
+send = { opcode = "CMSG_TOGGLE_HELM" }
+[steps.checkpoint]
+window_ms = 1000
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_190"], value = { type = "unsigned", value = 2048 }, count = 1 },
+]
+
+[[steps]]
+id = "show_cloak"
+send = { opcode = "CMSG_TOGGLE_CLOAK" }
+[steps.checkpoint]
+window_ms = 1000
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_190"], value = { type = "unsigned", value = 0 }, count = 1 },
+]

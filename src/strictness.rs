@@ -443,15 +443,16 @@ fn scope_intends(golden: &GoldenTrace, packet: &RecordedPacket, change: &Change)
             .as_ref()
             .is_some_and(|id| scope.exclude_self_for.contains(id));
     let in_scope = |guid| {
-        scope.all_objects
-            || guid == character_guid
-            || (scope.all_characters
-                && golden
-                    .trace()
-                    .header
-                    .characters
-                    .values()
-                    .any(|value| *value == guid))
+        !scope.excludes(guid)
+            && (scope.all_objects
+                || guid == character_guid
+                || (scope.all_characters
+                    && golden
+                        .trace()
+                        .header
+                        .characters
+                        .values()
+                        .any(|value| *value == guid)))
     };
     let ignored_object = |object: &Field| {
         let Field::Object(fields) = object else {
@@ -761,11 +762,14 @@ fn rule_intents(golden: &GoldenTrace) -> BTreeMap<String, String> {
                 ),
             );
         }
-        let kept = if scope.all_objects {
-            "; every object is kept and its updates are split per field"
+        let mut kept = if scope.all_objects {
+            "; every object is kept and its updates are split per field".to_owned()
         } else {
-            ""
+            String::new()
         };
+        if scope.exclude_transports {
+            kept.push_str("; moving transports are left out");
+        }
         let subjects = scope
             .packets
             .iter()
@@ -939,19 +943,19 @@ fn replacements(value: &Field, known: &[u64]) -> Vec<(&'static str, Field)> {
                 )
             })
             .collect(),
-        Field::WallClockMs(value) => unsigned(*value)
-            .into_iter()
-            .map(|(name, value)| {
-                (
-                    name,
-                    if let Field::Unsigned(value) = value {
-                        Field::WallClockMs(value)
-                    } else {
-                        unreachable!()
-                    },
-                )
-            })
-            .collect(),
+        // A wall clock is compared only with its own recording time, within a tolerance of
+        // seconds, so a one-millisecond change can never be detected. Move it by a day instead.
+        Field::WallClockMs(value) => {
+            const DAY_MS: u64 = 86_400_000;
+            let mut result = vec![("zero", Field::WallClockMs(0))];
+            if let Some(next) = value.checked_add(DAY_MS) {
+                result.push(("plus_one_day", Field::WallClockMs(next)));
+            }
+            if let Some(next) = value.checked_sub(DAY_MS) {
+                result.push(("minus_one_day", Field::WallClockMs(next)));
+            }
+            result
+        }
         Field::Guid(value) => {
             let mut result = vec![("unknown_subject", Field::Guid(u64::MAX))];
             if let Some(other) = known.iter().find(|known| **known != *value) {

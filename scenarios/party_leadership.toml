@@ -1,0 +1,252 @@
+# The leader sets master loot and group loot, then hands the party over. The former leader's
+# removal of the new leader is the Refusal that shows who leads now. The new leader chooses
+# free for all and leaves, which dissolves the party.
+schema_version = 4
+id = "party_leadership"
+behavior = "party_leadership"
+
+[opening]
+window_ms = 3000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "The Behavior is what the scenario Characters learn about each other and their own objects. Which Character a tick names first varies between recordings."
+all_objects = true
+unordered_characters = true
+exclude_transports = true
+packets = []
+
+[[characters]]
+id = "lead"
+fixtures = [
+    { verb = "character", name = "Leadone", race = "human", class = "warrior", level = 1, at = { map = 1, x = 16200.0, y = 12000.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "second"
+fixtures = [
+    { verb = "character", name = "Leadtwo", race = "human", class = "warrior", level = 1, at = { map = 1, x = 16202.0, y = 12000.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[steps]]
+id = "invite"
+character = "lead"
+send = { opcode = "CMSG_GROUP_INVITE", name = "Leadtwo" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [127]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 127
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 111, stream = "invite" }]
+
+[[steps]]
+id = "accept"
+character = "second"
+send = { opcode = "CMSG_GROUP_ACCEPT" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps]]
+id = "master_loot"
+character = "lead"
+send = { opcode = "CMSG_LOOT_METHOD", method = 2, target = { named_character = "second" }, threshold = 2 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["loot_method"]
+value = { type = "unsigned", value = 2 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["loot_method"]
+value = { type = "unsigned", value = 2 }
+count = 1
+
+[[steps]]
+id = "group_loot"
+character = "lead"
+send = { opcode = "CMSG_LOOT_METHOD", method = 3, threshold = 4 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["loot_method"]
+value = { type = "unsigned", value = 3 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["loot_threshold"]
+value = { type = "unsigned", value = 4 }
+count = 1
+
+[[steps]]
+id = "hand_over"
+character = "lead"
+send = { opcode = "CMSG_GROUP_SET_LEADER", target = { named_character = "second" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [121]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 121
+path = ["name"]
+value = { type = "text_sha256", value = "624e913a5525eaef053a339bf14f468dd2d24386de625c93c35907f28cb14beb" }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 121, stream = "leader" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 121
+path = ["name"]
+value = { type = "text_sha256", value = "624e913a5525eaef053a339bf14f468dd2d24386de625c93c35907f28cb14beb" }
+count = 1
+
+[[steps]]
+id = "former_leader_cannot_remove"
+character = "lead"
+send = { opcode = "CMSG_GROUP_UNINVITE_GUID", target = { named_character = "second" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 127, stream = "result" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 127
+path = ["result"]
+value = { type = "unsigned", value = 6 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps]]
+id = "free_for_all"
+character = "second"
+send = { opcode = "CMSG_LOOT_METHOD", method = 0, threshold = 2 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["loot_method"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["loot_method"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps]]
+id = "new_leader_leaves"
+character = "second"
+send = { opcode = "CMSG_GROUP_DISBAND" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 119, stream = "removed" }, { opcode = 124, stream = "destroyed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [127]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 119, stream = "removed" }, { opcode = 124, stream = "destroyed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 127
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1

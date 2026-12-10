@@ -1,0 +1,135 @@
+schema_version = 4
+id = "chat_messages"
+behavior = "chat_messages"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Say, yell, a typed emote and a whisper between two Characters five yards apart, a whisper to a
+# name nobody has, and the ignored notice the other client sends back.
+[[characters]]
+id = "speaker"
+fixtures = [{ verb = "character", name = "Chatter", race = "human", class = "warrior", level = 1, at = { map = 1, x = 15500.0, y = 14700.0, z = 500.0, orientation = 0.0 } }]
+
+[[characters]]
+id = "listener"
+fixtures = [{ verb = "character", name = "Hearer", race = "human", class = "warrior", level = 1, at = { map = 1, x = 15505.0, y = 14700.0, z = 500.0, orientation = 0.0 } }]
+
+[[steps]]
+id = "say"
+character = "speaker"
+send = { opcode = "CMSG_MESSAGECHAT", chat_type = 0, language = 7, message = "hello there" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "speaker"
+replies = [150]
+expect = [
+  { opcode = 150, path = ["kind"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "listener"
+broadcasts = [{ opcode = 150, stream = "chat" }]
+
+[[steps]]
+id = "yell"
+character = "speaker"
+send = { opcode = "CMSG_MESSAGECHAT", chat_type = 5, language = 7, message = "over here" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "speaker"
+replies = [150]
+expect = [
+  { opcode = 150, path = ["kind"], value = { type = "unsigned", value = 5 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "listener"
+broadcasts = [{ opcode = 150, stream = "chat" }]
+
+[[steps]]
+id = "emote_line"
+character = "speaker"
+send = { opcode = "CMSG_MESSAGECHAT", chat_type = 8, language = 7, message = "stretches" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "speaker"
+replies = [150]
+expect = [
+  { opcode = 150, path = ["kind"], value = { type = "unsigned", value = 8 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "listener"
+broadcasts = [{ opcode = 150, stream = "chat" }]
+
+# The name is typed in lower case; the whisper still finds its Character.
+[[steps]]
+id = "whisper"
+character = "speaker"
+send = { opcode = "CMSG_MESSAGECHAT", chat_type = 6, language = 7, to = "hearer", message = "psst" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "speaker"
+replies = [150]
+expect = [
+  { opcode = 150, path = ["kind"], value = { type = "unsigned", value = 7 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "listener"
+broadcasts = [{ opcode = 150, stream = "chat" }]
+expect = [
+  { opcode = 150, path = ["kind"], value = { type = "unsigned", value = 6 }, count = 1 },
+]
+
+# Refusal: nobody has this name. vmangos answers with the name as it normalizes it.
+[[steps]]
+id = "whisper_unknown"
+character = "speaker"
+send = { opcode = "CMSG_MESSAGECHAT", chat_type = 6, language = 7, to = "nobodyhere", message = "psst" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "speaker"
+replies = [681]
+
+[[steps.checkpoint.characters]]
+character = "listener"
+
+# The listener's client reports that it ignored the speaker.
+[[steps]]
+id = "ignored"
+character = "listener"
+send = { opcode = "CMSG_CHAT_IGNORED", target = { named_character = "speaker" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "speaker"
+broadcasts = [{ opcode = 150, stream = "chat" }]
+expect = [
+  { opcode = 150, path = ["kind"], value = { type = "unsigned", value = 22 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "listener"

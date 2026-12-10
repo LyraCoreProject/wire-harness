@@ -1,0 +1,167 @@
+schema_version = 4
+id = "channel_membership"
+behavior = "channel_membership"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# A custom Chat Channel: join, invite, speak, list, kick and leave. ChannelInvite.MinLevel is 10 on
+# the Reference Server, so the host is level 10.
+[[characters]]
+id = "host"
+fixtures = [{ verb = "character", name = "Joinera", race = "human", class = "warrior", level = 10, at = { map = 1, x = 15900.0, y = 14700.0, z = 500.0, orientation = 0.0 } }]
+
+[[characters]]
+id = "guest"
+fixtures = [{ verb = "character", name = "Visitora", race = "human", class = "warrior", level = 1, at = { map = 1, x = 15905.0, y = 14700.0, z = 500.0, orientation = 0.0 } }]
+
+# The first Character in a custom channel owns it.
+[[steps]]
+id = "host_joins"
+character = "host"
+send = { opcode = "CMSG_JOIN_CHANNEL", channel = "Wireprobe" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "host"
+replies = [153, 153]
+expect = [
+  { opcode = 153, path = ["notice"], value = { type = "unsigned", value = 2 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "guest"
+
+[[steps]]
+id = "invite"
+character = "host"
+send = { opcode = "CMSG_CHANNEL_INVITE", channel = "Wireprobe", name = "visitora" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "host"
+replies = [153]
+
+[[steps.checkpoint.characters]]
+character = "guest"
+broadcasts = [{ opcode = 153, stream = "channel" }]
+expect = [
+  { opcode = 153, path = ["notice"], value = { type = "unsigned", value = 24 }, count = 1 },
+]
+
+[[steps]]
+id = "guest_joins"
+character = "guest"
+send = { opcode = "CMSG_JOIN_CHANNEL", channel = "Wireprobe" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "host"
+broadcasts = [{ opcode = 153, stream = "channel" }]
+expect = [
+  { opcode = 153, path = ["notice"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "guest"
+replies = [153]
+
+[[steps]]
+id = "channel_line"
+character = "guest"
+send = { opcode = "CMSG_MESSAGECHAT", chat_type = 14, language = 7, to = "Wireprobe", message = "channel hello" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "host"
+broadcasts = [{ opcode = 150, stream = "chat" }]
+expect = [
+  { opcode = 150, path = ["kind"], value = { type = "unsigned", value = 14 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "guest"
+replies = [150]
+
+[[steps]]
+id = "list"
+character = "host"
+send = { opcode = "CMSG_CHANNEL_LIST", channel = "Wireprobe" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "host"
+replies = [155]
+
+[[steps.checkpoint.characters]]
+character = "guest"
+
+[[steps]]
+id = "kick"
+character = "host"
+send = { opcode = "CMSG_CHANNEL_KICK", channel = "Wireprobe", name = "Visitora" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "host"
+replies = [153]
+
+[[steps.checkpoint.characters]]
+character = "guest"
+broadcasts = [{ opcode = 153, stream = "channel" }]
+expect = [
+  { opcode = 153, path = ["notice"], value = { type = "unsigned", value = 18 }, count = 1 },
+]
+
+# Refusal: the kicked Character is no member.
+[[steps]]
+id = "list_refused"
+character = "guest"
+send = { opcode = "CMSG_CHANNEL_LIST", channel = "Wireprobe" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "host"
+
+[[steps.checkpoint.characters]]
+character = "guest"
+replies = [153]
+expect = [
+  { opcode = 153, path = ["notice"], value = { type = "unsigned", value = 5 }, count = 1 },
+]
+
+[[steps]]
+id = "host_leaves"
+character = "host"
+send = { opcode = "CMSG_LEAVE_CHANNEL", channel = "Wireprobe" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "host"
+replies = [153]
+expect = [
+  { opcode = 153, path = ["notice"], value = { type = "unsigned", value = 3 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "guest"

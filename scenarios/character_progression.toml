@@ -1,0 +1,70 @@
+# vmangos discards these requests on receipt and sends nothing (docs/scenarios.md, "Silent
+# checkpoints"). Reply 81 is the barrier's SMSG_NAME_QUERY_RESPONSE, not a reply to the request.
+# No build-5875 layout source was found. Each non-empty body is a plausible argument a handler
+# would take, so a server that acts on the request for an ordinary Account differs. Level 60, skill
+# 43 (swords) at 300, stat 0 at 100, spell 133, 1000 XP and 10 points.
+schema_version = 3
+id = "character_progression"
+behavior = "character_progression"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Each silent scenario has its own point, 500 yd above open sea and at least 100 yd from any other
+# scenario point, so no creature or other scenario fixture is in view.
+[[fixtures]]
+verb = "character"
+name = "Conformant"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 15700.0, y = 15400.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "level_cheat"
+send = { opcode = "unhandled", name = "CMSG_LEVEL_CHEAT", body = [60, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "cooldown_cheat"
+send = { opcode = "unhandled", name = "CMSG_COOLDOWN_CHEAT", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "use_skill_cheat"
+send = { opcode = "unhandled", name = "CMSG_USE_SKILL_CHEAT", body = [43, 0, 0, 0, 10, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "set_skill_cheat"
+send = { opcode = "unhandled", name = "CMSG_SET_SKILL_CHEAT", body = [43, 0, 0, 0, 44, 1, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "gm_teach"
+send = { opcode = "unhandled", name = "CMSG_GM_TEACH", body = [133, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "set_stat_cheat"
+send = { opcode = "unhandled", name = "CMSG_SET_STAT_CHEAT", body = [0, 0, 0, 0, 100, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "xp_cheat"
+send = { opcode = "unhandled", name = "CMSG_XP_CHEAT", body = [232, 3, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "character_point_cheat"
+send = { opcode = "unhandled", name = "CMSG_CHARACTER_POINT_CHEAT", body = [10, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "gm_unteach"
+send = { opcode = "unhandled", name = "CMSG_GM_UNTEACH", body = [133, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }

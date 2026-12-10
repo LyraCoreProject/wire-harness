@@ -1,0 +1,53 @@
+# vmangos discards these requests on receipt and sends nothing (docs/scenarios.md, "Silent
+# checkpoints"). Reply 81 is the barrier's SMSG_NAME_QUERY_RESPONSE, not a reply to the request.
+# Each body is empty: the requests take no argument, and the Reference Server never reads one.
+schema_version = 3
+id = "legacy_session_requests"
+behavior = "legacy_session_requests"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Each silent scenario has its own point, 500 yd above open sea and at least 100 yd from any other
+# scenario point, so no creature or other scenario fixture is in view.
+[[fixtures]]
+verb = "character"
+name = "Conformant"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 15700.0, y = 15300.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "null_action"
+send = { opcode = "unhandled", name = "MSG_NULL_ACTION" }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "bootme"
+send = { opcode = "unhandled", name = "CMSG_BOOTME" }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "auth_srp6_begin"
+send = { opcode = "unhandled", name = "CMSG_AUTH_SRP6_BEGIN" }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "auth_srp6_proof"
+send = { opcode = "unhandled", name = "CMSG_AUTH_SRP6_PROOF" }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "auth_srp6_recode"
+send = { opcode = "unhandled", name = "CMSG_AUTH_SRP6_RECODE" }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "save_player"
+send = { opcode = "unhandled", name = "CMSG_SAVE_PLAYER" }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }

@@ -1,0 +1,50 @@
+# vmangos discards these requests on receipt and sends nothing (docs/scenarios.md, "Silent
+# checkpoints"). Reply 81 is the barrier's SMSG_NAME_QUERY_RESPONSE, not a reply to the request.
+# No build-5875 layout source was found. Each non-empty body is a plausible argument a handler
+# would take, so a server that acts on the request for an ordinary Account differs. Node 2 is
+# Stormwind; the whole-network requests are sent empty.
+schema_version = 3
+id = "taxi_node_controls"
+behavior = "taxi_node_controls"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Each silent scenario has its own point, 500 yd above open sea and at least 100 yd from any other
+# scenario point, so no creature or other scenario fixture is in view.
+[[fixtures]]
+verb = "character"
+name = "Conformant"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 15900.0, y = 15200.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "taxiclearallnodes"
+send = { opcode = "unhandled", name = "CMSG_TAXICLEARALLNODES" }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "taxienableallnodes"
+send = { opcode = "unhandled", name = "CMSG_TAXIENABLEALLNODES" }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "taxishownodes"
+send = { opcode = "unhandled", name = "CMSG_TAXISHOWNODES" }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "taxiclearnode"
+send = { opcode = "unhandled", name = "CMSG_TAXICLEARNODE", body = [2, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "taxienablenode"
+send = { opcode = "unhandled", name = "CMSG_TAXIENABLENODE", body = [2, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }

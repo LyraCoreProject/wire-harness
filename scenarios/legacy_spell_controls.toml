@@ -1,0 +1,50 @@
+# vmangos discards these requests on receipt and sends nothing (docs/scenarios.md, "Silent
+# checkpoints"). Reply 81 is the barrier's SMSG_NAME_QUERY_RESPONSE, not a reply to the request.
+# No build-5875 layout source was found. Each non-empty body is a plausible argument a handler
+# would take, so a server that acts on the request for an ordinary Account differs. Spell 133
+# (Fireball), then slot 1 for the new spell slot.
+schema_version = 3
+id = "legacy_spell_controls"
+behavior = "legacy_spell_controls"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Each silent scenario has its own point, 500 yd above open sea and at least 100 yd from any other
+# scenario point, so no creature or other scenario fixture is in view.
+[[fixtures]]
+verb = "character"
+name = "Conformant"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 15600.0, y = 15200.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "recharge"
+send = { opcode = "unhandled", name = "CMSG_RECHARGE", body = [133, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "learn_spell"
+send = { opcode = "unhandled", name = "CMSG_LEARN_SPELL", body = [133, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "new_spell_slot"
+send = { opcode = "unhandled", name = "CMSG_NEW_SPELL_SLOT", body = [133, 0, 0, 0, 1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "unlearn_spell"
+send = { opcode = "unhandled", name = "CMSG_UNLEARN_SPELL", body = [133, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "decharge"
+send = { opcode = "unhandled", name = "CMSG_DECHARGE", body = [133, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }

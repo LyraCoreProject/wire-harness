@@ -170,6 +170,68 @@ pub enum ClientPacket {
     Ping { sequence: u32, latency_ms: u32 },
     #[serde(rename = "CMSG_NAME_QUERY")]
     NameQuery { target: Target },
+    #[serde(rename = "CMSG_WHO")]
+    Who { name: String },
+    #[serde(rename = "CMSG_FRIEND_LIST")]
+    FriendList,
+    #[serde(rename = "CMSG_ADD_FRIEND")]
+    AddFriend { name: String },
+    #[serde(rename = "CMSG_DEL_FRIEND")]
+    DelFriend { target: Target },
+    #[serde(rename = "CMSG_ADD_IGNORE")]
+    AddIgnore { name: String },
+    #[serde(rename = "CMSG_DEL_IGNORE")]
+    DelIgnore { target: Target },
+    /// `to` is the whisper's target or the channel; only those two chat types carry it.
+    #[serde(rename = "CMSG_MESSAGECHAT")]
+    MessageChat {
+        chat_type: u32,
+        language: u32,
+        #[serde(default)]
+        to: Option<String>,
+        message: String,
+    },
+    #[serde(rename = "CMSG_JOIN_CHANNEL")]
+    JoinChannel {
+        channel: String,
+        #[serde(default)]
+        password: String,
+    },
+    #[serde(rename = "CMSG_LEAVE_CHANNEL")]
+    LeaveChannel { channel: String },
+    #[serde(rename = "CMSG_CHANNEL_LIST")]
+    ChannelList { channel: String },
+    #[serde(rename = "CMSG_CHANNEL_PASSWORD")]
+    ChannelPassword { channel: String, password: String },
+    #[serde(rename = "CMSG_CHANNEL_SET_OWNER")]
+    ChannelSetOwner { channel: String, name: String },
+    #[serde(rename = "CMSG_CHANNEL_OWNER")]
+    ChannelOwner { channel: String },
+    #[serde(rename = "CMSG_CHANNEL_INVITE")]
+    ChannelInvite { channel: String, name: String },
+    #[serde(rename = "CMSG_CHANNEL_KICK")]
+    ChannelKick { channel: String, name: String },
+    #[serde(rename = "CMSG_CHANNEL_ANNOUNCEMENTS")]
+    ChannelAnnouncements { channel: String },
+    #[serde(rename = "CMSG_EMOTE")]
+    Emote { emote: u32 },
+    #[serde(rename = "CMSG_TEXT_EMOTE")]
+    TextEmote {
+        text_emote: u32,
+        emote_num: u32,
+        #[serde(default)]
+        target: Option<Target>,
+    },
+    #[serde(rename = "CMSG_INSPECT")]
+    Inspect { target: Target },
+    /// Accept and cancel name the flag of the last `SMSG_DUEL_REQUESTED` the acting Character
+    /// received.
+    #[serde(rename = "CMSG_DUEL_ACCEPTED")]
+    DuelAccepted,
+    #[serde(rename = "CMSG_DUEL_CANCELLED")]
+    DuelCancelled,
+    #[serde(rename = "CMSG_CHAT_IGNORED")]
+    ChatIgnored { target: Target },
     #[serde(rename = "CMSG_GAMEOBJ_USE")]
     GameobjUse { target: Target },
     #[serde(rename = "CMSG_LOOT")]
@@ -180,6 +242,59 @@ pub enum ClientPacket {
     AutostoreLootItem { slot: u8 },
     #[serde(rename = "CMSG_LOOT_RELEASE")]
     LootRelease { target: Target },
+    #[serde(rename = "CMSG_USE_ITEM")]
+    UseItem { bag: u8, slot: u8, spell_slot: u8 },
+    #[serde(rename = "CMSG_READ_ITEM")]
+    ReadItem { bag: u8, slot: u8 },
+    #[serde(rename = "CMSG_AUTOEQUIP_ITEM")]
+    AutoequipItem { bag: u8, slot: u8 },
+    /// Wire order is destination first.
+    #[serde(rename = "CMSG_SWAP_ITEM")]
+    SwapItem {
+        destination_bag: u8,
+        destination_slot: u8,
+        source_bag: u8,
+        source_slot: u8,
+    },
+    #[serde(rename = "CMSG_SWAP_INV_ITEM")]
+    SwapInvItem {
+        source_slot: u8,
+        destination_slot: u8,
+    },
+    #[serde(rename = "CMSG_SPLIT_ITEM")]
+    SplitItem {
+        source_bag: u8,
+        source_slot: u8,
+        destination_bag: u8,
+        destination_slot: u8,
+        count: u8,
+    },
+    #[serde(rename = "CMSG_DESTROYITEM")]
+    DestroyItem { bag: u8, slot: u8, count: u8 },
+    /// Item 0 clears the chosen ammunition.
+    #[serde(rename = "CMSG_SET_AMMO")]
+    SetAmmo { entry: u32 },
+    /// `packed` is the action in the low 24 bits and the button type above it; 0 clears.
+    #[serde(rename = "CMSG_SET_ACTION_BUTTON")]
+    SetActionButton { button: u8, packed: u32 },
+    #[serde(rename = "CMSG_STANDSTATECHANGE")]
+    StandStateChange { state: u32 },
+    #[serde(rename = "CMSG_TOGGLE_HELM")]
+    ToggleHelm,
+    #[serde(rename = "CMSG_TOGGLE_CLOAK")]
+    ToggleCloak,
+    #[serde(rename = "CMSG_PAGE_TEXT_QUERY")]
+    PageTextQuery { page: u32 },
+    #[serde(rename = "CMSG_ITEM_QUERY_SINGLE")]
+    ItemQuery { entry: u32 },
+    #[serde(rename = "CMSG_ITEM_NAME_QUERY")]
+    ItemNameQuery { entry: u32 },
+    #[serde(rename = "CMSG_CREATURE_QUERY")]
+    CreatureQuery { entry: u32 },
+    #[serde(rename = "CMSG_GAMEOBJECT_QUERY")]
+    GameobjectQuery { entry: u32 },
+    #[serde(rename = "CMSG_QUERY_TIME")]
+    QueryTime,
     /// A build-5875 request that the Reference Server discards on receipt, sent by name with a
     /// fixed body. Only a `silent` checkpoint accepts it.
     #[serde(rename = "unhandled")]
@@ -188,6 +303,9 @@ pub enum ClientPacket {
         #[serde(default)]
         body: Vec<u8>,
     },
+    /// The client names a Character to move to.
+    #[serde(rename = "CMSG_TELEPORT_TO_UNIT")]
+    TeleportToUnit { name: String },
     #[serde(rename = "CMSG_TAXINODE_STATUS_QUERY")]
     TaxiNodeStatusQuery { target: Target },
     #[serde(rename = "CMSG_TAXIQUERYAVAILABLENODES")]
@@ -204,6 +322,106 @@ pub enum ClientPacket {
     GossipHello { target: Target },
     #[serde(rename = "CMSG_GOSSIP_SELECT_OPTION")]
     GossipSelectOption { target: Target, index: u32 },
+    #[serde(rename = "CMSG_GROUP_INVITE")]
+    GroupInvite { name: String },
+    #[serde(rename = "CMSG_GROUP_ACCEPT")]
+    GroupAccept,
+    #[serde(rename = "CMSG_GROUP_DECLINE")]
+    GroupDecline,
+    #[serde(rename = "CMSG_GROUP_UNINVITE")]
+    GroupUninvite { name: String },
+    #[serde(rename = "CMSG_GROUP_UNINVITE_GUID")]
+    GroupUninviteGuid { target: Target },
+    #[serde(rename = "CMSG_GROUP_SET_LEADER")]
+    GroupSetLeader { target: Target },
+    #[serde(rename = "CMSG_LOOT_METHOD")]
+    LootMethod {
+        method: u32,
+        #[serde(default)]
+        target: Option<Target>,
+        threshold: u32,
+    },
+    #[serde(rename = "CMSG_GROUP_DISBAND")]
+    GroupDisband,
+    #[serde(rename = "CMSG_REQUEST_PARTY_MEMBER_STATS")]
+    RequestPartyMemberStats { target: Target },
+    #[serde(rename = "MSG_MINIMAP_PING")]
+    MinimapPing { x: f32, y: f32 },
+    #[serde(rename = "MSG_RANDOM_ROLL")]
+    RandomRoll { minimum: u32, maximum: u32 },
+    /// The guild id comes from the actor's own PLAYER_GUILDID update.
+    #[serde(rename = "CMSG_GUILD_QUERY")]
+    GuildQuery,
+    #[serde(rename = "CMSG_GUILD_INVITE")]
+    GuildInvite { name: String },
+    #[serde(rename = "CMSG_GUILD_ACCEPT")]
+    GuildAccept,
+    #[serde(rename = "CMSG_GUILD_DECLINE")]
+    GuildDecline,
+    #[serde(rename = "CMSG_GUILD_INFO")]
+    GuildInfo,
+    #[serde(rename = "CMSG_GUILD_ROSTER")]
+    GuildRoster,
+    #[serde(rename = "CMSG_GUILD_PROMOTE")]
+    GuildPromote { name: String },
+    #[serde(rename = "CMSG_GUILD_DEMOTE")]
+    GuildDemote { name: String },
+    #[serde(rename = "CMSG_GUILD_LEAVE")]
+    GuildLeave,
+    #[serde(rename = "CMSG_GUILD_REMOVE")]
+    GuildRemove { name: String },
+    #[serde(rename = "CMSG_GUILD_DISBAND")]
+    GuildDisband,
+    #[serde(rename = "CMSG_GUILD_LEADER")]
+    GuildLeader { name: String },
+    #[serde(rename = "CMSG_GUILD_MOTD")]
+    GuildMotd { text: String },
+    #[serde(rename = "CMSG_GUILD_INFO_TEXT")]
+    GuildInfoText { text: String },
+    #[serde(rename = "CMSG_GUILD_RANK")]
+    GuildRank {
+        rank: u32,
+        rights: u32,
+        name: String,
+    },
+    #[serde(rename = "CMSG_GUILD_ADD_RANK")]
+    GuildAddRank { name: String },
+    #[serde(rename = "CMSG_GUILD_DEL_RANK")]
+    GuildDelRank,
+    #[serde(rename = "CMSG_GUILD_SET_PUBLIC_NOTE")]
+    GuildSetPublicNote { name: String, note: String },
+    #[serde(rename = "CMSG_GUILD_SET_OFFICER_NOTE")]
+    GuildSetOfficerNote { name: String, note: String },
+    #[serde(rename = "MSG_TABARDVENDOR_ACTIVATE")]
+    TabardVendorActivate { target: Target },
+    #[serde(rename = "MSG_SAVE_GUILD_EMBLEM")]
+    SaveGuildEmblem {
+        target: Target,
+        style: u32,
+        color: u32,
+        border_style: u32,
+        border_color: u32,
+        background_color: u32,
+    },
+    #[serde(rename = "CMSG_PETITION_SHOWLIST")]
+    PetitionShowList { target: Target },
+    #[serde(rename = "CMSG_PETITION_BUY")]
+    PetitionBuy { target: Target, name: String },
+    /// The charter item and petition id of the petition requests come from earlier replies.
+    #[serde(rename = "CMSG_PETITION_SHOW_SIGNATURES")]
+    PetitionShowSignatures,
+    #[serde(rename = "CMSG_PETITION_QUERY")]
+    PetitionQuery,
+    #[serde(rename = "CMSG_PETITION_SIGN")]
+    PetitionSign,
+    #[serde(rename = "MSG_PETITION_DECLINE")]
+    PetitionDecline,
+    #[serde(rename = "CMSG_OFFER_PETITION")]
+    OfferPetition { target: Target },
+    #[serde(rename = "CMSG_TURN_IN_PETITION")]
+    TurnInPetition,
+    #[serde(rename = "MSG_PETITION_RENAME")]
+    PetitionRename { name: String },
     #[serde(rename = "CMSG_NPC_TEXT_QUERY")]
     NpcTextQuery { target: Target, text_id: u32 },
     #[serde(rename = "CMSG_QUESTGIVER_STATUS_QUERY")]
@@ -268,6 +486,11 @@ pub enum ClientPacket {
     #[serde(rename = "CMSG_BUY_BANK_SLOT")]
     BuyBankSlot { target: Target },
 }
+
+/// Handles the runner reads from earlier replies, passed to encoding beside the fixture GUIDs.
+pub const CHARTER_HANDLE: &str = "guild_charter";
+pub const GUILD_ID_HANDLE: &str = "guild_id";
+pub const PETITION_ID_HANDLE: &str = "petition_id";
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -372,6 +595,16 @@ pub struct Observation {
     pub checkpoint: String,
     pub stream: Stream,
     pub packet: Packet,
+}
+
+/// The key under which the runner hands `encode_with` the last duel flag the acting Character saw.
+pub const DUEL_FLAG: &str = "duel_flag";
+
+fn cstrings(values: &[&str]) -> Vec<u8> {
+    values
+        .iter()
+        .flat_map(|value| value.bytes().chain([0]))
+        .collect()
 }
 
 pub fn identifier(value: &str) -> bool {
@@ -496,6 +729,7 @@ impl Scenario {
             }
             send.validate_items(&self.fixtures)?;
             send.validate_gameobject_target(&self.fixtures)?;
+            send.validate_text()?;
             send.validate_unhandled()?;
             ensure!(
                 !checkpoint.silent || send.may_be_silent(),
@@ -528,7 +762,11 @@ impl Scenario {
                                 | ClientPacket::QuestgiverQuery { .. }
                                 | ClientPacket::QuestgiverRequestReward { .. }
                                 | ClientPacket::QuestgiverChooseReward { .. }
+                                | ClientPacket::ReadItem { .. }
+                                | ClientPacket::SetActionButton { .. }
+                                | ClientPacket::ItemNameQuery { .. }
                         )
+                        || send.replies_vary()
                         || refused_use(send, &checkpoint.replies, &checkpoint.broadcasts),
                     "request without a success reply needs a checkpoint assertion"
                 );
@@ -825,6 +1063,7 @@ impl Scenario {
                     .fixtures;
                 send.validate_items(actor_fixtures)?;
                 send.validate_gameobject_target(actor_fixtures)?;
+                send.validate_text()?;
                 if let Some(reply) = send.reply_opcode() {
                     ensure!(
                         step.checkpoint
@@ -845,7 +1084,19 @@ impl Scenario {
                                     | ClientPacket::QuestgiverQuery { .. }
                                     | ClientPacket::QuestgiverRequestReward { .. }
                                     | ClientPacket::QuestgiverChooseReward { .. }
+                                    | ClientPacket::GuildInfoText { .. }
+                                    | ClientPacket::PetitionDecline
+                                    | ClientPacket::ReadItem { .. }
+                                    | ClientPacket::SetActionButton { .. }
+                                    | ClientPacket::ItemNameQuery { .. }
                             )
+                            || send.replies_vary()
+                            || (send.answers_only_others()
+                                && step
+                                    .checkpoint
+                                    .characters
+                                    .iter()
+                                    .any(|other| !other.expect.is_empty()))
                             || refused_use(send, &capture.replies, &capture.broadcasts),
                         "request without a success reply needs a checkpoint assertion"
                     );
@@ -1160,6 +1411,13 @@ impl ClientPacket {
     }
 }
 
+fn handle(fixtures: &BTreeMap<String, u64>, name: &str) -> Result<u64> {
+    fixtures
+        .get(name)
+        .copied()
+        .with_context(|| format!("no earlier reply named the {name}"))
+}
+
 /// `SMSG_NAME_QUERY_RESPONSE`, the reply to the silence barrier.
 pub const SILENCE_BARRIER_REPLY: u16 = 0x0051;
 
@@ -1179,6 +1437,8 @@ impl ClientPacket {
     /// - An `unhandled` request is discarded before it reaches a queue.
     /// - `CMSG_GOSSIP_HELLO` and `CMSG_GOSSIP_SELECT_OPTION` are `PACKET_PROCESS_MAP` too
     ///   (`Opcodes.cpp:464-465`).
+    /// - `CMSG_STANDSTATECHANGE` is `PACKET_PROCESS_MAP` (`Opcodes.cpp:338`), and a refused state
+    ///   returns before it touches the Character.
     ///
     /// `CMSG_NPC_TEXT_QUERY` is not here: it is `PACKET_PROCESS_DB_QUERY` (`Opcodes.cpp:468`),
     /// another queue, so the barrier reply proves nothing about it. The queue alone is not enough:
@@ -1188,8 +1448,106 @@ impl ClientPacket {
     fn may_be_silent(&self) -> bool {
         matches!(
             self,
-            Self::Unhandled { .. } | Self::GossipHello { .. } | Self::GossipSelectOption { .. }
+            Self::Unhandled { .. }
+                | Self::GossipHello { .. }
+                | Self::GossipSelectOption { .. }
+                | Self::StandStateChange { .. }
         )
+    }
+
+    /// These requests answer with different packets, or with none, so no one reply stands for
+    /// success. The checkpoint's exact reply list and its broadcasts are the assertion.
+    fn replies_vary(&self) -> bool {
+        matches!(
+            self,
+            Self::AddFriend { .. }
+                | Self::AddIgnore { .. }
+                | Self::MessageChat { .. }
+                | Self::ChannelList { .. }
+                | Self::Emote { .. }
+                | Self::TextEmote { .. }
+                | Self::Inspect { .. }
+                | Self::DuelAccepted
+                | Self::DuelCancelled
+                | Self::ChatIgnored { .. }
+        )
+    }
+
+    /// Request strings are short single-line text without NUL, so every body stays small.
+    fn validate_text(&self) -> Result<()> {
+        let text = |value: &str| -> Result<()> {
+            ensure!(
+                !value.is_empty() && value.len() <= 64 && !value.contains(['\0', '\n']),
+                "request text needs 1 through 64 bytes on one line"
+            );
+            Ok(())
+        };
+        match self {
+            Self::Who { name } | Self::AddFriend { name } | Self::AddIgnore { name } => text(name)?,
+            Self::MessageChat {
+                chat_type,
+                to,
+                message,
+                ..
+            } => {
+                // SAY, YELL, WHISPER, EMOTE and CHANNEL.
+                ensure!(
+                    matches!(chat_type, 0 | 5 | 6 | 8 | 14),
+                    "unsupported chat type"
+                );
+                ensure!(
+                    to.is_some() == matches!(chat_type, 6 | 14),
+                    "only a whisper or channel line names a recipient"
+                );
+                if let Some(to) = to {
+                    text(to)?;
+                }
+                text(message)?;
+                ensure!(
+                    !message.starts_with(['.', '!']),
+                    "chat text cannot be a server command"
+                );
+            }
+            Self::JoinChannel { channel, password } => {
+                text(channel)?;
+                if !password.is_empty() {
+                    text(password)?;
+                }
+            }
+            Self::LeaveChannel { channel }
+            | Self::ChannelList { channel }
+            | Self::ChannelOwner { channel }
+            | Self::ChannelAnnouncements { channel } => text(channel)?,
+            Self::ChannelPassword { channel, password } => {
+                text(channel)?;
+                text(password)?;
+            }
+            Self::ChannelSetOwner { channel, name }
+            | Self::ChannelInvite { channel, name }
+            | Self::ChannelKick { channel, name } => {
+                text(channel)?;
+                text(name)?;
+            }
+            Self::TeleportToUnit { name }
+            | Self::GroupInvite { name }
+            | Self::GroupUninvite { name }
+            | Self::GuildInvite { name }
+            | Self::GuildPromote { name }
+            | Self::GuildDemote { name }
+            | Self::GuildRemove { name }
+            | Self::GuildLeader { name }
+            | Self::GuildRank { name, .. }
+            | Self::GuildAddRank { name }
+            | Self::PetitionBuy { name, .. }
+            | Self::PetitionRename { name } => text(name)?,
+            Self::GuildMotd { text: value } | Self::GuildInfoText { text: value } => text(value)?,
+            Self::GuildSetPublicNote { name, note } | Self::GuildSetOfficerNote { name, note } => {
+                text(name)?;
+                text(note)?;
+            }
+            _ => (),
+        }
+        Ok(())
     }
 
     fn validate_unhandled(&self) -> Result<()> {
@@ -1221,11 +1579,54 @@ impl ClientPacket {
             Self::AttackStop => Some(0x0144),
             Self::Ping { .. } => Some(0x01dd),
             Self::NameQuery { .. } => Some(0x0051),
+            Self::Who { .. } => Some(0x0063),
+            Self::FriendList => Some(0x0067),
+            Self::DelFriend { .. } | Self::DelIgnore { .. } => Some(0x0068),
+            Self::JoinChannel { .. }
+            | Self::LeaveChannel { .. }
+            | Self::ChannelPassword { .. }
+            | Self::ChannelSetOwner { .. }
+            | Self::ChannelOwner { .. }
+            | Self::ChannelInvite { .. }
+            | Self::ChannelKick { .. }
+            | Self::ChannelAnnouncements { .. } => Some(0x0099),
+            Self::AddFriend { .. }
+            | Self::AddIgnore { .. }
+            | Self::MessageChat { .. }
+            | Self::ChannelList { .. }
+            | Self::Emote { .. }
+            | Self::TextEmote { .. }
+            | Self::Inspect { .. }
+            | Self::DuelAccepted
+            | Self::DuelCancelled
+            | Self::ChatIgnored { .. } => None,
+            Self::PageTextQuery { .. } => Some(0x005b),
+            Self::ItemQuery { .. } => Some(0x0058),
+            Self::CreatureQuery { .. } => Some(0x0061),
+            Self::GameobjectQuery { .. } => Some(0x005f),
+            Self::QueryTime => Some(0x01cf),
+            // vmangos answers nothing for an unknown item name, and the item requests answer
+            // with their effects or an inventory failure.
+            Self::ItemNameQuery { .. }
+            | Self::UseItem { .. }
+            | Self::ReadItem { .. }
+            | Self::AutoequipItem { .. }
+            | Self::SwapItem { .. }
+            | Self::SwapInvItem { .. }
+            | Self::SplitItem { .. }
+            | Self::DestroyItem { .. }
+            | Self::SetAmmo { .. }
+            | Self::SetActionButton { .. }
+            | Self::StandStateChange { .. }
+            | Self::ToggleHelm
+            | Self::ToggleCloak => None,
             Self::GameobjUse { .. } => None,
             Self::LootMoney => Some(0x0165),
             Self::LootRelease { .. } => Some(0x0161),
             Self::Loot { .. } | Self::AutostoreLootItem { .. } => None,
             Self::Unhandled { .. } => None,
+            // The command Refusal is a system chat message.
+            Self::TeleportToUnit { .. } => Some(0x0096),
             Self::TaxiNodeStatusQuery { .. } => Some(0x01ab),
             Self::TaxiQueryAvailableNodes { .. } => Some(0x01a9),
             Self::ActivateTaxi { .. } => Some(0x01ae),
@@ -1253,22 +1654,150 @@ impl ClientPacket {
             Self::BuyBankSlot { .. } | Self::QuestLogSwap { .. } | Self::QuestLogRemove { .. } => {
                 None
             }
+            Self::GroupInvite { .. } | Self::GroupDisband => Some(0x007f),
+            Self::GroupAccept => Some(0x007d),
+            Self::GroupSetLeader { .. } => Some(0x0079),
+            Self::LootMethod { .. } => Some(0x007d),
+            Self::RequestPartyMemberStats { .. } => Some(0x02f2),
+            Self::RandomRoll { .. } => Some(0x01fb),
+            Self::GuildAccept => Some(0x0092),
+            Self::GuildRoster => Some(0x008a),
+            Self::TabardVendorActivate { .. } => Some(0x01f2),
+            Self::SaveGuildEmblem { .. } => Some(0x01f1),
+            Self::PetitionShowList { .. } => Some(0x01bc),
+            Self::PetitionShowSignatures => Some(0x01bf),
+            Self::PetitionQuery => Some(0x01c7),
+            Self::TurnInPetition => Some(0x01c5),
+            // Their success and Refusal answers differ, or only other Characters hear them.
+            Self::GroupDecline
+            | Self::GroupUninvite { .. }
+            | Self::GroupUninviteGuid { .. }
+            | Self::MinimapPing { .. }
+            | Self::GuildQuery
+            | Self::GuildInvite { .. }
+            | Self::GuildDecline
+            | Self::GuildInfo
+            | Self::GuildPromote { .. }
+            | Self::GuildDemote { .. }
+            | Self::GuildLeave
+            | Self::GuildRemove { .. }
+            | Self::GuildDisband
+            | Self::GuildLeader { .. }
+            | Self::GuildMotd { .. }
+            | Self::GuildInfoText { .. }
+            | Self::GuildRank { .. }
+            | Self::GuildAddRank { .. }
+            | Self::GuildDelRank
+            | Self::GuildSetPublicNote { .. }
+            | Self::GuildSetOfficerNote { .. }
+            | Self::PetitionBuy { .. }
+            | Self::PetitionSign
+            | Self::PetitionDecline
+            | Self::OfferPetition { .. }
+            | Self::PetitionRename { .. } => None,
         }
+    }
+
+    /// The sender of these hears nothing on success, so another Character must assert it.
+    fn answers_only_others(&self) -> bool {
+        matches!(
+            self,
+            Self::GroupDecline
+                | Self::MinimapPing { .. }
+                | Self::GuildInvite { .. }
+                | Self::GuildDecline
+                | Self::PetitionDecline
+                | Self::OfferPetition { .. }
+        )
     }
     fn target(&self) -> Option<&Target> {
         match self {
             Self::AttackStop
             | Self::Ping { .. }
             | Self::Unhandled { .. }
+            | Self::TeleportToUnit { .. }
             | Self::QuestQuery { .. }
             | Self::QuestLogSwap { .. }
             | Self::QuestLogRemove { .. }
             | Self::LootMoney
             | Self::AutostoreLootItem { .. }
-            | Self::CancelCast { .. } => None,
-            Self::CastSpell { target, .. } => target.as_ref(),
+            | Self::CancelCast { .. }
+            | Self::Who { .. }
+            | Self::FriendList
+            | Self::AddFriend { .. }
+            | Self::AddIgnore { .. }
+            | Self::MessageChat { .. }
+            | Self::JoinChannel { .. }
+            | Self::LeaveChannel { .. }
+            | Self::ChannelList { .. }
+            | Self::ChannelPassword { .. }
+            | Self::ChannelSetOwner { .. }
+            | Self::ChannelOwner { .. }
+            | Self::ChannelInvite { .. }
+            | Self::ChannelKick { .. }
+            | Self::ChannelAnnouncements { .. }
+            | Self::Emote { .. }
+            | Self::DuelAccepted
+            | Self::DuelCancelled
+            | Self::GroupInvite { .. }
+            | Self::GroupAccept
+            | Self::GroupDecline
+            | Self::GroupUninvite { .. }
+            | Self::GroupDisband
+            | Self::MinimapPing { .. }
+            | Self::RandomRoll { .. }
+            | Self::GuildQuery
+            | Self::GuildInvite { .. }
+            | Self::GuildAccept
+            | Self::GuildDecline
+            | Self::GuildInfo
+            | Self::GuildRoster
+            | Self::GuildPromote { .. }
+            | Self::GuildDemote { .. }
+            | Self::GuildLeave
+            | Self::GuildRemove { .. }
+            | Self::GuildDisband
+            | Self::GuildLeader { .. }
+            | Self::GuildMotd { .. }
+            | Self::GuildInfoText { .. }
+            | Self::GuildRank { .. }
+            | Self::GuildAddRank { .. }
+            | Self::GuildDelRank
+            | Self::GuildSetPublicNote { .. }
+            | Self::GuildSetOfficerNote { .. }
+            | Self::PetitionShowSignatures
+            | Self::PetitionQuery
+            | Self::PetitionSign
+            | Self::PetitionDecline
+            | Self::TurnInPetition
+            | Self::PetitionRename { .. }
+            | Self::UseItem { .. }
+            | Self::ReadItem { .. }
+            | Self::AutoequipItem { .. }
+            | Self::SwapItem { .. }
+            | Self::SwapInvItem { .. }
+            | Self::SplitItem { .. }
+            | Self::DestroyItem { .. }
+            | Self::SetAmmo { .. }
+            | Self::SetActionButton { .. }
+            | Self::StandStateChange { .. }
+            | Self::ToggleHelm
+            | Self::ToggleCloak
+            | Self::PageTextQuery { .. }
+            | Self::ItemQuery { .. }
+            | Self::ItemNameQuery { .. }
+            | Self::CreatureQuery { .. }
+            | Self::GameobjectQuery { .. }
+            | Self::QueryTime => None,
+            Self::CastSpell { target, .. }
+            | Self::TextEmote { target, .. }
+            | Self::LootMethod { target, .. } => target.as_ref(),
             Self::AttackSwing { target }
             | Self::NameQuery { target }
+            | Self::DelFriend { target }
+            | Self::DelIgnore { target }
+            | Self::Inspect { target }
+            | Self::ChatIgnored { target }
             | Self::GameobjUse { target }
             | Self::Loot { target }
             | Self::LootRelease { target }
@@ -1293,7 +1822,15 @@ impl ClientPacket {
             | Self::GossipHello { target }
             | Self::GossipSelectOption { target, .. }
             | Self::NpcTextQuery { target, .. }
-            | Self::ActivateTaxi { target, .. } => Some(target),
+            | Self::ActivateTaxi { target, .. }
+            | Self::GroupUninviteGuid { target }
+            | Self::GroupSetLeader { target }
+            | Self::RequestPartyMemberStats { target }
+            | Self::TabardVendorActivate { target }
+            | Self::SaveGuildEmblem { target, .. }
+            | Self::PetitionShowList { target }
+            | Self::PetitionBuy { target, .. }
+            | Self::OfferPetition { target } => Some(target),
         }
     }
 
@@ -1323,6 +1860,178 @@ impl ClientPacket {
             ensure!(guid != 0, "target GUID must be nonzero");
         }
         Ok(match self {
+            Self::GroupInvite { name } => (0x006e, cstrings(&[name])),
+            Self::GroupAccept => (0x0072, vec![]),
+            Self::GroupDecline => (0x0073, vec![]),
+            Self::GroupUninvite { name } => (0x0075, cstrings(&[name])),
+            Self::GroupUninviteGuid { .. } => (0x0076, guid.to_le_bytes().to_vec()),
+            Self::GroupSetLeader { .. } => (0x0078, guid.to_le_bytes().to_vec()),
+            Self::LootMethod {
+                method, threshold, ..
+            } => {
+                let mut body = method.to_le_bytes().to_vec();
+                body.extend(guid.to_le_bytes());
+                body.extend(threshold.to_le_bytes());
+                (0x007a, body)
+            }
+            Self::GroupDisband => (0x007b, vec![]),
+            Self::RequestPartyMemberStats { .. } => (0x027f, guid.to_le_bytes().to_vec()),
+            Self::MinimapPing { x, y } => {
+                let mut body = x.to_le_bytes().to_vec();
+                body.extend(y.to_le_bytes());
+                (0x01d5, body)
+            }
+            Self::RandomRoll { minimum, maximum } => {
+                let mut body = minimum.to_le_bytes().to_vec();
+                body.extend(maximum.to_le_bytes());
+                (0x01fb, body)
+            }
+            Self::GuildQuery => {
+                let id = u32::try_from(handle(fixtures, GUILD_ID_HANDLE)?)?;
+                (0x0054, id.to_le_bytes().to_vec())
+            }
+            Self::GuildInvite { name } => (0x0082, cstrings(&[name])),
+            Self::GuildAccept => (0x0084, vec![]),
+            Self::GuildDecline => (0x0085, vec![]),
+            Self::GuildInfo => (0x0087, vec![]),
+            Self::GuildRoster => (0x0089, vec![]),
+            Self::GuildPromote { name } => (0x008b, cstrings(&[name])),
+            Self::GuildDemote { name } => (0x008c, cstrings(&[name])),
+            Self::GuildLeave => (0x008d, vec![]),
+            Self::GuildRemove { name } => (0x008e, cstrings(&[name])),
+            Self::GuildDisband => (0x008f, vec![]),
+            Self::GuildLeader { name } => (0x0090, cstrings(&[name])),
+            Self::GuildMotd { text } => (0x0091, cstrings(&[text])),
+            Self::GuildInfoText { text } => (0x02fc, cstrings(&[text])),
+            Self::GuildRank { rank, rights, name } => {
+                let mut body = rank.to_le_bytes().to_vec();
+                body.extend(rights.to_le_bytes());
+                body.extend(cstrings(&[name]));
+                (0x0231, body)
+            }
+            Self::GuildAddRank { name } => (0x0232, cstrings(&[name])),
+            Self::GuildDelRank => (0x0233, vec![]),
+            Self::GuildSetPublicNote { name, note } => (0x0234, cstrings(&[name, note])),
+            Self::GuildSetOfficerNote { name, note } => (0x0235, cstrings(&[name, note])),
+            Self::TabardVendorActivate { .. } => (0x01f2, guid.to_le_bytes().to_vec()),
+            Self::SaveGuildEmblem {
+                style,
+                color,
+                border_style,
+                border_color,
+                background_color,
+                ..
+            } => {
+                let mut body = guid.to_le_bytes().to_vec();
+                for value in [style, color, border_style, border_color, background_color] {
+                    body.extend(value.to_le_bytes());
+                }
+                (0x01f1, body)
+            }
+            Self::PetitionShowList { .. } => (0x01bb, guid.to_le_bytes().to_vec()),
+            Self::PetitionBuy { name, .. } => {
+                // The NPC GUID, a u32 and a u64 the server skips, the name, then ten u32, a
+                // u16, a u8, the charter index and a last u32.
+                let mut body = guid.to_le_bytes().to_vec();
+                body.extend([0; 12]);
+                body.extend(cstrings(&[name]));
+                body.extend([0; 43]);
+                body.extend(1u32.to_le_bytes());
+                body.extend([0; 4]);
+                (0x01bd, body)
+            }
+            Self::PetitionShowSignatures => (
+                0x01be,
+                handle(fixtures, CHARTER_HANDLE)?.to_le_bytes().to_vec(),
+            ),
+            Self::PetitionQuery => {
+                let id = u32::try_from(handle(fixtures, PETITION_ID_HANDLE)?)?;
+                let mut body = id.to_le_bytes().to_vec();
+                body.extend(handle(fixtures, CHARTER_HANDLE)?.to_le_bytes());
+                (0x01c6, body)
+            }
+            Self::PetitionSign => {
+                let mut body = handle(fixtures, CHARTER_HANDLE)?.to_le_bytes().to_vec();
+                body.push(0);
+                (0x01c0, body)
+            }
+            Self::PetitionDecline => (
+                0x01c2,
+                handle(fixtures, CHARTER_HANDLE)?.to_le_bytes().to_vec(),
+            ),
+            Self::OfferPetition { .. } => {
+                let mut body = handle(fixtures, CHARTER_HANDLE)?.to_le_bytes().to_vec();
+                body.extend(guid.to_le_bytes());
+                (0x01c3, body)
+            }
+            Self::TurnInPetition => (
+                0x01c4,
+                handle(fixtures, CHARTER_HANDLE)?.to_le_bytes().to_vec(),
+            ),
+            Self::PetitionRename { name } => {
+                let mut body = handle(fixtures, CHARTER_HANDLE)?.to_le_bytes().to_vec();
+                body.extend(cstrings(&[name]));
+                (0x02c1, body)
+            }
+            // The target mask is empty: the item acts on its user.
+            Self::UseItem {
+                bag,
+                slot,
+                spell_slot,
+            } => (0x00ab, vec![*bag, *slot, *spell_slot, 0, 0]),
+            Self::ReadItem { bag, slot } => (0x00ad, vec![*bag, *slot]),
+            Self::AutoequipItem { bag, slot } => (0x010a, vec![*bag, *slot]),
+            Self::SwapItem {
+                destination_bag,
+                destination_slot,
+                source_bag,
+                source_slot,
+            } => (
+                0x010c,
+                vec![
+                    *destination_bag,
+                    *destination_slot,
+                    *source_bag,
+                    *source_slot,
+                ],
+            ),
+            Self::SwapInvItem {
+                source_slot,
+                destination_slot,
+            } => (0x010d, vec![*source_slot, *destination_slot]),
+            Self::SplitItem {
+                source_bag,
+                source_slot,
+                destination_bag,
+                destination_slot,
+                count,
+            } => (
+                0x010e,
+                vec![
+                    *source_bag,
+                    *source_slot,
+                    *destination_bag,
+                    *destination_slot,
+                    *count,
+                ],
+            ),
+            Self::DestroyItem { bag, slot, count } => (0x0111, vec![*bag, *slot, *count, 0, 0, 0]),
+            Self::SetAmmo { entry } => (0x0268, entry.to_le_bytes().to_vec()),
+            Self::SetActionButton { button, packed } => {
+                let mut body = vec![*button];
+                body.extend(packed.to_le_bytes());
+                (0x0128, body)
+            }
+            Self::StandStateChange { state } => (0x0101, state.to_le_bytes().to_vec()),
+            Self::ToggleHelm => (0x02b9, vec![]),
+            Self::ToggleCloak => (0x02ba, vec![]),
+            Self::PageTextQuery { page } => (0x005a, page.to_le_bytes().to_vec()),
+            // The queries name no object: the GUID is zero.
+            Self::ItemQuery { entry } => (0x0056, query_body(*entry)),
+            Self::GameobjectQuery { entry } => (0x005e, query_body(*entry)),
+            Self::CreatureQuery { entry } => (0x0060, query_body(*entry)),
+            Self::ItemNameQuery { entry } => (0x02c4, query_body(*entry)),
+            Self::QueryTime => (0x01ce, vec![]),
             Self::AttackSwing { .. } => (0x0141, guid.to_le_bytes().to_vec()),
             Self::AttackStop => (0x0142, vec![]),
             Self::Ping {
@@ -1334,6 +2043,63 @@ impl ClientPacket {
                 (0x01dc, body)
             }
             Self::NameQuery { .. } => (0x0050, guid.to_le_bytes().to_vec()),
+            Self::Who { name } => {
+                // Any level, race and class, with no guild, zone or search-string filter.
+                let mut body = [0u32, 100].map(u32::to_le_bytes).concat();
+                body.extend(cstrings(&[name, ""]));
+                body.extend([u32::MAX, u32::MAX, 0, 0].map(u32::to_le_bytes).concat());
+                (0x0062, body)
+            }
+            Self::FriendList => (0x0066, vec![]),
+            Self::AddFriend { name } => (0x0069, cstrings(&[name])),
+            Self::DelFriend { .. } => (0x006a, guid.to_le_bytes().to_vec()),
+            Self::AddIgnore { name } => (0x006c, cstrings(&[name])),
+            Self::DelIgnore { .. } => (0x006d, guid.to_le_bytes().to_vec()),
+            Self::MessageChat {
+                chat_type,
+                language,
+                to,
+                message,
+            } => {
+                let mut body = [*chat_type, *language].map(u32::to_le_bytes).concat();
+                if let Some(to) = to {
+                    body.extend(cstrings(&[to]));
+                }
+                body.extend(cstrings(&[message]));
+                (0x0095, body)
+            }
+            Self::JoinChannel { channel, password } => (0x0097, cstrings(&[channel, password])),
+            Self::LeaveChannel { channel } => (0x0098, cstrings(&[channel])),
+            Self::ChannelList { channel } => (0x009a, cstrings(&[channel])),
+            Self::ChannelPassword { channel, password } => (0x009c, cstrings(&[channel, password])),
+            Self::ChannelSetOwner { channel, name } => (0x009d, cstrings(&[channel, name])),
+            Self::ChannelOwner { channel } => (0x009e, cstrings(&[channel])),
+            Self::ChannelInvite { channel, name } => (0x00a3, cstrings(&[channel, name])),
+            Self::ChannelKick { channel, name } => (0x00a4, cstrings(&[channel, name])),
+            Self::ChannelAnnouncements { channel } => (0x00a7, cstrings(&[channel])),
+            Self::Emote { emote } => (0x0102, emote.to_le_bytes().to_vec()),
+            Self::TextEmote {
+                text_emote,
+                emote_num,
+                ..
+            } => {
+                let mut body = [*text_emote, *emote_num].map(u32::to_le_bytes).concat();
+                body.extend(guid.to_le_bytes());
+                (0x0104, body)
+            }
+            Self::Inspect { .. } => (0x0114, guid.to_le_bytes().to_vec()),
+            Self::DuelAccepted | Self::DuelCancelled => {
+                let flag = fixtures
+                    .get(DUEL_FLAG)
+                    .context("no duel challenge was received")?;
+                let opcode = if matches!(self, Self::DuelAccepted) {
+                    0x016c
+                } else {
+                    0x016d
+                };
+                (opcode, flag.to_le_bytes().to_vec())
+            }
+            Self::ChatIgnored { .. } => (0x0225, guid.to_le_bytes().to_vec()),
             Self::GameobjUse { .. } => (0x00b1, guid.to_le_bytes().to_vec()),
             Self::Loot { .. } => (0x015d, guid.to_le_bytes().to_vec()),
             Self::LootMoney => (0x015e, vec![]),
@@ -1345,6 +2111,7 @@ impl ClientPacket {
                 ),
                 body.clone(),
             ),
+            Self::TeleportToUnit { name } => (0x0009, [name.as_bytes(), &[0]].concat()),
             Self::TaxiNodeStatusQuery { .. } => (0x01aa, guid.to_le_bytes().to_vec()),
             Self::TaxiQueryAvailableNodes { .. } => (0x01ac, guid.to_le_bytes().to_vec()),
             Self::QuestgiverStatus { .. } => (0x0182, guid.to_le_bytes().to_vec()),
@@ -1448,6 +2215,13 @@ impl ClientPacket {
             }
         })
     }
+}
+
+/// An entry followed by an eight-byte object GUID of zero.
+fn query_body(entry: u32) -> Vec<u8> {
+    let mut body = entry.to_le_bytes().to_vec();
+    body.extend(0u64.to_le_bytes());
+    body
 }
 
 impl Observation {

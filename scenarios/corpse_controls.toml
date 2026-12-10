@@ -1,0 +1,45 @@
+# vmangos discards these requests on receipt and sends nothing (docs/scenarios.md, "Silent
+# checkpoints"). Reply 81 is the barrier's SMSG_NAME_QUERY_RESPONSE, not a reply to the request.
+# No build-5875 layout source was found. Each non-empty body is a plausible argument a handler
+# would take, so a server that acts on the request for an ordinary Account differs. Names are the
+# Character's own.
+schema_version = 3
+id = "corpse_controls"
+behavior = "corpse_controls"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Each silent scenario has its own point, 500 yd above open sea and at least 100 yd from any other
+# scenario point, so no creature or other scenario fixture is in view.
+[[fixtures]]
+verb = "character"
+name = "Conformant"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 15800.0, y = 15400.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "gm_resurrect"
+send = { opcode = "unhandled", name = "CMSG_GM_RESURRECT", body = [67, 111, 110, 102, 111, 114, 109, 97, 110, 116, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "gm_movecorpse"
+send = { opcode = "unhandled", name = "CMSG_GM_MOVECORPSE", body = [67, 111, 110, 102, 111, 114, 109, 97, 110, 116, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "gm_destroy_corpse"
+send = { opcode = "unhandled", name = "MSG_GM_DESTROY_CORPSE", body = [67, 111, 110, 102, 111, 114, 109, 97, 110, 116, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "gm_destroy_online_corpse"
+send = { opcode = "unhandled", name = "CMSG_GM_DESTROY_ONLINE_CORPSE", body = [67, 111, 110, 102, 111, 114, 109, 97, 110, 116, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
