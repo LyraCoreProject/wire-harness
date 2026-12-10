@@ -9,7 +9,7 @@ behavior = "battleground_entry"
 window_ms = 3000
 
 [rules]
-time_tolerance_ms = 250
+time_tolerance_ms = 100
 wall_clock_tolerance_ms = 2000
 
 [rules.character_scope]
