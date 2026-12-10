@@ -38,6 +38,9 @@ and checks them. An older single-Account runtime retains its gameplay password w
 
 Setup explicitly sets `GM.LoginState`, `GM.AcceptTickets`, `GM.Chat`, `GM.WhisperingTo` and
 `GM.CheatGod` to zero. `GM.Visible = 1` keeps the GM visible rather than applying hidden mode.
+`GM.CreditOnDie = 1` pins the vmangos default (`World.cpp` and `mangosd.conf.dist` at the pinned
+revision), so earlier runtimes already ran with it. With it, `.die` deals the killing damage as the
+GM, and a corpse fixture keeps the Character as its loot recipient.
 It reads these values back, then recreates the auth and world containers so the new configuration
 is loaded. Before each fixture, the adapter checks the configuration and both gameplay security
 levels again. You can run the same read-only check yourself:
@@ -50,7 +53,10 @@ DOCKER
 
 The GM World Session applies the [Fixture Verbs](../../docs/scenarios.md#fixture-verbs).
 Its security level 5 is required for `.npc spawn add` and `.npc spawn delete` at the pinned revision;
-`.modify money` requires level 4. Gameplay runs on the other Account throughout. The adapter reconnects the scenario Character and checks its
+`.modify money` requires level 4. Corpse fixtures also use `.gm on`, `.freeze` and `.die`.
+The final login CREATE cannot show a corpse as lootable at this revision: `Map::Add` sends nearby
+objects before `HandlePlayerLogin` registers the Character with `ObjectAccessor`. The adapter
+therefore checks for health 0 and the tapped-by-player flag. Gameplay runs on the other Account throughout. The adapter reconnects the scenario Character and checks its
 name, race, class, level, position and orientation before capture.
 Teleport acknowledgements use a full-width GUID, matching the pinned server's
 [packet reader](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Packets/Movement.cpp#L16-L23).

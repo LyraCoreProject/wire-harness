@@ -1,7 +1,56 @@
 use std::collections::BTreeMap;
 
+use wire_client::catalogue;
+use wire_client::compare::{compare, DifferenceClass};
 use wire_client::decode::{decode, Field};
-use wire_client::scenario::{ClientPacket, Target};
+use wire_client::scenario::{ClientPacket, Scenario, Stream, Target};
+use wire_client::trace::{GoldenTrace, RecordedField, RecordedPacket, Sha256Digest, Trace};
+
+const MENU: &str = include_str!("../scenarios/gossip_menu.toml");
+
+fn packet<'a>(trace: &'a mut Trace, step: &str, opcode: u16) -> &'a mut RecordedPacket {
+    trace
+        .packets
+        .iter_mut()
+        .find(|packet| packet.checkpoint == step && packet.opcode == opcode)
+        .unwrap()
+}
+
+/// The GUID of the creature of `entry` whose opening CREATE stands at `x`.
+fn created_guid(trace: &Trace, entry: u64, x: f64) -> u64 {
+    trace
+        .packets
+        .iter()
+        .filter(|packet| packet.checkpoint == "opening" && packet.opcode == 0x00a9)
+        .filter_map(|packet| match packet.fields.get("objects") {
+            Some(RecordedField::List(objects)) => Some(objects),
+            _ => None,
+        })
+        .flatten()
+        .find_map(|object| {
+            let RecordedField::Object(object) = object else {
+                return None;
+            };
+            let RecordedField::Object(values) = object.get("values")? else {
+                return None;
+            };
+            let RecordedField::Object(movement) = object.get("movement")? else {
+                return None;
+            };
+            let RecordedField::Object(position) = movement.get("position")? else {
+                return None;
+            };
+            match (values.get("field_3"), position.get("x"), object.get("guid")) {
+                (
+                    Some(RecordedField::Unsigned(found)),
+                    Some(RecordedField::Float(at)),
+                    Some(RecordedField::Guid(guid)),
+                ) if *found == entry && (at - x).abs() < 0.1 => Some(*guid),
+                _ => None,
+            }
+        })
+        .unwrap()
+}
 
 #[test]
 fn gossip_requests_follow_the_5875_field_order() {
@@ -121,4 +170,161 @@ fn talent_wipe_confirm_decodes_the_trainer_and_cost() {
     }
     body.push(0);
     assert!(decode(0x02aa, &body).is_err());
+}
+
+#[test]
+fn a_gossip_refusal_may_take_a_silent_checkpoint() {
+    let scenario = Scenario::parse(MENU).unwrap();
+    for step in ["not_offered", "level_gated_option", "out_of_range"] {
+        let step = scenario.steps.iter().find(|item| item.id == step).unwrap();
+        assert!(step.checkpoint.silent);
+    }
+}
+
+#[test]
+fn a_gossip_refusal_without_the_barrier_is_refused() {
+    let silent = "window_ms = 1000\nsilent = true\nreplies = [81]";
+    assert!(MENU.contains(silent));
+    let empty = MENU.replace(silent, "window_ms = 1000\nreplies = []");
+    assert!(Scenario::parse(&empty).is_err());
+}
+
+#[test]
+fn an_npc_text_query_cannot_be_silent() {
+    // vmangos answers it on the database queue, which the barrier does not order.
+    let query = r#"send = { opcode = "CMSG_NPC_TEXT_QUERY", target = { fixture = "guide" }, text_id = 7792 }
+[steps.checkpoint]
+window_ms = 500
+replies = [384]
+expect = [
+  { opcode = 384, path = ["text_id"], value = { type = "unsigned", value = 7792 }, count = 1 },
+]
+"#;
+    assert!(MENU.contains(query));
+    let silent = MENU.replace(
+        query,
+        r#"send = { opcode = "CMSG_NPC_TEXT_QUERY", target = { fixture = "guide" }, text_id = 7792 }
+[steps.checkpoint]
+window_ms = 500
+silent = true
+replies = [81]
+"#,
+    );
+    assert!(Scenario::parse(&silent).is_err());
+}
+
+#[test]
+fn an_answer_to_a_refused_gossip_request_differs() {
+    let golden = catalogue::get("gossip_menu").unwrap();
+    for step in ["not_offered", "level_gated_option", "out_of_range"] {
+        let mut candidate = golden.trace().clone();
+        let after_barrier = candidate
+            .packets
+            .iter()
+            .position(|packet| packet.checkpoint == step && packet.opcode == 0x0051)
+            .unwrap()
+            + 1;
+        let mut answer = candidate.packets[after_barrier - 1].clone();
+        answer.opcode = 0x017d;
+        answer.stream = Stream::Unexpected;
+        answer.fields.clear();
+        candidate.packets.insert(after_barrier, answer);
+
+        let comparison = compare(&golden, &candidate, &[]).unwrap();
+        assert!(
+            comparison.differences.iter().any(|difference| {
+                difference.rule == "unexpected_packet"
+                    && difference.checkpoint == step
+                    && difference.opcode == Some(0x017d)
+            }),
+            "{step}"
+        );
+    }
+}
+
+#[test]
+fn swapped_option_texts_are_a_rule_difference() {
+    let golden = catalogue::get("gossip_menu").unwrap();
+    let mut candidate = golden.trace().clone();
+    let Some(RecordedField::List(options)) = packet(&mut candidate, "hello", 0x017d)
+        .fields
+        .get_mut("options")
+    else {
+        panic!()
+    };
+    let (first, rest) = options.split_at_mut(1);
+    let (RecordedField::Object(first), RecordedField::Object(second)) =
+        (&mut first[0], &mut rest[0])
+    else {
+        panic!()
+    };
+    std::mem::swap(
+        first.get_mut("text").unwrap(),
+        second.get_mut("text").unwrap(),
+    );
+
+    let comparison = compare(&golden, &candidate, &[]).unwrap();
+    assert!(comparison.differences.iter().any(|difference| {
+        difference.classification == DifferenceClass::Rule
+            && difference.checkpoint == "hello"
+            && difference
+                .field_path
+                .last()
+                .is_some_and(|name| name == "text")
+    }));
+}
+
+#[test]
+fn a_reply_from_the_other_creature_of_one_entry_differs() {
+    let golden = catalogue::get("gossip_menu").unwrap();
+    let nearby = created_guid(golden.trace(), 15303, 16004.0);
+    let distant = created_guid(golden.trace(), 15303, 16030.0);
+    assert_ne!(nearby, distant);
+    let mut candidate = golden.trace().clone();
+    let reply = packet(&mut candidate, "in_range", 0x017d);
+    assert_eq!(reply.fields["guid"], RecordedField::Guid(nearby));
+    reply
+        .fields
+        .insert("guid".into(), RecordedField::Guid(distant));
+
+    let comparison = compare(&golden, &candidate, &[]).unwrap();
+    assert!(comparison.differences.iter().any(|difference| {
+        difference.rule == "fixture_guid" && difference.checkpoint == "in_range"
+    }));
+}
+
+#[test]
+fn a_gossip_step_binds_every_reply_that_names_the_creature() {
+    // No recorded step holds two such replies, so give the option's answer a menu too.
+    let text = include_str!("../scenarios/gossip_conditions.toml")
+        .replace("replies = [382, 682]", "replies = [382, 381, 682]");
+    let mut trace = catalogue::get("gossip_conditions").unwrap().trace().clone();
+    let mut menu = packet(&mut trace, "conditional_option", 0x017d).clone();
+    menu.checkpoint = "option_result".into();
+    menu.stream = Stream::Reply("option_result".into());
+    let at = trace
+        .packets
+        .iter()
+        .position(|packet| packet.checkpoint == "option_result" && packet.opcode == 0x02aa)
+        .unwrap();
+    menu.received_after_ms = trace.packets[at].received_after_ms;
+    trace.packets.insert(at, menu);
+    trace.header.scenario_sha256 = Sha256Digest::of(text.as_bytes());
+    let golden = GoldenTrace::new(&text, trace).unwrap();
+
+    for opcode in [0x017d, 0x02aa] {
+        let mut candidate = golden.trace().clone();
+        packet(&mut candidate, "option_result", opcode)
+            .fields
+            .insert("guid".into(), RecordedField::Guid(u64::MAX));
+        let comparison = compare(&golden, &candidate, &[]).unwrap();
+        assert!(
+            comparison.differences.iter().any(|difference| {
+                difference.rule == "fixture_guid"
+                    && difference.checkpoint == "option_result"
+                    && difference.opcode == Some(opcode)
+            }),
+            "{opcode}"
+        );
+    }
 }

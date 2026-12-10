@@ -4,7 +4,8 @@ use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 
 use crate::scenario::{
-    identifier, ClientPacket, FixtureVerb, Observation, Scenario, SessionAction, Stream, Target,
+    identifier, ClientPacket, FixtureVerb, Observation, Position, Scenario, SessionAction, Stream,
+    Target,
 };
 use crate::trace::{GoldenTrace, Header, RecordedField as Field, RecordedPacket, Trace};
 
@@ -53,6 +54,10 @@ pub struct RandomRule {
     pub opcode: u16,
     pub path: Vec<String>,
     pub range: RandomRange,
+    /// Another random rule whose matched value this field must repeat, in both traces, for the
+    /// same Character: for example, the coinage credited from a loot window's rolled gold.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub same_as: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -80,21 +85,30 @@ pub struct FieldRule {
 }
 
 impl FieldRule {
-    pub(crate) fn inventory_high_path(&self) -> Option<Vec<String>> {
+    /// The high word's path when this rule names the low word of an update field that holds a GUID.
+    pub(crate) fn guid_high_path(&self) -> Option<Vec<String>> {
         if self.opcode != 0x00a9
             || self.path.len() != 4
             || self.path[..3] != ["objects", "0", "values"]
         {
             return None;
         }
-        // Build 5875 inventory GUID pairs occupy update fields 486 through 711.
+        // Build 5875: UNIT_FIELD_TARGET is 16, UNIT_FIELD_CHANNEL_OBJECT is 20 and the inventory
+        // GUID pairs occupy update fields 486 through 711.
         let low: u16 = self.path[3].strip_prefix("field_")?.parse().ok()?;
-        if !(486..=710).contains(&low) || low % 2 != 0 {
+        let inventory = (486..=710).contains(&low) && low % 2 == 0;
+        if !inventory && !matches!(low, 16 | 20) {
             return None;
         }
         let mut path = self.path.clone();
         path[3] = format!("field_{}", low + 1);
         Some(path)
+    }
+
+    /// A target or channel object rule. Other object types reuse these field numbers, so it binds
+    /// only a unit's complete GUID and every other value stays exact.
+    fn is_unit_link(&self) -> bool {
+        self.guid_high_path().is_some() && matches!(self.path[3].as_str(), "field_16" | "field_20")
     }
 }
 
@@ -163,6 +177,10 @@ pub struct CharacterScope {
     pub reason: String,
     #[serde(default)]
     pub all_characters: bool,
+    /// Keeps every object's updates, split per field like the Character's, so that how the server
+    /// batches several objects into packets is not compared.
+    #[serde(default)]
+    pub all_objects: bool,
     #[serde(default)]
     pub creates_only: bool,
     #[serde(default)]
@@ -245,6 +263,19 @@ impl EquivalenceRules {
                 "duplicate random field rule"
             );
             ensure!(rule.range.valid(), "invalid random range");
+        }
+        for rule in &self.random {
+            if let Some(linked) = &rule.same_as {
+                ensure!(
+                    linked != &rule.name
+                        && self
+                            .random
+                            .iter()
+                            .any(|other| &other.name == linked && other.same_as.is_none()),
+                    "random rule {} same_as must name another random rule without same_as",
+                    rule.name
+                );
+            }
         }
         for (name, reason, opcode, path, character) in self
             .identities
@@ -481,6 +512,7 @@ struct Comparator<'a> {
     expected_guids: BTreeMap<u64, u64>,
     actual_guids: BTreeMap<u64, u64>,
     used_random: BTreeSet<usize>,
+    random_values: Vec<(usize, Location, Field, Field)>,
     identities: BTreeMap<(usize, Option<String>, u64), u64>,
     reverse_identities: BTreeMap<(usize, Option<String>, u64), u64>,
     used_identities: BTreeSet<usize>,
@@ -670,7 +702,50 @@ fn subject(fields: &BTreeMap<String, Field>) -> Option<u64> {
     None
 }
 
-fn opening_fixture_guid(trace: &Trace, character: Option<&str>, entry: u32) -> Option<u64> {
+/// Where a creature fixture stands, if the Character holds another creature fixture of the same
+/// entry. The entry alone then names two creatures, so the opening CREATE position decides.
+fn duplicate_creature_position(fixtures: &[FixtureVerb], id: &str) -> Option<Position> {
+    let creature = |fixture: &FixtureVerb| match fixture {
+        FixtureVerb::Creature { id, entry, offset }
+        | FixtureVerb::CreatureCorpse { id, entry, offset } => Some((id.clone(), *entry, *offset)),
+        _ => None,
+    };
+    let (_, entry, offset) = fixtures
+        .iter()
+        .filter_map(creature)
+        .find(|(own, _, _)| own == id)?;
+    let shared = fixtures
+        .iter()
+        .filter_map(creature)
+        .filter(|(_, other, _)| *other == entry)
+        .count();
+    let at = fixtures.iter().find_map(|fixture| match fixture {
+        FixtureVerb::Character { at, .. } => Some(at),
+        _ => None,
+    })?;
+    (shared > 1).then(|| at.offset(offset))
+}
+
+fn created_at(object: &BTreeMap<String, Field>, position: &Position) -> bool {
+    let Some(Field::Object(movement)) = object.get("movement") else {
+        return false;
+    };
+    let Some(Field::Object(created)) = movement.get("position") else {
+        return false;
+    };
+    [("x", position.x), ("y", position.y), ("z", position.z)]
+        .into_iter()
+        .all(|(name, wanted)| {
+            matches!(created.get(name), Some(Field::Float(value)) if (value - f64::from(wanted)).abs() < 0.1)
+        })
+}
+
+fn opening_fixture_guid(
+    trace: &Trace,
+    character: Option<&str>,
+    entry: u32,
+    position: Option<&Position>,
+) -> Option<u64> {
     let mut matches = trace
         .packets
         .iter()
@@ -687,7 +762,8 @@ fn opening_fixture_guid(trace: &Trace, character: Option<&str>, entry: u32) -> O
             Field::Object(object) => match (object.get("guid"), object.get("values")) {
                 (Some(Field::Guid(guid)), Some(Field::Object(values)))
                     if values.get("field_3") == Some(&Field::Unsigned(u64::from(entry)))
-                        && matches!(object.get("kind"), Some(Field::Unsigned(2 | 3))) =>
+                        && matches!(object.get("kind"), Some(Field::Unsigned(2 | 3)))
+                        && position.map_or(true, |position| created_at(object, position)) =>
                 {
                     Some(*guid)
                 }
@@ -901,6 +977,8 @@ impl Comparator<'_> {
                     .map_or(true, |id| location.character.as_ref() == Some(id))
         }) {
             self.used_random.insert(index);
+            self.random_values
+                .push((index, location.clone(), expected.clone(), actual.clone()));
             if !rule.range.contains(expected) || !rule.range.contains(actual) {
                 self.difference(
                     location,
@@ -919,9 +997,11 @@ impl Comparator<'_> {
                     .character
                     .as_ref()
                     .map_or(true, |id| location.character.as_ref() == Some(id))
+                && (!rule.is_unit_link()
+                    || matches!((expected, actual), (Field::Guid(_), Field::Guid(_))))
         }) {
             self.used_identities.insert(index);
-            if rule.inventory_high_path().is_some()
+            if rule.guid_high_path().is_some()
                 && matches!((expected, actual), (Field::Guid(_), Field::Guid(_)))
             {
                 self.guid_field(location, expected, actual);
@@ -1163,7 +1243,8 @@ pub(crate) fn scoped_trace(
             .copied()
             .unwrap_or(trace.header.character_guid);
         let in_scope = |guid: u64| {
-            guid == character_guid
+            scope.all_objects
+                || guid == character_guid
                 || (scope.all_characters
                     && trace.header.characters.values().any(|value| *value == guid))
         };
@@ -1246,6 +1327,11 @@ pub(crate) fn scoped_trace(
                                 });
                             }
                         }
+                        // Players, creatures and pets.
+                        let unit = matches!(
+                            fields.get("guid"),
+                            Some(Field::Guid(guid)) if matches!(guid >> 48, 0 | 0xf130 | 0xf140)
+                        );
                         if let Some(Field::Object(values)) = fields.get_mut("values") {
                             for rule in &rules.identities {
                                 if rule
@@ -1255,9 +1341,12 @@ pub(crate) fn scoped_trace(
                                 {
                                     continue;
                                 }
-                                let Some(high_path) = rule.inventory_high_path() else {
+                                let Some(high_path) = rule.guid_high_path() else {
                                     continue;
                                 };
+                                if rule.is_unit_link() && !unit {
+                                    continue;
+                                }
                                 let low = &rule.path[3];
                                 let high = &high_path[3];
                                 if let (Some(Field::Unsigned(lo)), Some(Field::Unsigned(hi))) =
@@ -1796,6 +1885,7 @@ fn comparator(rules: &EquivalenceRules, recorded_at: (u64, u64)) -> Comparator<'
         expected_guids: BTreeMap::new(),
         actual_guids: BTreeMap::new(),
         used_random: BTreeSet::new(),
+        random_values: Vec::new(),
         identities: BTreeMap::new(),
         reverse_identities: BTreeMap::new(),
         used_identities: BTreeSet::new(),
@@ -1958,33 +2048,17 @@ pub(crate) fn compare_with_rules(
         }
     }
     for step in &scenario.steps {
+        let mut further_replies = Vec::new();
         let (id, opcode) = match &step.send {
             Some(ClientPacket::BankerActivate {
                 target: Target::Fixture(id),
             }) => (id, 440),
-            Some(
-                ClientPacket::GossipHello {
-                    target: Target::Fixture(id),
-                }
-                | ClientPacket::GossipSelectOption {
-                    target: Target::Fixture(id),
-                    ..
-                },
-            ) => {
-                let replies = if let Some(actor) = step.character.as_deref() {
-                    &step
-                        .checkpoint
-                        .for_character(actor)
-                        .context("gossip actor checkpoint")?
-                        .replies
-                } else {
-                    &step.checkpoint.replies
-                };
-                let Some(opcode) = replies.iter().find(|opcode| matches!(opcode, 381 | 682)) else {
-                    continue;
-                };
-                (id, *opcode)
-            }
+            Some(ClientPacket::Loot {
+                target: Target::Fixture(id),
+            }) => (id, 352),
+            Some(ClientPacket::LootRelease {
+                target: Target::Fixture(id),
+            }) => (id, 353),
             Some(ClientPacket::QuestgiverStatus {
                 target: Target::Fixture(id),
             }) => (id, 387),
@@ -2051,6 +2125,44 @@ pub(crate) fn compare_with_rules(
                 };
                 (id, *opcode)
             }
+            Some(
+                ClientPacket::GossipHello {
+                    target: Target::Fixture(id),
+                }
+                | ClientPacket::GossipSelectOption {
+                    target: Target::Fixture(id),
+                    ..
+                }
+                | ClientPacket::TrainerList {
+                    target: Target::Fixture(id),
+                }
+                | ClientPacket::TrainerBuySpell {
+                    target: Target::Fixture(id),
+                    ..
+                },
+            ) => {
+                let replies = if let Some(actor) = step.character.as_deref() {
+                    &step
+                        .checkpoint
+                        .for_character(actor)
+                        .context("gossip or trainer actor checkpoint")?
+                        .replies
+                } else {
+                    &step.checkpoint.replies
+                };
+                // A trainer that refuses the Character's class answers with gossip, a refused
+                // purchase adds the failure reply, and a gossip option can open a trainer list or
+                // ask for a fee, so one step can hold two replies that name the creature.
+                let mut bound = replies
+                    .iter()
+                    .copied()
+                    .filter(|opcode| matches!(opcode, 381 | 433 | 435 | 436 | 682));
+                let Some(opcode) = bound.next() else {
+                    continue;
+                };
+                further_replies.extend(bound);
+                (id, opcode)
+            }
             Some(ClientPacket::ListInventory {
                 target: Target::Fixture(id),
             }) => (id, 415),
@@ -2103,6 +2215,11 @@ pub(crate) fn compare_with_rules(
             &scenario.fixtures
         };
         let mut bindings = vec![(id, opcode, "guid")];
+        bindings.extend(
+            further_replies
+                .into_iter()
+                .map(|opcode| (id, opcode, "guid")),
+        );
         if let Some(ClientPacket::SellItem { item, .. }) = &step.send {
             if opcode == 417 {
                 bindings.push((item, opcode, "item"));
@@ -2117,6 +2234,11 @@ pub(crate) fn compare_with_rules(
                         entry,
                         ..
                     }
+                    | FixtureVerb::CreatureCorpse {
+                        id: fixture_id,
+                        entry,
+                        ..
+                    }
                     | FixtureVerb::Item {
                         id: fixture_id,
                         entry,
@@ -2125,8 +2247,9 @@ pub(crate) fn compare_with_rules(
                     _ => None,
                 })
                 .context("bound fixture")?;
-            let expected_guid = opening_fixture_guid(expected, character, entry);
-            let actual_guid = opening_fixture_guid(actual, character, entry);
+            let position = duplicate_creature_position(fixtures, id);
+            let expected_guid = opening_fixture_guid(expected, character, entry, position.as_ref());
+            let actual_guid = opening_fixture_guid(actual, character, entry, position.as_ref());
             let location = Location {
                 character: character.map(str::to_owned),
                 checkpoint: step.id.clone(),
@@ -2185,10 +2308,13 @@ pub(crate) fn compare_with_rules(
                 _ => None,
             })
             .context("opening CREATE fixture")?;
-        let expected_create = opening_fixture_guid(expected, Some(&create.actor), entry)
-            .and_then(|guid| opening_fixture_create(expected, &create.recipient, guid));
-        let actual_create = opening_fixture_guid(actual, Some(&create.actor), entry)
-            .and_then(|guid| opening_fixture_create(actual, &create.recipient, guid));
+        let position = duplicate_creature_position(&actor.fixtures, &create.fixture);
+        let expected_create =
+            opening_fixture_guid(expected, Some(&create.actor), entry, position.as_ref())
+                .and_then(|guid| opening_fixture_create(expected, &create.recipient, guid));
+        let actual_create =
+            opening_fixture_guid(actual, Some(&create.actor), entry, position.as_ref())
+                .and_then(|guid| opening_fixture_create(actual, &create.recipient, guid));
         let location = Location {
             character: Some(create.recipient.clone()),
             checkpoint: "opening".into(),
@@ -2352,6 +2478,28 @@ pub(crate) fn compare_with_rules(
                 "random rule did not match a compared field",
                 None,
                 None,
+            );
+        }
+    }
+    let random_values = std::mem::take(&mut comparator.random_values);
+    for (index, location, expected, actual) in &random_values {
+        let rule = &rules.random[*index];
+        let Some(linked) = &rule.same_as else {
+            continue;
+        };
+        let linked = rules.random.iter().position(|other| &other.name == linked);
+        if !random_values.iter().any(|(other, other_location, e, a)| {
+            Some(*other) == linked
+                && other_location.character == location.character
+                && e == expected
+                && a == actual
+        }) {
+            comparator.difference(
+                location,
+                &rule.name,
+                "random value differs from the value its same_as rule matched",
+                Some(expected),
+                Some(actual),
             );
         }
     }

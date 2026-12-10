@@ -145,8 +145,9 @@ supply a replacement tolerance or random range to `compare`. General rule kinds 
   upper 16 bits, across the whole trace, including all
   schema 4 Character streams. Zero maps only
   to zero. A nonzero Character GUID in each header establishes the first pair; aligned fields
-  establish further mappings. A bank-open request targeting a creature fixture binds its reply GUID
-  to that fixture in opening packets, identified by its creature entry.
+  establish further mappings. A bank-open or trainer request targeting a creature fixture binds the
+  GUID of each of its trainer or bank replies to that fixture in opening packets, identified by its
+  creature entry.
 - `time_ms` fields use the scenario's inclusive `time_tolerance_ms` for comparable elapsed times.
 - `wall_clock_ms` fields, including `SMSG_QUERY_TIME_RESPONSE`, must be within the scenario's
   `wall_clock_tolerance_ms` of their own trace's `recorded_at_unix_ms`. Recordings on different days
@@ -174,6 +175,11 @@ supply a replacement tolerance or random range to `compare`. General rule kinds 
   scenario names ambient `SMSG_MONSTER_MOVE` as independent of its ping and name queries.
 - Random fields require a name, reason, opcode, path, numeric type and inclusive range. Both values
   must have that type and fall in the range. Random rules cannot override GUID or timestamp types.
+  An optional `same_as` on a rule (the linked rule) names another random rule without `same_as`
+  (the named rule). Each value the linked rule covers must then equal, in both traces and for the
+  same Character, some value the named rule matched. The link is neither ordered nor one-to-one:
+  with two loot windows, a credited coinage may equal either window's gold. Use it when one roll
+  appears twice, such as loot gold and the coinage it credits.
   An unused rule is a reported difference; invalid or duplicate rules fail scenario parsing.
 - Named `identities` rules map unsigned 32-bit identifiers bijectively per rule, including zero.
   They cover server-local counters such as spline ids; they cannot override GUID or time fields.
@@ -183,6 +189,9 @@ supply a replacement tolerance or random range to `compare`. General rule kinds 
   The link uses the trace-wide GUID bijection, including across inventory slots, rather than a
   separate 32-bit mapping. Zero links remain zero; GUID type bits remain strict. Missing words
   and invalid word types retain their ordinary field checks.
+  An identity rule on `field_16` (unit target) or `field_20` (channel object) binds a unit's two
+  words the same way, so the link must name the same Character or creature. It binds nothing else:
+  a lone word, and these field numbers on items and game objects, compare exactly.
   A single sample checks the unsigned 32-bit shape only. A rule's reason must state that identity
   consistency is unchecked when the scenario has one sample. Golden Trace validation counts
   declared field occurrences after excluding opening and out-of-scope packets. With one occurrence,
@@ -211,6 +220,9 @@ supply a replacement tolerance or random range to `compare`. General rule kinds 
   sequence and preserves the original `received_after_ms` on every update. Packet batching may vary;
   field multiplicity and any `packet_timing` bound still apply. A delayed fare therefore fails even
   when the final balance matches. Other updates naming the Character remain strict.
+  `all_objects = true` keeps every object, including fixture creatures, and splits its VALUES updates
+  the same way. Use it when a scenario compares what a cast does to a creature: the server may put
+  the creature's and the Character's updates in one packet or in two.
   Schema 4 `exclude_self_for` can omit selected recipients' own object updates while retaining
   their peer updates. `exclude_create_values` entries name a reason, recipient and inclusive
   `field_<first>` through `field_<last>` range to exclude only from CREATE values. VALUES updates,

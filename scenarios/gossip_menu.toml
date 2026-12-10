@@ -25,6 +25,19 @@ offset = 2.0
 
 [[fixtures]]
 verb = "creature"
+id = "warrior_trainer"
+entry = 914
+offset = -2.0
+
+# One entry twice: the same menu answers at 4 yards and not at 30.
+[[fixtures]]
+verb = "creature"
+id = "nearby"
+entry = 15303
+offset = 4.0
+
+[[fixtures]]
+verb = "creature"
 id = "distant"
 entry = 15303
 offset = 30.0
@@ -80,40 +93,51 @@ expect = [
 id = "not_offered"
 send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "guide" }, index = 0 }
 [steps.checkpoint]
-window_ms = 500
-replies = []
+window_ms = 1000
+silent = true
+replies = [81]
 
-# Refusal: a gossip NPC 30 yards away does not answer.
+# A level 1 warrior meets the trainer's class condition and misses the level 10 condition on its
+# talent option, so the menu holds the training option alone.
+[[steps]]
+id = "level_gated_menu"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "warrior_trainer" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 1216 }, count = 1 },
+  { opcode = 381, path = ["options", "0", "icon"], value = { type = "unsigned", value = 3 }, count = 1 },
+]
+
+# Refusal: the talent option is not on this menu.
+[[steps]]
+id = "level_gated_option"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "warrior_trainer" }, index = 1 }
+[steps.checkpoint]
+window_ms = 1000
+silent = true
+replies = [81]
+
+# The nearby one of the pair answers.
+[[steps]]
+id = "in_range"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "nearby" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 7789 }, count = 1 },
+]
+
+# Refusal: the same menu 30 yards away does not answer.
 [[steps]]
 id = "out_of_range"
 send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "distant" } }
 [steps.checkpoint]
-window_ms = 500
-replies = []
-
-[[rules.data_fields]]
-name = "world_text_381_option_0"
-reason = "Tier 1 authors fixture menu text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
-opcode = 381
-path = ["options", "0", "text"]
-
-[[rules.data_fields]]
-name = "world_text_381_option_1"
-reason = "Tier 1 authors fixture menu text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
-opcode = 381
-path = ["options", "1", "text"]
-
-[[rules.data_fields]]
-name = "world_text_381_option_2"
-reason = "Tier 1 authors fixture menu text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
-opcode = 381
-path = ["options", "2", "text"]
-
-[[rules.data_fields]]
-name = "world_text_381_option_3"
-reason = "Tier 1 authors fixture menu text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
-opcode = 381
-path = ["options", "3", "text"]
+window_ms = 1000
+silent = true
+replies = [81]
 
 [[rules.data_fields]]
 name = "world_text_384_female"

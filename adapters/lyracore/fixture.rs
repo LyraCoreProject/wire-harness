@@ -105,6 +105,11 @@ fn reducer_calls(guid: u64, fixtures: &[FixtureVerb]) -> Vec<(&'static str, serd
             FixtureVerb::Creature { entry, offset, .. } => {
                 vec![("debug_spawn_at_feet", json!([guid, entry, offset]))]
             }
+            // Core spawns, tags for the Character and kills in one transaction, so the creature
+            // never acts. This needs a core revision with the reducer.
+            FixtureVerb::CreatureCorpse { entry, offset, .. } => {
+                vec![("debug_spawn_corpse_at_feet", json!([guid, entry, offset]))]
+            }
         })
         .collect()
 }
@@ -117,10 +122,12 @@ impl FixtureAdapter for Adapter {
         };
         let client = super::create(&self.invocation, fixture)?;
         let guid = client.self_guid;
-        for verb in fixtures
-            .iter()
-            .filter(|verb| !matches!(verb, FixtureVerb::Creature { .. }))
-        {
+        for verb in fixtures.iter().filter(|verb| {
+            !matches!(
+                verb,
+                FixtureVerb::Creature { .. } | FixtureVerb::CreatureCorpse { .. }
+            )
+        }) {
             for (reducer, args) in reducer_calls(guid, std::slice::from_ref(verb)) {
                 self.call(reducer, args)?;
             }
@@ -130,22 +137,26 @@ impl FixtureAdapter for Adapter {
         client.player_login(guid)?;
         let mut bindings = std::collections::BTreeMap::new();
         for verb in fixtures {
-            if let FixtureVerb::Creature { id, entry, offset } = verb {
-                let before = client.seen_guids.clone();
-                for (reducer, args) in reducer_calls(guid, std::slice::from_ref(verb)) {
-                    self.call(reducer, args)?;
-                }
-                bindings.insert(
-                    id.clone(),
-                    super::new_creature(&mut client, &before, *entry, &at.offset(*offset))?,
-                );
+            let (FixtureVerb::Creature { id, entry, offset }
+            | FixtureVerb::CreatureCorpse { id, entry, offset }) = verb
+            else {
+                continue;
+            };
+            let before = client.seen_guids.clone();
+            for (reducer, args) in reducer_calls(guid, std::slice::from_ref(verb)) {
+                self.call(reducer, args)?;
             }
+            bindings.insert(
+                id.clone(),
+                super::new_creature(&mut client, &before, *entry, &at.offset(*offset))?,
+            );
         }
         drop(client);
         let mut prepared = super::reconnect_checked(&self.invocation, fixture)?;
         super::verify_quest_fixtures(&mut prepared, fixtures)?;
         bindings.extend(super::verify_item_fixtures(&mut prepared, fixtures)?);
         super::verify_spell_fixtures(&mut prepared, fixtures)?;
+        super::verify_corpse_fixtures(&mut prepared, fixtures, &bindings)?;
         prepared.fixtures = bindings;
         Ok(prepared)
     }
@@ -158,6 +169,22 @@ impl FixtureAdapter for Adapter {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn corpse_fixture_spawns_a_tagged_corpse_in_one_reducer_call() {
+        let fixtures = [FixtureVerb::CreatureCorpse {
+            id: "corpse".into(),
+            entry: 3569,
+            offset: 2.0,
+        }];
+        assert_eq!(
+            reducer_calls(17, &fixtures),
+            vec![(
+                "debug_spawn_corpse_at_feet",
+                serde_json::json!([17, 3569, 2.0])
+            )]
+        );
+    }
 
     #[test]
     fn spell_fixture_uses_the_existing_learn_reducer() {

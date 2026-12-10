@@ -8,6 +8,7 @@ const MODULES: &[&str] = &[
     "rolls",
     "spell_rolls",
     "trace",
+    "unhandled_requests",
     "values_mask",
     "spatial",
     "variants",

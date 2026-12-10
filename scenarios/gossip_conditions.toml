@@ -74,22 +74,12 @@ expect = [
   { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 4434 }, count = 1 },
 ]
 
-# Refusal: the hidden training option cannot be selected.
+# Refusal: the priest's menu offered the warrior no option, so vmangos refuses index 0. The step
+# also catches a server that resolves the index against the unfiltered database options.
 [[steps]]
 id = "hidden_option"
 send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "priest_trainer" }, index = 0 }
 [steps.checkpoint]
-window_ms = 500
-replies = []
-
-[[rules.data_fields]]
-name = "world_text_381_option_0"
-reason = "Tier 1 authors fixture menu text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
-opcode = 381
-path = ["options", "0", "text"]
-
-[[rules.data_fields]]
-name = "world_text_381_option_1"
-reason = "Tier 1 authors fixture menu text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
-opcode = 381
-path = ["options", "1", "text"]
+window_ms = 1000
+silent = true
+replies = [81]

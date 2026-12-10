@@ -1,0 +1,118 @@
+schema_version = 3
+id = "corpse_loot"
+behavior = "corpse_loot"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "character_loot_state"
+reason = "Compare every Character field, including the looting flag, money and the new backpack link; the looted item's object body and the corpses' own updates are outside this scenario."
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Corpselooter"
+race = "human"
+class = "mage"
+level = 60
+at = { map = 1, x = 16264.0, y = 16332.0, z = 12.9834, orientation = 0.0 }
+
+# Bogling: 100% Bogling Root (5206) and 1 through 4 copper.
+[[fixtures]]
+verb = "creature_corpse"
+id = "corpse"
+entry = 3569
+offset = 2.0
+
+# Mindless Zombie, 1 yard beyond loot reach. vmangos loot reach is
+# max(5.0, 1.5 + max(1.5, 0.85) + 1.333) = 5.0 yards for this Character and zombie.
+[[fixtures]]
+verb = "creature_corpse"
+id = "distant"
+entry = 1501
+offset = 6.0
+
+[[steps]]
+id = "too_far"
+send = { opcode = "CMSG_LOOT", target = { fixture = "distant" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [352]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 352, path = ["loot_type"], value = { type = "unsigned", value = 0 }, count = 1 },
+  { opcode = 352, path = ["error"], value = { type = "unsigned", value = 4 }, count = 1 },
+]
+
+[[steps]]
+id = "open"
+send = { opcode = "CMSG_LOOT", target = { fixture = "corpse" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [352]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 352, path = ["loot_type"], value = { type = "unsigned", value = 1 }, count = 1 },
+  { opcode = 352, path = ["items", "0", "slot"], value = { type = "unsigned", value = 0 }, count = 1 },
+  { opcode = 352, path = ["items", "0", "entry"], value = { type = "unsigned", value = 5206 }, count = 1 },
+  { opcode = 352, path = ["items", "0", "count"], value = { type = "unsigned", value = 1 }, count = 1 },
+  { opcode = 352, path = ["items", "0", "slot_type"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps]]
+id = "take_money"
+send = { opcode = "CMSG_LOOT_MONEY" }
+[steps.checkpoint]
+window_ms = 500
+replies = [357]
+broadcasts = [{ opcode = 169, stream = "values" }]
+
+[[steps]]
+id = "take_item"
+send = { opcode = "CMSG_AUTOSTORE_LOOT_ITEM", slot = 0 }
+[steps.checkpoint]
+window_ms = 500
+replies = [354, 358]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 354, path = ["slot"], value = { type = "unsigned", value = 0 }, count = 1 },
+  { opcode = 358, path = ["entry"], value = { type = "unsigned", value = 5206 }, count = 1 },
+  { opcode = 358, path = ["count"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
+
+[[steps]]
+id = "release"
+send = { opcode = "CMSG_LOOT_RELEASE", target = { fixture = "corpse" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [353]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 353, path = ["result"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
+
+[[rules.random]]
+name = "corpse_money_roll"
+reason = "vmangos rolls the Bogling's money uniformly from its template's 1 through 4 copper at the kill."
+opcode = 352
+path = ["gold"]
+range = { type = "unsigned", minimum = 1, maximum = 4 }
+
+[[rules.random]]
+name = "looted_money_balance"
+reason = "The Character starts with no money, so its balance after looting is exactly the gold its loot window showed."
+opcode = 169
+path = ["objects", "0", "values", "field_1176"]
+range = { type = "unsigned", minimum = 1, maximum = 4 }
+same_as = "corpse_money_roll"
+
+[[rules.identities]]
+name = "looted_stack_guid"
+reason = "The looted Bogling Root takes backpack slot 26 with an allocated item GUID low word. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_538"]
