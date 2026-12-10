@@ -1,0 +1,63 @@
+schema_version = 3
+id = "ammunition"
+behavior = "ammunition"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Arrowpicker"
+race = "nightelf"
+class = "hunter"
+level = 1
+at = { map = 1, x = 15800.0, y = 13600.0, z = 500.0, orientation = 0.0 }
+
+# A new hunter has its starting Rough Arrows chosen.
+[[steps]]
+id = "clear"
+send = { opcode = "CMSG_SET_AMMO", entry = 0 }
+[steps.checkpoint]
+window_ms = 1000
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_1223"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps]]
+id = "choose"
+send = { opcode = "CMSG_SET_AMMO", entry = 2512 }
+[steps.checkpoint]
+window_ms = 1000
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_1223"], value = { type = "unsigned", value = 2512 }, count = 1 },
+]
+
+# Refusal: Sharp Arrow, which the hunter does not carry.
+[[steps]]
+id = "not_carried"
+send = { opcode = "CMSG_SET_AMMO", entry = 2515 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [274]
+expect = [
+  { opcode = 274, path = ["reason"], value = { type = "unsigned", value = 23 }, count = 1 },
+]
+
+# Refusal: Tough Jerky is carried but is not ammunition.
+[[steps]]
+id = "not_ammunition"
+send = { opcode = "CMSG_SET_AMMO", entry = 117 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [274]
+expect = [
+  { opcode = 274, path = ["reason"], value = { type = "unsigned", value = 7 }, count = 1 },
+]

@@ -1,0 +1,88 @@
+schema_version = 3
+id = "readable_pages"
+behavior = "readable_pages"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Pagereader"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 16100.0, y = 13600.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "item"
+id = "documents"
+entry = 745
+count = 1
+
+[[fixtures]]
+verb = "item"
+id = "note"
+entry = 12564
+count = 1
+
+[[steps]]
+id = "read"
+send = { opcode = "CMSG_READ_ITEM", bag = 255, slot = 25 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [174]
+
+[[steps]]
+id = "pages"
+send = { opcode = "CMSG_PAGE_TEXT_QUERY", page = 209 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [91, 91, 91, 91]
+expect = [
+  { opcode = 91, path = ["page"], value = { type = "unsigned", value = 209 }, count = 1 },
+  { opcode = 91, path = ["page"], value = { type = "unsigned", value = 211 }, count = 1 },
+]
+
+# Refusal: an unknown page reads as a missing page.
+[[steps]]
+id = "missing_page"
+send = { opcode = "CMSG_PAGE_TEXT_QUERY", page = 999999 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [91]
+expect = [
+  { opcode = 91, path = ["next_page"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+# Refusal: the Assassination Note needs level 23.
+[[steps]]
+id = "too_low"
+send = { opcode = "CMSG_READ_ITEM", bag = 255, slot = 26 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [175, 274]
+expect = [
+  { opcode = 274, path = ["reason"], value = { type = "unsigned", value = 1 }, count = 1 },
+  { opcode = 274, path = ["required_level"], value = { type = "unsigned", value = 23 }, count = 1 },
+]
+
+# Refusal: Tough Jerky has nothing to read.
+[[steps]]
+id = "no_text"
+send = { opcode = "CMSG_READ_ITEM", bag = 255, slot = 23 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [274]
+expect = [
+  { opcode = 274, path = ["reason"], value = { type = "unsigned", value = 23 }, count = 1 },
+]
+
+[[rules.data_fields]]
+name = "world_text_91_text"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 91
+path = ["text"]

@@ -242,6 +242,59 @@ pub enum ClientPacket {
     AutostoreLootItem { slot: u8 },
     #[serde(rename = "CMSG_LOOT_RELEASE")]
     LootRelease { target: Target },
+    #[serde(rename = "CMSG_USE_ITEM")]
+    UseItem { bag: u8, slot: u8, spell_slot: u8 },
+    #[serde(rename = "CMSG_READ_ITEM")]
+    ReadItem { bag: u8, slot: u8 },
+    #[serde(rename = "CMSG_AUTOEQUIP_ITEM")]
+    AutoequipItem { bag: u8, slot: u8 },
+    /// Wire order is destination first.
+    #[serde(rename = "CMSG_SWAP_ITEM")]
+    SwapItem {
+        destination_bag: u8,
+        destination_slot: u8,
+        source_bag: u8,
+        source_slot: u8,
+    },
+    #[serde(rename = "CMSG_SWAP_INV_ITEM")]
+    SwapInvItem {
+        source_slot: u8,
+        destination_slot: u8,
+    },
+    #[serde(rename = "CMSG_SPLIT_ITEM")]
+    SplitItem {
+        source_bag: u8,
+        source_slot: u8,
+        destination_bag: u8,
+        destination_slot: u8,
+        count: u8,
+    },
+    #[serde(rename = "CMSG_DESTROYITEM")]
+    DestroyItem { bag: u8, slot: u8, count: u8 },
+    /// Item 0 clears the chosen ammunition.
+    #[serde(rename = "CMSG_SET_AMMO")]
+    SetAmmo { entry: u32 },
+    /// `packed` is the action in the low 24 bits and the button type above it; 0 clears.
+    #[serde(rename = "CMSG_SET_ACTION_BUTTON")]
+    SetActionButton { button: u8, packed: u32 },
+    #[serde(rename = "CMSG_STANDSTATECHANGE")]
+    StandStateChange { state: u32 },
+    #[serde(rename = "CMSG_TOGGLE_HELM")]
+    ToggleHelm,
+    #[serde(rename = "CMSG_TOGGLE_CLOAK")]
+    ToggleCloak,
+    #[serde(rename = "CMSG_PAGE_TEXT_QUERY")]
+    PageTextQuery { page: u32 },
+    #[serde(rename = "CMSG_ITEM_QUERY_SINGLE")]
+    ItemQuery { entry: u32 },
+    #[serde(rename = "CMSG_ITEM_NAME_QUERY")]
+    ItemNameQuery { entry: u32 },
+    #[serde(rename = "CMSG_CREATURE_QUERY")]
+    CreatureQuery { entry: u32 },
+    #[serde(rename = "CMSG_GAMEOBJECT_QUERY")]
+    GameobjectQuery { entry: u32 },
+    #[serde(rename = "CMSG_QUERY_TIME")]
+    QueryTime,
     /// A build-5875 request that the Reference Server discards on receipt, sent by name with a
     /// fixed body. Only a `silent` checkpoint accepts it.
     #[serde(rename = "unhandled")]
@@ -709,6 +762,9 @@ impl Scenario {
                                 | ClientPacket::QuestgiverQuery { .. }
                                 | ClientPacket::QuestgiverRequestReward { .. }
                                 | ClientPacket::QuestgiverChooseReward { .. }
+                                | ClientPacket::ReadItem { .. }
+                                | ClientPacket::SetActionButton { .. }
+                                | ClientPacket::ItemNameQuery { .. }
                         )
                         || send.replies_vary()
                         || refused_use(send, &checkpoint.replies, &checkpoint.broadcasts),
@@ -1030,6 +1086,9 @@ impl Scenario {
                                     | ClientPacket::QuestgiverChooseReward { .. }
                                     | ClientPacket::GuildInfoText { .. }
                                     | ClientPacket::PetitionDecline
+                                    | ClientPacket::ReadItem { .. }
+                                    | ClientPacket::SetActionButton { .. }
+                                    | ClientPacket::ItemNameQuery { .. }
                             )
                             || send.replies_vary()
                             || (send.answers_only_others()
@@ -1352,13 +1411,6 @@ impl ClientPacket {
     }
 }
 
-fn cstrings(values: &[&str]) -> Vec<u8> {
-    values
-        .iter()
-        .flat_map(|value| value.bytes().chain([0]))
-        .collect()
-}
-
 fn handle(fixtures: &BTreeMap<String, u64>, name: &str) -> Result<u64> {
     fixtures
         .get(name)
@@ -1385,6 +1437,8 @@ impl ClientPacket {
     /// - An `unhandled` request is discarded before it reaches a queue.
     /// - `CMSG_GOSSIP_HELLO` and `CMSG_GOSSIP_SELECT_OPTION` are `PACKET_PROCESS_MAP` too
     ///   (`Opcodes.cpp:464-465`).
+    /// - `CMSG_STANDSTATECHANGE` is `PACKET_PROCESS_MAP` (`Opcodes.cpp:338`), and a refused state
+    ///   returns before it touches the Character.
     ///
     /// `CMSG_NPC_TEXT_QUERY` is not here: it is `PACKET_PROCESS_DB_QUERY` (`Opcodes.cpp:468`),
     /// another queue, so the barrier reply proves nothing about it. The queue alone is not enough:
@@ -1394,7 +1448,10 @@ impl ClientPacket {
     fn may_be_silent(&self) -> bool {
         matches!(
             self,
-            Self::Unhandled { .. } | Self::GossipHello { .. } | Self::GossipSelectOption { .. }
+            Self::Unhandled { .. }
+                | Self::GossipHello { .. }
+                | Self::GossipSelectOption { .. }
+                | Self::StandStateChange { .. }
         )
     }
 
@@ -1526,6 +1583,26 @@ impl ClientPacket {
             | Self::DuelAccepted
             | Self::DuelCancelled
             | Self::ChatIgnored { .. } => None,
+            Self::PageTextQuery { .. } => Some(0x005b),
+            Self::ItemQuery { .. } => Some(0x0058),
+            Self::CreatureQuery { .. } => Some(0x0061),
+            Self::GameobjectQuery { .. } => Some(0x005f),
+            Self::QueryTime => Some(0x01cf),
+            // vmangos answers nothing for an unknown item name, and the item requests answer
+            // with their effects or an inventory failure.
+            Self::ItemNameQuery { .. }
+            | Self::UseItem { .. }
+            | Self::ReadItem { .. }
+            | Self::AutoequipItem { .. }
+            | Self::SwapItem { .. }
+            | Self::SwapInvItem { .. }
+            | Self::SplitItem { .. }
+            | Self::DestroyItem { .. }
+            | Self::SetAmmo { .. }
+            | Self::SetActionButton { .. }
+            | Self::StandStateChange { .. }
+            | Self::ToggleHelm
+            | Self::ToggleCloak => None,
             Self::GameobjUse { .. } => None,
             Self::LootMoney => Some(0x0165),
             Self::LootRelease { .. } => Some(0x0161),
@@ -1676,7 +1753,25 @@ impl ClientPacket {
             | Self::PetitionSign
             | Self::PetitionDecline
             | Self::TurnInPetition
-            | Self::PetitionRename { .. } => None,
+            | Self::PetitionRename { .. }
+            | Self::UseItem { .. }
+            | Self::ReadItem { .. }
+            | Self::AutoequipItem { .. }
+            | Self::SwapItem { .. }
+            | Self::SwapInvItem { .. }
+            | Self::SplitItem { .. }
+            | Self::DestroyItem { .. }
+            | Self::SetAmmo { .. }
+            | Self::SetActionButton { .. }
+            | Self::StandStateChange { .. }
+            | Self::ToggleHelm
+            | Self::ToggleCloak
+            | Self::PageTextQuery { .. }
+            | Self::ItemQuery { .. }
+            | Self::ItemNameQuery { .. }
+            | Self::CreatureQuery { .. }
+            | Self::GameobjectQuery { .. }
+            | Self::QueryTime => None,
             Self::CastSpell { target, .. }
             | Self::TextEmote { target, .. }
             | Self::LootMethod { target, .. } => target.as_ref(),
@@ -1861,6 +1956,65 @@ impl ClientPacket {
                 body.extend(cstrings(&[name]));
                 (0x02c1, body)
             }
+            // The target mask is empty: the item acts on its user.
+            Self::UseItem {
+                bag,
+                slot,
+                spell_slot,
+            } => (0x00ab, vec![*bag, *slot, *spell_slot, 0, 0]),
+            Self::ReadItem { bag, slot } => (0x00ad, vec![*bag, *slot]),
+            Self::AutoequipItem { bag, slot } => (0x010a, vec![*bag, *slot]),
+            Self::SwapItem {
+                destination_bag,
+                destination_slot,
+                source_bag,
+                source_slot,
+            } => (
+                0x010c,
+                vec![
+                    *destination_bag,
+                    *destination_slot,
+                    *source_bag,
+                    *source_slot,
+                ],
+            ),
+            Self::SwapInvItem {
+                source_slot,
+                destination_slot,
+            } => (0x010d, vec![*source_slot, *destination_slot]),
+            Self::SplitItem {
+                source_bag,
+                source_slot,
+                destination_bag,
+                destination_slot,
+                count,
+            } => (
+                0x010e,
+                vec![
+                    *source_bag,
+                    *source_slot,
+                    *destination_bag,
+                    *destination_slot,
+                    *count,
+                ],
+            ),
+            Self::DestroyItem { bag, slot, count } => (0x0111, vec![*bag, *slot, *count, 0, 0, 0]),
+            Self::SetAmmo { entry } => (0x0268, entry.to_le_bytes().to_vec()),
+            Self::SetActionButton { button, packed } => {
+                let mut body = vec![*button];
+                body.extend(packed.to_le_bytes());
+                (0x0128, body)
+            }
+            Self::StandStateChange { state } => (0x0101, state.to_le_bytes().to_vec()),
+            Self::ToggleHelm => (0x02b9, vec![]),
+            Self::ToggleCloak => (0x02ba, vec![]),
+            Self::PageTextQuery { page } => (0x005a, page.to_le_bytes().to_vec()),
+            // The queries name no object: the GUID is zero.
+            Self::ItemQuery { entry } => (0x0056, query_body(*entry)),
+            Self::GameobjectQuery { entry } => (0x005e, query_body(*entry)),
+            Self::CreatureQuery { entry } => (0x0060, query_body(*entry)),
+            Self::ItemNameQuery { entry } => (0x02c4, query_body(*entry)),
+            Self::QueryTime => (0x01ce, vec![]),
             Self::AttackSwing { .. } => (0x0141, guid.to_le_bytes().to_vec()),
             Self::AttackStop => (0x0142, vec![]),
             Self::Ping {
@@ -2044,6 +2198,13 @@ impl ClientPacket {
             }
         })
     }
+}
+
+/// An entry followed by an eight-byte object GUID of zero.
+fn query_body(entry: u32) -> Vec<u8> {
+    let mut body = entry.to_le_bytes().to_vec();
+    body.extend(0u64.to_le_bytes());
+    body
 }
 
 impl Observation {

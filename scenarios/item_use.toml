@@ -1,0 +1,78 @@
+schema_version = 3
+id = "item_use"
+behavior = "item_use"
+
+[opening]
+window_ms = 5000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "item_updates"
+reason = "Compare every update field of the Character and its items, each field on its own. vmangos puts their updates in one packet or in two."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Elixirsipper"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 15900.0, y = 13600.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "item"
+id = "strength"
+entry = 2454
+count = 2
+
+[[fixtures]]
+verb = "item"
+id = "fortitude"
+entry = 3825
+count = 1
+
+# Refusal: Elixir of Fortitude needs level 25.
+[[steps]]
+id = "too_low"
+send = { opcode = "CMSG_USE_ITEM", bag = 255, slot = 26, spell_slot = 0 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [274]
+expect = [
+  { opcode = 274, path = ["reason"], value = { type = "unsigned", value = 1 }, count = 1 },
+  { opcode = 274, path = ["required_level"], value = { type = "unsigned", value = 25 }, count = 1 },
+]
+
+# Elixir of Lion's Strength: one of two is used up and the buff applies.
+[[steps]]
+id = "drink"
+send = { opcode = "CMSG_USE_ITEM", bag = 255, slot = 25, spell_slot = 0 }
+[steps.checkpoint]
+window_ms = 1500
+replies = [305, 304, 306, 311]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 2367 }, count = 1 },
+]
+
+[[rules.identities]]
+name = "item_low_word"
+reason = "The low word of the server-allocated item GUID differs between fixtures; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "owner_low_word"
+reason = "The item's owner repeats the server-assigned Character GUID word; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
+
+[[rules.identities]]
+name = "contained_low_word"
+reason = "The item's container repeats the server-assigned Character GUID word; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_8"]
