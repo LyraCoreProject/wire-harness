@@ -1,0 +1,40 @@
+# A bug report and a suggestion. The Reference Server marks CMSG_BUG STATUS_NEVER
+# (Opcodes.cpp:543) and drops it, so each step is silent (docs/scenarios.md, "Silent
+# checkpoints"). Reply 81 is the barrier's SMSG_NAME_QUERY_RESPONSE. The Character stands on map 449,
+# which has no transports for vmangos to announce.
+schema_version = 3
+id = "bug_reports"
+behavior = "bug_reports"
+
+[opening]
+window_ms = 3000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Bugreporter"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 449, x = 16100.0, y = 11000.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "bug"
+send = { opcode = "CMSG_BUG", suggestion = 0, content = "The mailbox ate my letter", category = "Bug" }
+
+[steps.checkpoint]
+window_ms = 1000
+silent = true
+replies = [81]
+
+[[steps]]
+id = "suggestion"
+send = { opcode = "CMSG_BUG", suggestion = 1, content = "A second hearthstone", category = "Suggestion" }
+
+[steps.checkpoint]
+window_ms = 1000
+silent = true
+replies = [81]
