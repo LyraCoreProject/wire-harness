@@ -222,6 +222,63 @@ if sys.argv[1] == 'record':
                             for call in resets))
         self.assertTrue(self.output.exists())
 
+    def test_second_instance_records_with_its_own_runtime_ports_and_project(self):
+        instance = self.reference / 'instances/2'
+        (instance / 'credentials').mkdir(parents=True)
+        (instance / 'credentials/player-password').write_text('player\n')
+        (instance / 'credentials/gm-password').write_text('gm\n')
+        (instance / 'provenance.json').write_text('{}\n')
+        self._write_executable(
+            self.bin / 'docker',
+            """#!/bin/sh
+echo "$COMPOSE_PROJECT_NAME $REFERENCE_ROOT $REFERENCE_SHARED $*" >> "$DOCKER_LOG"
+printf 'auth\\ndatabase\\nworld\\n'
+""",
+        )
+        self._write_executable(
+            self.wire,
+            """#!/usr/bin/env python3
+import os
+from pathlib import Path
+import sys
+with Path(os.environ['WIRE_LOG']).open('a') as log:
+    log.write(' '.join(sys.argv[1:]) + '\\n')
+if sys.argv[1] == 'record':
+    Path(sys.argv[4]).write_text('{}\\n')
+elif sys.argv[1] == 'compare':
+    print('{}')
+""",
+        )
+        self.ports = [port + 10 for port in self.ports]
+        self._listen_for_reference()
+        log = self.root / 'wire.log'
+        result = subprocess.run(
+            self._command(),
+            env=dict(self._environment(), WIRE_LOG=str(log), REFERENCE_INSTANCE='2'),
+            capture_output=True, text=True, timeout=10,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((instance / '.audit.lock').exists())
+        self.assertFalse((self.reference / '.audit.lock').exists())
+        commands = (self.root / 'docker.log').read_text().splitlines()
+        self.assertTrue(commands)
+        self.assertTrue(all(command.startswith(f'lyracore-reference-2 {instance} {self.reference} ')
+                            for command in commands), commands)
+        calls = log.read_text().splitlines()
+        ports = f'--logon-port {self.ports[0]} --world-port {self.ports[1]}'
+        self.assertTrue(calls)
+        self.assertTrue(all(ports in call for call in calls if not call.startswith('compare ')), calls)
+        self.assertTrue(any(f'{instance}/provenance.json' in call for call in calls), calls)
+        self.assertTrue(self.output.exists())
+
+    def test_invalid_instance_is_refused(self):
+        result = subprocess.run(
+            self._command(), env=dict(self._environment(), REFERENCE_INSTANCE='0'),
+            capture_output=True, text=True, timeout=10,
+        )
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn('REFERENCE_INSTANCE must be 1 through 9', result.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,7 +1,7 @@
 # Reference Server
 
 This adapter runs vmangos's prebuilt Linux amd64 release and MariaDB in Docker. It publishes only
-loopback logon port 13724 and world port 18085. The database has no host port. Runtime files live
+loopback logon port 13724 and world port 18085 ([other instances](#several-instances) use others). The database has no host port. Runtime files live
 under `$HOME/.cache/lyracore-scratch/reference-server/`, including archives, SQL, credentials,
 extracts and logs. Keep that directory outside Git.
 
@@ -62,6 +62,36 @@ name, race, class, level, position and orientation before capture.
 Teleport acknowledgements use a full-width GUID, matching the pinned server's
 [packet reader](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Packets/Movement.cpp#L16-L23).
 The shared client encoder uses a packed GUID, which this server rejects.
+
+## Several instances
+
+Set `REFERENCE_INSTANCE=N` (1 through 9) on `reference.sh` or `setup.py` to run several Reference
+Servers on one machine, for example one per author recording at the same time. Unset or 1 is the
+instance described above. `reference.sh` is the one place that maps N to its ports, Compose
+project and runtime directory; `setup.py` takes them from it:
+
+| Instance | Logon port | World port | Compose project | Runtime directory |
+| --- | --- | --- | --- | --- |
+| 1 | 13724 | 18085 | `lyracore-reference` | `reference-server/` |
+| N > 1 | 13724 + 10(N-1) | 18085 + 10(N-1) | `lyracore-reference-N` | `reference-server/instances/N/` |
+
+Every instance uses instance 1's archive cache, binaries, SQL imports and client extracts read-only.
+Its own runtime directory holds its database, `db.env`, configuration, credentials, logs,
+diagnostics, recordings, `provenance.json` and `.audit.lock`. Provision instance 1 first, then each
+other instance; that loads its own database and creates its own Accounts and passwords, without a
+second extraction or client checkout:
+
+```sh
+REFERENCE_INSTANCE=2 adapters/vmangos/setup.py
+REFERENCE_INSTANCE=2 adapters/vmangos/reference.sh record-checked SCENARIO OUTPUT
+REFERENCE_INSTANCE=2 adapters/vmangos/reference.sh down
+```
+
+Every `reference.sh` command, including `up`, `down`, `ps`, `logs` and `setup`, acts only on the
+selected instance. `record` and `record-checked` connect to its ports, and fixture resets and peer
+Accounts use its database. Each instance needs about 4 GB of memory at its container limits.
+Instances do not coordinate: give each concurrent user their own instance, for example by
+holding one lock file per instance.
 
 ## Archive cache and re-pinning
 

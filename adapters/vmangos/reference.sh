@@ -2,7 +2,19 @@
 set -euo pipefail
 adapter=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 repo=$(cd -- "$adapter/../.." && pwd)
-export REFERENCE_ROOT="$HOME/.cache/lyracore-scratch/reference-server"
+# REFERENCE_INSTANCE picks one of several Reference Servers; instance 1 is the original one. Every
+# instance shares instance 1's archives, binaries, imports and client extracts, and has its own
+# runtime directory (database, config, credentials, logs, recordings), ports and compose project.
+instance=${REFERENCE_INSTANCE:-1}
+[[ $instance =~ ^[1-9]$ ]] || { echo "REFERENCE_INSTANCE must be 1 through 9" >&2; exit 2; }
+export REFERENCE_SHARED="$HOME/.cache/lyracore-scratch/reference-server"
+export REFERENCE_ROOT=$REFERENCE_SHARED COMPOSE_PROJECT_NAME=lyracore-reference
+if [[ $instance != 1 ]]; then
+  REFERENCE_ROOT=$REFERENCE_SHARED/instances/$instance
+  COMPOSE_PROJECT_NAME+=-$instance
+fi
+export REFERENCE_LOGON_PORT=$((13724 + 10 * (instance - 1)))
+export REFERENCE_WORLD_PORT=$((18085 + 10 * (instance - 1)))
 REFERENCE_UID=$(id -u)
 REFERENCE_GID=$(id -g)
 export REFERENCE_UID REFERENCE_GID
@@ -10,6 +22,9 @@ export WIRE_CRASH_DIR="$REFERENCE_ROOT/diagnostics"
 case ${1:-} in
   up|down|ps|logs)
     exec docker compose -f "$adapter/compose.yml" "$@"
+    ;;
+  setup)
+    exec python3 "$adapter/setup.py" "${@:2}"
     ;;
   record)
     [[ $# == 2 || $# == 3 ]] || { echo "usage: reference.sh record OUTPUT [SCENARIO]" >&2; exit 2; }
@@ -42,7 +57,7 @@ PY
     cat "${passwords[@]}" |
       env WIRE_ADAPTER=vmangos WIRE_PEER_ACCOUNTS="$peer_accounts" "$wire_bin" record "$scenario" \
       "$REFERENCE_ROOT/provenance.json" "$2" \
-      --host 127.0.0.1 --logon-port 13724 --world-port 18085 \
+      --host 127.0.0.1 --logon-port "$REFERENCE_LOGON_PORT" --world-port "$REFERENCE_WORLD_PORT" \
       --account CONFORMANCE --password-stdin
     ;;
   record-checked)
@@ -150,8 +165,8 @@ PY
       local account=$1 character=$2 password=$3
       local proof_attempt=1 startup_attempt=0
       while true; do
-        if "$wire_bin" scenario char-delete --host 127.0.0.1 --logon-port 13724 \
-            --world-port 18085 --account "$account" --character "$character" \
+        if "$wire_bin" scenario char-delete --host 127.0.0.1 --logon-port "$REFERENCE_LOGON_PORT" \
+            --world-port "$REFERENCE_WORLD_PORT" --account "$account" --character "$character" \
             --password-stdin < "$REFERENCE_ROOT/credentials/${password}-password" \
             > "$scratch/reset.log" 2>&1; then
           return 0
@@ -220,11 +235,12 @@ PYROLL
     running=$("$adapter/reference.sh" ps --status running --services) || exit 1
     if [[ -z $running ]]; then
       if ! python3 - <<'PYPORT'
+import os
 import socket
-for port in (13724, 18085):
+for port in (os.environ['REFERENCE_LOGON_PORT'], os.environ['REFERENCE_WORLD_PORT']):
     with socket.socket() as listener:
         try:
-            listener.bind(('127.0.0.1', port))
+            listener.bind(('127.0.0.1', int(port)))
         except OSError:
             raise SystemExit(1)
 PYPORT
@@ -242,8 +258,8 @@ PYPORT
       echo "[reference] reusing running Reference Server" >&2
     fi
     for attempt in $(seq 1 120); do
-      if (echo > /dev/tcp/127.0.0.1/13724) 2>/dev/null && \
-          (echo > /dev/tcp/127.0.0.1/18085) 2>/dev/null; then break; fi
+      if (echo > "/dev/tcp/127.0.0.1/$REFERENCE_LOGON_PORT") 2>/dev/null && \
+          (echo > "/dev/tcp/127.0.0.1/$REFERENCE_WORLD_PORT") 2>/dev/null; then break; fi
       if [[ $attempt == 120 ]]; then echo "[reference] server ports did not open; inspect reference.sh logs" >&2; exit 1; fi
       sleep 1
     done
@@ -266,7 +282,7 @@ PYPORT
     exit "$failed"
     ;;
   *)
-    echo "usage: reference.sh {up|down|ps|logs} [COMPOSE_ARGS...] | record OUTPUT [SCENARIO] | record-checked SCENARIO OUTPUT [SCENARIO OUTPUT ...]" >&2
+    echo "usage: [REFERENCE_INSTANCE=N] reference.sh {up|down|ps|logs} [COMPOSE_ARGS...] | setup [SETUP_ARGS...] | record OUTPUT [SCENARIO] | record-checked SCENARIO OUTPUT [SCENARIO OUTPUT ...]" >&2
     exit 2
     ;;
 esac
