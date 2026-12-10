@@ -1,0 +1,1440 @@
+# The founder buys a charter, reads and renames it, offers it, and collects nine signatures with
+# the Refusals for signing it oneself, signing twice and turning it in early.
+schema_version = 4
+id = "guild_petitions"
+behavior = "guild_petitions"
+
+[opening]
+window_ms = 3000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[rules.identities]]
+name = "charter_guid_word"
+reason = "The charter CREATE repeats the server-assigned item GUID word. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "charter_owner_word"
+reason = "The charter repeats its owner GUID word, which the server assigns per recording. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
+
+[[rules.identities]]
+name = "charter_container_word"
+reason = "The charter repeats its container GUID word, which the server assigns per recording. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_8"]
+
+[[rules.identities]]
+name = "charter_slot_word"
+reason = "The buyer inventory slot holds the charter item GUID word the server assigned. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_536"]
+
+[[rules.identities]]
+name = "charter_petition_id"
+reason = "The petition id is a server counter, kept in the first enchantment field of the charter. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_22"]
+
+[[rules.identities]]
+name = "guild_id_field"
+reason = "The guild id is a server counter. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_191"]
+
+[[rules.identities]]
+name = "signature_list_petition_id"
+reason = "The petition id is a server counter. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 447
+path = ["petition"]
+
+[[rules.identities]]
+name = "query_petition_id"
+reason = "The petition id is a server counter. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 455
+path = ["petition"]
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "The Behavior is what the scenario Characters learn about each other and their own objects. Which Character a tick names first varies between recordings."
+all_objects = true
+unordered_characters = true
+exclude_transports = true
+packets = []
+
+[[characters]]
+id = "lead"
+fixtures = [
+    { verb = "character", name = "Petlead", race = "human", class = "warrior", level = 1, at = { map = 1, x = 16000.0, y = 13200.0, z = 500.0, orientation = 0.0 } },
+    { verb = "money", copper = 10000 },
+    { verb = "creature", id = "master", entry = 4974, offset = 2.0 },
+]
+
+[[characters]]
+id = "one"
+fixtures = [
+    { verb = "character", name = "Petone", race = "human", class = "warrior", level = 1, at = { map = 1, x = 15800.0, y = 13200.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "two"
+fixtures = [
+    { verb = "character", name = "Pettwo", race = "human", class = "warrior", level = 1, at = { map = 1, x = 15600.0, y = 13200.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "three"
+fixtures = [
+    { verb = "character", name = "Petthree", race = "human", class = "warrior", level = 1, at = { map = 1, x = 15400.0, y = 13200.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "four"
+fixtures = [
+    { verb = "character", name = "Petfour", race = "human", class = "warrior", level = 1, at = { map = 1, x = 15200.0, y = 13200.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "five"
+fixtures = [
+    { verb = "character", name = "Petfive", race = "human", class = "warrior", level = 1, at = { map = 1, x = 15000.0, y = 13200.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "six"
+fixtures = [
+    { verb = "character", name = "Petsix", race = "human", class = "warrior", level = 1, at = { map = 1, x = 14800.0, y = 13200.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "seven"
+fixtures = [
+    { verb = "character", name = "Petseven", race = "human", class = "warrior", level = 1, at = { map = 1, x = 14600.0, y = 13200.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "eight"
+fixtures = [
+    { verb = "character", name = "Peteight", race = "human", class = "warrior", level = 1, at = { map = 1, x = 14400.0, y = 13200.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "nine"
+fixtures = [
+    { verb = "character", name = "Petnine", race = "human", class = "warrior", level = 1, at = { map = 1, x = 14200.0, y = 13200.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[steps]]
+id = "list_charters"
+character = "lead"
+send = { opcode = "CMSG_PETITION_SHOWLIST", target = { fixture = "master" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [444]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 444
+path = ["offers", "0", "cost"]
+value = { type = "unsigned", value = 1000 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps]]
+id = "buy_charter"
+character = "lead"
+send = { opcode = "CMSG_PETITION_BUY", target = { fixture = "master" }, name = "Smoke Charter" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }, { opcode = 358, stream = "push" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 358
+path = ["entry"]
+value = { type = "unsigned", value = 5863 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps]]
+id = "show_signatures"
+character = "lead"
+send = { opcode = "CMSG_PETITION_SHOW_SIGNATURES" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [447]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 447
+path = ["signature_count"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps]]
+id = "query_charter"
+character = "lead"
+send = { opcode = "CMSG_PETITION_QUERY" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [455]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 455
+path = ["min_signatures"]
+value = { type = "unsigned", value = 9 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps]]
+id = "rename_charter"
+character = "lead"
+send = { opcode = "MSG_PETITION_RENAME", name = "Smoke Banner" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }, { opcode = 705, stream = "rename" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 705
+path = ["name"]
+value = { type = "text_sha256", value = "be8d5f0f41c7c716478f28c626108d7de1cc101d9f53366c531c0048b8f53146" }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps]]
+id = "offer_charter"
+character = "lead"
+send = { opcode = "CMSG_OFFER_PETITION", target = { named_character = "one" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }, { opcode = 447, stream = "offer" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 447
+path = ["signature_count"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps]]
+id = "sign_own"
+character = "lead"
+send = { opcode = "CMSG_PETITION_SIGN" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }, { opcode = 449, stream = "signed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 3 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps]]
+id = "one_signs"
+character = "one"
+send = { opcode = "CMSG_PETITION_SIGN" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }, { opcode = 449, stream = "signed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "one"
+replies = [449]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps]]
+id = "one_signs_again"
+character = "one"
+send = { opcode = "CMSG_PETITION_SIGN" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 147
+path = ["result"]
+value = { type = "unsigned", value = 5 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }, { opcode = 449, stream = "signed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps]]
+id = "two_declines"
+character = "two"
+send = { opcode = "MSG_PETITION_DECLINE" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }, { opcode = 450, stream = "decline" }]
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps]]
+id = "turn_in_early"
+character = "lead"
+send = { opcode = "CMSG_TURN_IN_PETITION" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [453]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 453
+path = ["result"]
+value = { type = "unsigned", value = 4 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps]]
+id = "two_signs"
+character = "two"
+send = { opcode = "CMSG_PETITION_SIGN" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }, { opcode = 449, stream = "signed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "two"
+replies = [449]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps]]
+id = "three_signs"
+character = "three"
+send = { opcode = "CMSG_PETITION_SIGN" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }, { opcode = 449, stream = "signed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "three"
+replies = [449]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps]]
+id = "four_signs"
+character = "four"
+send = { opcode = "CMSG_PETITION_SIGN" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }, { opcode = 449, stream = "signed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "four"
+replies = [449]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps]]
+id = "five_signs"
+character = "five"
+send = { opcode = "CMSG_PETITION_SIGN" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }, { opcode = 449, stream = "signed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "five"
+replies = [449]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps]]
+id = "six_signs"
+character = "six"
+send = { opcode = "CMSG_PETITION_SIGN" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }, { opcode = 449, stream = "signed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "six"
+replies = [449]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps]]
+id = "seven_signs"
+character = "seven"
+send = { opcode = "CMSG_PETITION_SIGN" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }, { opcode = 449, stream = "signed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "seven"
+replies = [449]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps]]
+id = "eight_signs"
+character = "eight"
+send = { opcode = "CMSG_PETITION_SIGN" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }, { opcode = 449, stream = "signed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "eight"
+replies = [449]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps]]
+id = "nine_signs"
+character = "nine"
+send = { opcode = "CMSG_PETITION_SIGN" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }, { opcode = 449, stream = "signed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "nine"
+replies = [449]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 449
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps]]
+id = "turn_in"
+character = "lead"
+send = { opcode = "CMSG_TURN_IN_PETITION" }
+
+[steps.checkpoint]
+window_ms = 3000
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [453]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 453
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 169
+path = ["objects", "0", "values", "field_192"]
+value = { type = "unsigned", value = 4 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 169
+path = ["objects", "0", "values", "field_192"]
+value = { type = "unsigned", value = 4 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 169
+path = ["objects", "0", "values", "field_192"]
+value = { type = "unsigned", value = 4 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 169
+path = ["objects", "0", "values", "field_192"]
+value = { type = "unsigned", value = 4 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 169
+path = ["objects", "0", "values", "field_192"]
+value = { type = "unsigned", value = 4 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 169
+path = ["objects", "0", "values", "field_192"]
+value = { type = "unsigned", value = 4 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 169
+path = ["objects", "0", "values", "field_192"]
+value = { type = "unsigned", value = 4 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 169
+path = ["objects", "0", "values", "field_192"]
+value = { type = "unsigned", value = 4 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 169
+path = ["objects", "0", "values", "field_192"]
+value = { type = "unsigned", value = 4 }
+count = 1
+
+[[steps]]
+id = "disband"
+character = "lead"
+send = { opcode = "CMSG_GUILD_DISBAND" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 146
+path = ["event"]
+value = { type = "unsigned", value = 8 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "one"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 146
+path = ["event"]
+value = { type = "unsigned", value = 8 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "two"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 146
+path = ["event"]
+value = { type = "unsigned", value = 8 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "three"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 146
+path = ["event"]
+value = { type = "unsigned", value = 8 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "four"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 146
+path = ["event"]
+value = { type = "unsigned", value = 8 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "five"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 146
+path = ["event"]
+value = { type = "unsigned", value = 8 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "six"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 146
+path = ["event"]
+value = { type = "unsigned", value = 8 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "seven"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 146
+path = ["event"]
+value = { type = "unsigned", value = 8 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "eight"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 146
+path = ["event"]
+value = { type = "unsigned", value = 8 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "nine"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 146, stream = "event" }, { opcode = 147, stream = "result" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 146
+path = ["event"]
+value = { type = "unsigned", value = 8 }
+count = 1
