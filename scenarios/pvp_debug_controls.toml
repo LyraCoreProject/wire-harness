@@ -1,0 +1,50 @@
+# vmangos discards these requests on receipt and sends nothing (docs/scenarios.md, "Silent
+# checkpoints"). Reply 81 is the barrier's SMSG_NAME_QUERY_RESPONSE, not a reply to the request.
+# No build-5875 layout source was found. Each non-empty body is a plausible argument a handler
+# would take, so a server that acts on the request for an ordinary Account differs. u32 1 is a
+# flag, medal or title; u32 10 a rank.
+schema_version = 3
+id = "pvp_debug_controls"
+behavior = "pvp_debug_controls"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Each silent scenario has its own point, 500 yd above open sea and at least 100 yd from any other
+# scenario point, so no creature or other scenario fixture is in view.
+[[fixtures]]
+verb = "character"
+name = "Conformant"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 16000.0, y = 15300.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "disable_pvp_cheat"
+send = { opcode = "unhandled", name = "CMSG_DISABLE_PVP_CHEAT", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "set_pvp_rank_cheat"
+send = { opcode = "unhandled", name = "CMSG_SET_PVP_RANK_CHEAT", body = [10, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "add_pvp_medal_cheat"
+send = { opcode = "unhandled", name = "CMSG_ADD_PVP_MEDAL_CHEAT", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "del_pvp_medal_cheat"
+send = { opcode = "unhandled", name = "CMSG_DEL_PVP_MEDAL_CHEAT", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "set_pvp_title"
+send = { opcode = "unhandled", name = "CMSG_SET_PVP_TITLE", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }

@@ -1,0 +1,80 @@
+# vmangos discards these requests on receipt and sends nothing (docs/scenarios.md, "Silent
+# checkpoints"). Reply 81 is the barrier's SMSG_NAME_QUERY_RESPONSE, not a reply to the request.
+# No build-5875 layout source was found. Each non-empty body is a plausible argument a handler
+# would take, so a server that acts on the request for an ordinary Account differs. Names are the
+# Character's own; u32 1 turns a mode on.
+schema_version = 3
+id = "character_presence"
+behavior = "character_presence"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Each silent scenario has its own point, 500 yd above open sea and at least 100 yd from any other
+# scenario point, so no creature or other scenario fixture is in view.
+[[fixtures]]
+verb = "character"
+name = "Conformant"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 15600.0, y = 15400.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "gm_invis"
+send = { opcode = "unhandled", name = "CMSG_GM_INVIS", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "gm_bind_other"
+send = { opcode = "unhandled", name = "MSG_GM_BIND_OTHER", body = [67, 111, 110, 102, 111, 114, 109, 97, 110, 116, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "gm_summon"
+send = { opcode = "unhandled", name = "MSG_GM_SUMMON", body = [67, 111, 110, 102, 111, 114, 109, 97, 110, 116, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "gm_showlabel"
+send = { opcode = "unhandled", name = "MSG_GM_SHOWLABEL", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "gm_vision"
+send = { opcode = "unhandled", name = "CMSG_GM_VISION", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "gm_silence"
+send = { opcode = "unhandled", name = "CMSG_GM_SILENCE", body = [67, 111, 110, 102, 111, 114, 109, 97, 110, 116, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "gm_revealto"
+send = { opcode = "unhandled", name = "CMSG_GM_REVEALTO", body = [67, 111, 110, 102, 111, 114, 109, 97, 110, 116, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "gm_freeze"
+send = { opcode = "unhandled", name = "CMSG_GM_FREEZE", body = [67, 111, 110, 102, 111, 114, 109, 97, 110, 116, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "gm_uberinvis"
+send = { opcode = "unhandled", name = "CMSG_GM_UBERINVIS", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "gm_request_player_info"
+send = { opcode = "unhandled", name = "CMSG_GM_REQUEST_PLAYER_INFO", body = [67, 111, 110, 102, 111, 114, 109, 97, 110, 116, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "gm_account_online"
+send = { opcode = "unhandled", name = "MSG_GM_ACCOUNT_ONLINE", body = [67, 111, 110, 102, 111, 114, 109, 97, 110, 116, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }

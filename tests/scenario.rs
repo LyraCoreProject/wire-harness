@@ -206,6 +206,27 @@ fn silent_checkpoints_and_unhandled_requests_refuse_nonsense() {
 }
 
 #[test]
+fn teleport_to_unit_sends_the_name_and_awaits_the_command_refusal() {
+    let scenario = include_str!("../scenarios/world_controls.toml");
+    let parsed = Scenario::parse(scenario).unwrap();
+    assert_eq!(
+        parsed.steps[0]
+            .send
+            .as_ref()
+            .unwrap()
+            .encode(7, &Default::default())
+            .unwrap(),
+        (0x0009, b"Conformant\0".to_vec())
+    );
+    for invalid in [
+        scenario.replacen("replies = [150]", "replies = [81]", 1),
+        scenario.replacen("replies = [150]", "silent = true, replies = [81]", 1),
+    ] {
+        assert!(Scenario::parse(&invalid).is_err(), "{invalid}");
+    }
+}
+
+#[test]
 fn broadcast_capture_does_not_change_reply_order() {
     let scenario = SCENARIO.replacen(
         "replies = [477]",
