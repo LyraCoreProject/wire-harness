@@ -141,9 +141,40 @@ impl FixtureAdapter for Adapter {
                     command(gm, format!(".modify money {copper}"))?;
                     drain(gm, &mut client)?;
                 }
-                FixtureVerb::Creature { .. } => (),
+                FixtureVerb::Creature { .. } | FixtureVerb::CreatureCorpse { .. } => (),
                 FixtureVerb::Character { .. } => anyhow::bail!("duplicate Character fixture"),
             }
+        }
+        if fixtures[1..]
+            .iter()
+            .any(|verb| matches!(verb, FixtureVerb::CreatureCorpse { .. }))
+        {
+            // GM mode keeps each new corpse fixture from attacking the GM before it is frozen.
+            command(gm, ".gm on".into())?;
+            drain(gm, &mut client)?;
+            for verb in &fixtures[1..] {
+                let FixtureVerb::CreatureCorpse { id, entry, offset } = verb else {
+                    continue;
+                };
+                command(gm, position_command(at, *offset))?;
+                drain(gm, &mut client)?;
+                let before = gm.seen_guids.clone();
+                command(gm, format!(".npc spawn add {entry}"))?;
+                let guid = super::new_creature(gm, &before, *entry, &at.offset(*offset))?;
+                self.1.push(guid);
+                bindings.insert(id.clone(), guid);
+                gm.set_selection(guid)?;
+                for message in corpse_commands(name, at, *offset) {
+                    command(gm, message)?;
+                    drain(gm, &mut client)?;
+                }
+                tag_creature(&mut client, guid)?;
+                gm.set_selection(guid)?;
+                command(gm, ".die".into())?;
+                drain(gm, &mut client)?;
+            }
+            command(gm, ".gm off".into())?;
+            drain(gm, &mut client)?;
         }
         command(gm, position_command(at, 0.0))?;
         drain(gm, &mut client)?;
@@ -166,6 +197,7 @@ impl FixtureAdapter for Adapter {
         super::verify_quest_fixtures(&mut prepared, fixtures)?;
         bindings.extend(super::verify_item_fixtures(&mut prepared, fixtures)?);
         super::verify_spell_fixtures(&mut prepared, fixtures)?;
+        super::verify_corpse_fixtures(&mut prepared, fixtures, &bindings)?;
         prepared.fixtures = bindings;
         Ok(prepared)
     }
@@ -209,6 +241,48 @@ fn spell_command(spell_id: u32) -> String {
 
 fn quest_command(entry: u32, name: &str) -> String {
     format!(".quest add {entry} {name}")
+}
+
+/// The corpse distance at which the Character lands its tagging swing, facing the creature.
+const CORPSE_TAG_DISTANCE: f32 = 2.0;
+
+/// GM commands, with the new creature selected, that bring the gameplay Character into reach of
+/// a frozen corpse fixture. The Character's first hit makes it the loot recipient. `.die` then
+/// kills the creature as the GM and keeps that recipient, because `GM.CreditOnDie = 1`.
+fn corpse_commands(name: &str, at: &wire_client::scenario::Position, offset: f32) -> [String; 3] {
+    [
+        ".freeze".into(),
+        position_command(at, offset - CORPSE_TAG_DISTANCE),
+        format!(".namego {name}"),
+    ]
+}
+
+fn tag_creature(client: &mut WireClient, guid: u64) -> Result<()> {
+    use wire_client::decode::{decode, Field};
+    client.send_raw(0x0141, &guid.to_le_bytes())?;
+    client.set_recv_timeout(Duration::from_millis(100))?;
+    let deadline = Instant::now() + Duration::from_secs(15);
+    while Instant::now() < deadline {
+        let (opcode, body) = match client.recv_raw() {
+            Ok(frame) => frame,
+            Err(error) if is_read_timeout(&error) => continue,
+            Err(error) => return Err(error),
+        };
+        if opcode != 0x014a {
+            continue;
+        }
+        let Ok(packet) = decode(opcode, &body) else {
+            continue;
+        };
+        if packet.fields.get("attacker") == Some(&Field::Guid(client.self_guid))
+            && packet.fields.get("victim") == Some(&Field::Guid(guid))
+            && matches!(packet.fields.get("damage"), Some(Field::Unsigned(damage)) if *damage > 0)
+        {
+            client.send_raw(0x0142, &[])?;
+            return Ok(());
+        }
+    }
+    anyhow::bail!("the Character never hit its corpse fixture")
 }
 
 fn taxi_node_position(node: u32) -> Result<wire_client::scenario::Position> {
@@ -320,6 +394,25 @@ impl Drop for Adapter {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn corpse_is_frozen_before_the_character_is_brought_into_reach() {
+        let at = wire_client::scenario::Position {
+            map: 1,
+            x: 10.0,
+            y: 20.0,
+            z: 5.0,
+            orientation: 0.0,
+        };
+        assert_eq!(
+            corpse_commands("Looter", &at, 15.0),
+            [
+                ".freeze".to_owned(),
+                ".go xyzo 23 20 5 0 1".to_owned(),
+                ".namego Looter".to_owned(),
+            ]
+        );
+    }
 
     #[test]
     fn spell_command_names_the_declared_spell() {

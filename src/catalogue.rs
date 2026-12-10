@@ -32,6 +32,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/connection_identity.json"),
     },
     Entry {
+        id: "corpse_loot",
+        scenario: include_str!("../scenarios/corpse_loot.toml"),
+        trace: include_str!("../traces/corpse_loot.json"),
+    },
+    Entry {
         id: "quest_log",
         scenario: include_str!("../scenarios/quest_log.toml"),
         trace: include_str!("../traces/quest_log.json"),

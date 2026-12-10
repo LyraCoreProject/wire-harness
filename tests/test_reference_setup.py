@@ -60,7 +60,7 @@ class ReferenceSetup(unittest.TestCase):
         valid = ''.join(f'{key} = {value}\n' for key, value in setup.GM_CONFIG.items())
         config.write_text(valid)
         setup.verify_configuration()
-        for invalid in [valid.replace('GM.CheatGod = 0', 'GM.CheatGod = 1'), valid.replace('GM.LoginState = 0', 'GM.LoginState = 2'), valid + 'GM.CheatGod = 0\n']:
+        for invalid in [valid.replace('GM.CheatGod = 0', 'GM.CheatGod = 1'), valid.replace('GM.LoginState = 0', 'GM.LoginState = 2'), valid.replace('GM.CreditOnDie = 1', 'GM.CreditOnDie = 0'), valid + 'GM.CheatGod = 0\n']:
             config.write_text(invalid)
             with self.assertRaises(RuntimeError):
                 setup.verify_configuration()
