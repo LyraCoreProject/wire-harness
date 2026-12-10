@@ -232,6 +232,47 @@ pub enum ClientPacket {
     DuelCancelled,
     #[serde(rename = "CMSG_CHAT_IGNORED")]
     ChatIgnored { target: Target },
+    // World, connection and account preference requests.
+    #[serde(rename = "CMSG_PLAYED_TIME")]
+    PlayedTime,
+    #[serde(rename = "CMSG_AREATRIGGER")]
+    AreaTrigger { trigger_id: u32 },
+    #[serde(rename = "CMSG_ZONEUPDATE")]
+    ZoneUpdate { zone_id: u32 },
+    #[serde(rename = "CMSG_SET_FACTION_ATWAR")]
+    SetFactionAtWar { rep_list_id: u32, at_war: bool },
+    #[serde(rename = "CMSG_SET_FACTION_INACTIVE")]
+    SetFactionInactive { rep_list_id: u32, inactive: bool },
+    #[serde(rename = "CMSG_SET_WATCHED_FACTION")]
+    SetWatchedFaction { rep_list_id: i32 },
+    #[serde(rename = "CMSG_UPDATE_ACCOUNT_DATA")]
+    UpdateAccountData { data_type: u32, text: String },
+    #[serde(rename = "CMSG_REQUEST_ACCOUNT_DATA")]
+    RequestAccountData { data_type: u32 },
+    #[serde(rename = "CMSG_TUTORIAL_FLAG")]
+    TutorialFlag { flag: u32 },
+    #[serde(rename = "CMSG_TUTORIAL_RESET")]
+    TutorialReset,
+    #[serde(rename = "CMSG_SET_ACTIONBAR_TOGGLES")]
+    SetActionBarToggles { bars: u8 },
+    #[serde(rename = "CMSG_LOGOUT_REQUEST")]
+    LogoutRequest,
+    #[serde(rename = "CMSG_LOGOUT_CANCEL")]
+    LogoutCancel,
+    #[serde(rename = "CMSG_CHAR_ENUM")]
+    CharEnum,
+    #[serde(rename = "CMSG_CHAR_CREATE")]
+    CharCreate { name: String, race: u8, class: u8 },
+    #[serde(rename = "CMSG_CHAR_DELETE")]
+    CharDelete { target: Target },
+    #[serde(rename = "CMSG_CHAR_RENAME")]
+    CharRename { target: Target, name: String },
+    #[serde(rename = "CMSG_BINDER_ACTIVATE")]
+    BinderActivate { target: Target },
+    #[serde(rename = "CMSG_LEARN_TALENT")]
+    LearnTalent { talent_id: u32, rank: u32 },
+    #[serde(rename = "MSG_TALENT_WIPE_CONFIRM")]
+    TalentWipeConfirm { target: Target },
     #[serde(rename = "CMSG_GAMEOBJ_USE")]
     GameobjUse { target: Target },
     #[serde(rename = "CMSG_LOOT")]
@@ -767,12 +808,12 @@ impl Scenario {
                                 | ClientPacket::ItemNameQuery { .. }
                         )
                         || send.replies_vary()
-                        || refused_use(send, &checkpoint.replies, &checkpoint.broadcasts),
+                        || empty_checkpoint(send, &checkpoint.replies, &checkpoint.broadcasts),
                     "request without a success reply needs a checkpoint assertion"
                 );
             }
-            if refused_use(send, &checkpoint.replies, &checkpoint.broadcasts) {
-                validate_refused_use(&self.rules, &step.id, checkpoint.window_ms)?;
+            if empty_checkpoint(send, &checkpoint.replies, &checkpoint.broadcasts) {
+                validate_empty_checkpoint(&self.rules, &step.id, checkpoint.window_ms)?;
             }
             ensure!(
                 checkpoint.expect.len() <= 256,
@@ -1097,11 +1138,15 @@ impl Scenario {
                                     .characters
                                     .iter()
                                     .any(|other| !other.expect.is_empty()))
-                            || refused_use(send, &capture.replies, &capture.broadcasts),
+                            || empty_checkpoint(send, &capture.replies, &capture.broadcasts),
                         "request without a success reply needs a checkpoint assertion"
                     );
-                    if refused_use(send, &capture.replies, &capture.broadcasts) {
-                        validate_refused_use(&self.rules, &step.id, step.checkpoint.window_ms)?;
+                    if empty_checkpoint(send, &capture.replies, &capture.broadcasts) {
+                        validate_empty_checkpoint(
+                            &self.rules,
+                            &step.id,
+                            step.checkpoint.window_ms,
+                        )?;
                     }
                 }
                 if let ClientPacket::ActivateTaxi {
@@ -1362,25 +1407,38 @@ fn validate_fixtures(fixtures: &[FixtureVerb]) -> Result<(BTreeSet<String>, BTre
     Ok((fixture_ids, nodes))
 }
 
-/// A gameobject use whose checkpoint declares no packet: vmangos refuses it without a reply.
-/// Any packet in its window is then an unexpected difference.
-fn refused_use(send: &ClientPacket, replies: &[u16], broadcasts: &[Broadcast]) -> bool {
-    matches!(send, ClientPacket::GameobjUse { .. }) && replies.is_empty() && broadcasts.is_empty()
+/// A request whose checkpoint declares no packet: vmangos refuses it without a reply, or stores a
+/// preference and answers nothing. Any packet in its window is then an unexpected difference.
+fn empty_checkpoint(send: &ClientPacket, replies: &[u16], broadcasts: &[Broadcast]) -> bool {
+    matches!(
+        send,
+        ClientPacket::GameobjUse { .. }
+            | ClientPacket::AreaTrigger { .. }
+            | ClientPacket::ZoneUpdate { .. }
+            | ClientPacket::BinderActivate { .. }
+            | ClientPacket::LearnTalent { .. }
+            | ClientPacket::SetFactionAtWar { .. }
+            | ClientPacket::SetFactionInactive { .. }
+            | ClientPacket::TutorialFlag { .. }
+            | ClientPacket::TutorialReset
+            | ClientPacket::UpdateAccountData { .. }
+    ) && replies.is_empty()
+        && broadcasts.is_empty()
 }
 
-/// A refused use proves its silence only when nothing excuses a packet in its window and the
-/// window spans several vmangos map ticks.
-fn validate_refused_use(rules: &EquivalenceRules, step: &str, window_ms: u64) -> Result<()> {
+/// An empty checkpoint proves its silence only when nothing excuses a packet in its window and
+/// the window spans several vmangos map ticks.
+fn validate_empty_checkpoint(rules: &EquivalenceRules, step: &str, window_ms: u64) -> Result<()> {
     ensure!(
         window_ms >= 1000,
-        "a refused gameobject use needs a window of at least 1000 ms"
+        "a request with an empty checkpoint needs a window of at least 1000 ms"
     );
     ensure!(
         !rules
             .unexpected_packets
             .iter()
             .any(|rule| rule.checkpoint == step),
-        "a refused gameobject use cannot excuse unexpected packets"
+        "a request with an empty checkpoint cannot excuse unexpected packets"
     );
     Ok(())
 }
@@ -1539,7 +1597,14 @@ impl ClientPacket {
             | Self::GuildRank { name, .. }
             | Self::GuildAddRank { name }
             | Self::PetitionBuy { name, .. }
-            | Self::PetitionRename { name } => text(name)?,
+            | Self::PetitionRename { name }
+            | Self::CharCreate { name, .. }
+            | Self::CharRename { name, .. } => text(name)?,
+            // Account data is a client settings file: several lines, and empty clears it.
+            Self::UpdateAccountData { text: value, .. } => ensure!(
+                value.len() <= 4096 && !value.contains('\0'),
+                "account data needs at most 4096 bytes and no NUL"
+            ),
             Self::GuildMotd { text: value } | Self::GuildInfoText { text: value } => text(value)?,
             Self::GuildSetPublicNote { name, note } | Self::GuildSetOfficerNote { name, note } => {
                 text(name)?;
@@ -1621,6 +1686,26 @@ impl ClientPacket {
             | Self::ToggleHelm
             | Self::ToggleCloak => None,
             Self::GameobjUse { .. } => None,
+            Self::PlayedTime => Some(0x01cd),
+            Self::RequestAccountData { .. } => Some(0x020c),
+            Self::LogoutRequest => Some(0x004c),
+            Self::LogoutCancel => Some(0x004f),
+            Self::CharEnum => Some(0x003b),
+            Self::CharCreate { .. } => Some(0x003a),
+            Self::CharDelete { .. } => Some(0x003c),
+            Self::CharRename { .. } => Some(0x02c8),
+            Self::AreaTrigger { .. }
+            | Self::ZoneUpdate { .. }
+            | Self::SetFactionAtWar { .. }
+            | Self::SetFactionInactive { .. }
+            | Self::SetWatchedFaction { .. }
+            | Self::UpdateAccountData { .. }
+            | Self::TutorialFlag { .. }
+            | Self::TutorialReset
+            | Self::SetActionBarToggles { .. }
+            | Self::BinderActivate { .. }
+            | Self::LearnTalent { .. }
+            | Self::TalentWipeConfirm { .. } => None,
             Self::LootMoney => Some(0x0165),
             Self::LootRelease { .. } => Some(0x0161),
             Self::Loot { .. } | Self::AutostoreLootItem { .. } => None,
@@ -1788,7 +1873,23 @@ impl ClientPacket {
             | Self::ItemNameQuery { .. }
             | Self::CreatureQuery { .. }
             | Self::GameobjectQuery { .. }
-            | Self::QueryTime => None,
+            | Self::QueryTime
+            | Self::PlayedTime
+            | Self::AreaTrigger { .. }
+            | Self::ZoneUpdate { .. }
+            | Self::SetFactionAtWar { .. }
+            | Self::SetFactionInactive { .. }
+            | Self::SetWatchedFaction { .. }
+            | Self::UpdateAccountData { .. }
+            | Self::RequestAccountData { .. }
+            | Self::TutorialFlag { .. }
+            | Self::TutorialReset
+            | Self::SetActionBarToggles { .. }
+            | Self::LogoutRequest
+            | Self::LogoutCancel
+            | Self::CharEnum
+            | Self::CharCreate { .. }
+            | Self::LearnTalent { .. } => None,
             Self::CastSpell { target, .. }
             | Self::TextEmote { target, .. }
             | Self::LootMethod { target, .. } => target.as_ref(),
@@ -1798,6 +1899,10 @@ impl ClientPacket {
             | Self::DelIgnore { target }
             | Self::Inspect { target }
             | Self::ChatIgnored { target }
+            | Self::CharDelete { target }
+            | Self::CharRename { target, .. }
+            | Self::BinderActivate { target }
+            | Self::TalentWipeConfirm { target }
             | Self::GameobjUse { target }
             | Self::Loot { target }
             | Self::LootRelease { target }
@@ -2100,6 +2205,61 @@ impl ClientPacket {
                 (opcode, flag.to_le_bytes().to_vec())
             }
             Self::ChatIgnored { .. } => (0x0225, guid.to_le_bytes().to_vec()),
+            Self::PlayedTime => (0x01cc, vec![]),
+            Self::AreaTrigger { trigger_id } => (0x00b4, trigger_id.to_le_bytes().to_vec()),
+            Self::ZoneUpdate { zone_id } => (0x01f4, zone_id.to_le_bytes().to_vec()),
+            Self::SetFactionAtWar {
+                rep_list_id,
+                at_war,
+            } => {
+                let mut body = rep_list_id.to_le_bytes().to_vec();
+                body.push(u8::from(*at_war));
+                (0x0125, body)
+            }
+            Self::SetFactionInactive {
+                rep_list_id,
+                inactive,
+            } => {
+                let mut body = rep_list_id.to_le_bytes().to_vec();
+                body.push(u8::from(*inactive));
+                (0x0317, body)
+            }
+            Self::SetWatchedFaction { rep_list_id } => (0x0318, rep_list_id.to_le_bytes().to_vec()),
+            Self::UpdateAccountData { data_type, text } => {
+                let mut body = data_type.to_le_bytes().to_vec();
+                body.extend(u32::try_from(text.len())?.to_le_bytes());
+                let mut encoder =
+                    flate2::write::ZlibEncoder::new(body, flate2::Compression::default());
+                std::io::Write::write_all(&mut encoder, text.as_bytes())?;
+                (0x020b, encoder.finish()?)
+            }
+            Self::RequestAccountData { data_type } => (0x020a, data_type.to_le_bytes().to_vec()),
+            Self::TutorialFlag { flag } => (0x00fe, flag.to_le_bytes().to_vec()),
+            Self::TutorialReset => (0x0100, vec![]),
+            Self::SetActionBarToggles { bars } => (0x02bf, vec![*bars]),
+            Self::LogoutRequest => (0x004b, vec![]),
+            Self::LogoutCancel => (0x004e, vec![]),
+            Self::CharEnum => (0x0037, vec![]),
+            Self::CharCreate { name, race, class } => {
+                let mut body = name.as_bytes().to_vec();
+                // Null terminator, race, class, male, default appearance and outfit.
+                body.extend([0, *race, *class, 0, 0, 0, 0, 0, 0, 0]);
+                (0x0036, body)
+            }
+            Self::CharDelete { .. } => (0x0038, guid.to_le_bytes().to_vec()),
+            Self::CharRename { name, .. } => {
+                let mut body = guid.to_le_bytes().to_vec();
+                body.extend(name.as_bytes());
+                body.push(0);
+                (0x02c7, body)
+            }
+            Self::BinderActivate { .. } => (0x01b5, guid.to_le_bytes().to_vec()),
+            Self::LearnTalent { talent_id, rank } => {
+                let mut body = talent_id.to_le_bytes().to_vec();
+                body.extend(rank.to_le_bytes());
+                (0x0251, body)
+            }
+            Self::TalentWipeConfirm { .. } => (0x02aa, guid.to_le_bytes().to_vec()),
             Self::GameobjUse { .. } => (0x00b1, guid.to_le_bytes().to_vec()),
             Self::Loot { .. } => (0x015d, guid.to_le_bytes().to_vec()),
             Self::LootMoney => (0x015e, vec![]),

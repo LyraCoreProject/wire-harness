@@ -2106,6 +2106,24 @@ pub(crate) fn compare_with_rules(
             Some(ClientPacket::GameobjUse {
                 target: Target::Fixture(id),
             }) => (id, 169),
+            // An accepted bind names the innkeeper in SMSG_PLAYERBOUND; a refused one is silent.
+            Some(ClientPacket::BinderActivate {
+                target: Target::Fixture(id),
+            }) => {
+                let replies = if let Some(actor) = step.character.as_deref() {
+                    &step
+                        .checkpoint
+                        .for_character(actor)
+                        .context("binder actor checkpoint")?
+                        .replies
+                } else {
+                    &step.checkpoint.replies
+                };
+                if !replies.contains(&344) {
+                    continue;
+                }
+                (id, 344)
+            }
             Some(ClientPacket::Loot {
                 target: Target::Fixture(id),
             }) => (id, 352),
