@@ -758,6 +758,75 @@ fn verify_gameobject_fixtures(
     Ok(())
 }
 
+/// Whether `observation` is a pet bar that names a pet, and which one.
+fn pet_bar_guid(observation: &Observation) -> Option<u64> {
+    use wire_client::decode::Field;
+    match (
+        observation.packet.opcode,
+        observation.packet.fields.get("guid"),
+    ) {
+        (0x0179, Some(Field::Guid(guid))) if *guid != 0 => Some(*guid),
+        _ => None,
+    }
+}
+
+/// Whether `observation` is a CREATE of `guid` as a creature of `entry`.
+fn pet_created(observation: &Observation, guid: u64, entry: u32) -> bool {
+    use wire_client::decode::Field;
+    let Some(Field::List(objects)) = observation.packet.fields.get("objects") else {
+        return false;
+    };
+    objects.iter().any(|object| {
+        let Field::Object(object) = object else {
+            return false;
+        };
+        object.get("guid") == Some(&Field::Guid(guid))
+            && matches!(object.get("kind"), Some(Field::Unsigned(2 | 3)))
+            && matches!(object.get("values"), Some(Field::Object(values))
+                if values.get("field_3") == Some(&Field::Unsigned(u64::from(entry))))
+    })
+}
+
+/// The final login shows the Character its pet fixture: its CREATE and its pet bar.
+fn verify_pet_fixture(prepared: &mut PreparedClient, fixtures: &[FixtureVerb]) -> Result<()> {
+    let Some(entry) = fixtures.iter().find_map(|fixture| match fixture {
+        FixtureVerb::Pet { entry } => Some(*entry),
+        _ => None,
+    }) else {
+        return Ok(());
+    };
+    prepared
+        .client
+        .set_recv_timeout(Duration::from_millis(100))?;
+    let deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+        if let Some(pet) = prepared.opening.iter().find_map(pet_bar_guid) {
+            if prepared
+                .opening
+                .iter()
+                .any(|observation| pet_created(observation, pet, entry))
+            {
+                return Ok(());
+            }
+        }
+        ensure!(
+            Instant::now() < deadline,
+            "pet fixture missing from final login"
+        );
+        match prepared.client.recv_raw() {
+            Ok((opcode, body)) => {
+                ensure!(
+                    prepared.opening.len() < 4096,
+                    "pet fixture verification exceeded 4096 frames"
+                );
+                prepared.opening.push(Observation::opening(opcode, &body));
+            }
+            Err(error) if wire_client::is_read_timeout(&error) => (),
+            Err(error) => return Err(error),
+        }
+    }
+}
+
 fn new_creature(
     client: &mut WireClient,
     before: &[u64],

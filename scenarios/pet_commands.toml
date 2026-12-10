@@ -1,0 +1,84 @@
+schema_version = 3
+id = "pet_commands"
+behavior = "pet_commands"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "per_object_fields"
+reason = "Compare every update field of every object, each field in its own order. vmangos puts their updates in one packet or in two."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Petorder"
+race = "dwarf"
+class = "hunter"
+level = 60
+at = { map = 1, x = 15600.0, y = 14400.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "pet"
+entry = 299
+
+[[fixtures]]
+verb = "creature"
+id = "totem"
+entry = 13838
+offset = 30.0
+
+[[steps]]
+id = "attack_owner"
+send = { opcode = "CMSG_PET_ACTION", target = "character", data = 117440514 }
+[steps.checkpoint]
+window_ms = 500
+replies = [710]
+expect = [
+  { opcode = 710, path = ["result"], value = { type = "unsigned", value = 3 }, count = 1 },
+]
+
+[[steps]]
+id = "attack"
+send = { opcode = "CMSG_PET_ACTION", target = { fixture = "totem" }, data = 117440514 }
+[steps.checkpoint]
+window_ms = 400
+replies = [316, 323, 316]
+broadcasts = [{ opcode = 169, stream = "values" }, { opcode = 221, stream = "movement" }, { opcode = 766, stream = "run_speed" }, { opcode = 768, stream = "swim_speed" }, { opcode = 769, stream = "walk_speed" }]
+expect = [
+  { opcode = 316, path = ["reaction"], value = { type = "unsigned", value = 2 }, count = 2 },
+]
+
+[[steps]]
+id = "follow"
+send = { opcode = "CMSG_PET_ACTION", data = 117440513 }
+[steps.checkpoint]
+window_ms = 600
+replies = [324]
+broadcasts = [{ opcode = 169, stream = "values" }, { opcode = 766, stream = "run_speed" }, { opcode = 768, stream = "swim_speed" }, { opcode = 769, stream = "walk_speed" }]
+expect = [
+  { opcode = 324, path = ["dead"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[rules.identities]]
+name = "pet_target_word"
+reason = "The pet's target repeats the totem's server-assigned GUID word; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_16"]
+
+[[rules.identities]]
+name = "spline_identity"
+reason = "Spline ids are a server-local sequence, not elapsed time; require a bijection. Identity consistency is unchecked: single sample."
+opcode = 221
+path = ["spline_id"]
+
+[[rules.unexpected_packets]]
+name = "interrupted_run_path"
+reason = "Follow stops a pet in mid run, so where it turns back depends on when the order arrives. The path of that run is not compared; the attack stop is."
+checkpoint = "follow"
+opcode = 221
