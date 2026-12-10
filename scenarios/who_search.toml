@@ -1,0 +1,51 @@
+schema_version = 4
+id = "who_search"
+behavior = "who_search"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# A who search by name that finds the other Character, then one that finds nobody. The name
+# filter keeps every other online Character out of the reply.
+[[characters]]
+id = "searcher"
+fixtures = [{ verb = "character", name = "Seeker", race = "human", class = "warrior", level = 1, at = { map = 1, x = 15700.0, y = 14700.0, z = 500.0, orientation = 0.0 } }]
+
+[[characters]]
+id = "sought"
+fixtures = [{ verb = "character", name = "Sought", race = "human", class = "warrior", level = 10, at = { map = 1, x = 15705.0, y = 14700.0, z = 500.0, orientation = 0.0 } }]
+
+# A part of the name matches, in any case.
+[[steps]]
+id = "by_name"
+character = "searcher"
+send = { opcode = "CMSG_WHO", name = "ought" }
+
+[steps.checkpoint]
+window_ms = 2000
+
+[[steps.checkpoint.characters]]
+character = "searcher"
+replies = [99]
+
+[[steps.checkpoint.characters]]
+character = "sought"
+
+[[steps]]
+id = "no_match"
+character = "searcher"
+send = { opcode = "CMSG_WHO", name = "nobodyhere" }
+
+[steps.checkpoint]
+window_ms = 2000
+
+[[steps.checkpoint.characters]]
+character = "searcher"
+replies = [99]
+
+[[steps.checkpoint.characters]]
+character = "sought"

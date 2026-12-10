@@ -1,0 +1,194 @@
+schema_version = 4
+id = "friends_and_ignores"
+behavior = "friends_and_ignores"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Add, refuse, list and remove a friend and an ignored Character. CMSG_FRIEND_LIST answers with
+# the friend list alone: vmangos sends the ignore list only at login.
+[[characters]]
+id = "owner"
+fixtures = [{ verb = "character", name = "Friender", race = "human", class = "warrior", level = 1, at = { map = 1, x = 15800.0, y = 14700.0, z = 500.0, orientation = 0.0 } }]
+
+[[characters]]
+id = "other"
+fixtures = [{ verb = "character", name = "Friendly", race = "human", class = "warrior", level = 1, at = { map = 1, x = 15805.0, y = 14700.0, z = 500.0, orientation = 0.0 } }]
+
+[[steps]]
+id = "empty_lists"
+character = "owner"
+send = { opcode = "CMSG_FRIEND_LIST" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+replies = [103]
+
+[[steps.checkpoint.characters]]
+character = "other"
+
+[[steps]]
+id = "add_friend"
+character = "owner"
+send = { opcode = "CMSG_ADD_FRIEND", name = "friendly" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+replies = [104]
+expect = [
+  { opcode = 104, path = ["result"], value = { type = "unsigned", value = 6 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "other"
+
+# Refusals: already a friend, then the Character itself.
+[[steps]]
+id = "add_again"
+character = "owner"
+send = { opcode = "CMSG_ADD_FRIEND", name = "Friendly" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+replies = [104]
+expect = [
+  { opcode = 104, path = ["result"], value = { type = "unsigned", value = 8 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "other"
+
+[[steps]]
+id = "add_self"
+character = "owner"
+send = { opcode = "CMSG_ADD_FRIEND", name = "Friender" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+replies = [104]
+expect = [
+  { opcode = 104, path = ["result"], value = { type = "unsigned", value = 9 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "other"
+
+# vmangos sends nothing for a name no Character has.
+[[steps]]
+id = "add_unknown"
+character = "owner"
+send = { opcode = "CMSG_ADD_FRIEND", name = "Nobodyhere" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+
+[[steps.checkpoint.characters]]
+character = "other"
+
+[[steps]]
+id = "with_friend"
+character = "owner"
+send = { opcode = "CMSG_FRIEND_LIST" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+replies = [103]
+
+[[steps.checkpoint.characters]]
+character = "other"
+
+[[steps]]
+id = "remove_friend"
+character = "owner"
+send = { opcode = "CMSG_DEL_FRIEND", target = { named_character = "other" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+replies = [104]
+expect = [
+  { opcode = 104, path = ["result"], value = { type = "unsigned", value = 5 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "other"
+
+[[steps]]
+id = "add_ignore"
+character = "owner"
+send = { opcode = "CMSG_ADD_IGNORE", name = "Friendly" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+replies = [104]
+expect = [
+  { opcode = 104, path = ["result"], value = { type = "unsigned", value = 15 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "other"
+
+# The server still delivers an ignored Character's whisper; the client drops it.
+[[steps]]
+id = "ignored_whisper"
+character = "other"
+send = { opcode = "CMSG_MESSAGECHAT", chat_type = 6, language = 7, to = "friender", message = "psst" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+broadcasts = [{ opcode = 150, stream = "chat" }]
+expect = [
+  { opcode = 150, path = ["kind"], value = { type = "unsigned", value = 6 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "other"
+replies = [150]
+
+[[steps]]
+id = "remove_ignore"
+character = "owner"
+send = { opcode = "CMSG_DEL_IGNORE", target = { named_character = "other" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "owner"
+replies = [104]
+expect = [
+  { opcode = 104, path = ["result"], value = { type = "unsigned", value = 16 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "other"

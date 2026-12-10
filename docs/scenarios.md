@@ -71,6 +71,18 @@ The same runner accepts a virtual-clock `MultiTransport`; `receive` advances tha
 when it has no packet. A core tier 1 Transport can use one fixture connection per Character and
 route each delivery instruction to the recipient's stream.
 
+### Social requests
+
+Chat (`CMSG_MESSAGECHAT`, `CMSG_CHAT_IGNORED`, both emote requests), `CMSG_WHO`, the friend and
+ignore requests, the Chat Channel requests, `CMSG_INSPECT` and the duel answers are typed. Request
+strings hold 1 through 64 bytes on one line, and chat text cannot start with `.` or `!`, which the
+Reference Server reads as a command. `CMSG_DUEL_ACCEPTED` and `CMSG_DUEL_CANCELLED` take no
+argument: the runner names the flag of the last `SMSG_DUEL_REQUESTED` the acting Character received.
+
+Several of these requests answer with different packets, or with none, so they need no `expect`
+assertion: the checkpoint's exact reply list and its broadcasts state the outcome. A Refusal that
+vmangos does not answer is a checkpoint that declares nothing.
+
 ## Generated variants
 
 Keep the base TOML and Golden Trace unchanged. A companion `variants/<base-id>.toml` declares

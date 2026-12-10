@@ -1,0 +1,209 @@
+schema_version = 4
+id = "channel_settings"
+behavior = "channel_settings"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# A custom Chat Channel's password, owner and announcements. A member without the role is
+# refused first, and ownership moves on when the owner leaves.
+[[characters]]
+id = "founder"
+fixtures = [{ verb = "character", name = "Owneria", race = "human", class = "warrior", level = 1, at = { map = 1, x = 16000.0, y = 14700.0, z = 500.0, orientation = 0.0 } }]
+
+[[characters]]
+id = "member"
+fixtures = [{ verb = "character", name = "Memberia", race = "human", class = "warrior", level = 1, at = { map = 1, x = 16005.0, y = 14700.0, z = 500.0, orientation = 0.0 } }]
+
+[[steps]]
+id = "founder_joins"
+character = "founder"
+send = { opcode = "CMSG_JOIN_CHANNEL", channel = "Wiresettings" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "founder"
+replies = [153, 153]
+expect = [
+  { opcode = 153, path = ["notice"], value = { type = "unsigned", value = 2 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "member"
+
+[[steps]]
+id = "member_joins"
+character = "member"
+send = { opcode = "CMSG_JOIN_CHANNEL", channel = "Wiresettings" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "founder"
+broadcasts = [{ opcode = 153, stream = "channel" }]
+expect = [
+  { opcode = 153, path = ["notice"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "member"
+replies = [153]
+
+# Refusal: only a moderator sets the password.
+[[steps]]
+id = "password_refused"
+character = "member"
+send = { opcode = "CMSG_CHANNEL_PASSWORD", channel = "Wiresettings", password = "sesame" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "founder"
+
+[[steps.checkpoint.characters]]
+character = "member"
+replies = [153]
+expect = [
+  { opcode = 153, path = ["notice"], value = { type = "unsigned", value = 6 }, count = 1 },
+]
+
+[[steps]]
+id = "password"
+character = "founder"
+send = { opcode = "CMSG_CHANNEL_PASSWORD", channel = "Wiresettings", password = "sesame" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "founder"
+replies = [153]
+
+[[steps.checkpoint.characters]]
+character = "member"
+broadcasts = [{ opcode = 153, stream = "channel" }]
+expect = [
+  { opcode = 153, path = ["notice"], value = { type = "unsigned", value = 7 }, count = 1 },
+]
+
+# Refusal: only the owner hands the channel over.
+[[steps]]
+id = "set_owner_refused"
+character = "member"
+send = { opcode = "CMSG_CHANNEL_SET_OWNER", channel = "Wiresettings", name = "Memberia" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "founder"
+
+[[steps.checkpoint.characters]]
+character = "member"
+replies = [153]
+expect = [
+  { opcode = 153, path = ["notice"], value = { type = "unsigned", value = 10 }, count = 1 },
+]
+
+[[steps]]
+id = "set_owner"
+character = "founder"
+send = { opcode = "CMSG_CHANNEL_SET_OWNER", channel = "Wiresettings", name = "Memberia" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "founder"
+replies = [153, 153]
+
+[[steps.checkpoint.characters]]
+character = "member"
+broadcasts = [{ opcode = 153, stream = "channel" }]
+expect = [
+  { opcode = 153, path = ["notice"], value = { type = "unsigned", value = 12 }, count = 1 },
+  { opcode = 153, path = ["notice"], value = { type = "unsigned", value = 8 }, count = 1 },
+]
+
+[[steps]]
+id = "ask_owner"
+character = "founder"
+send = { opcode = "CMSG_CHANNEL_OWNER", channel = "Wiresettings" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "founder"
+replies = [153]
+expect = [
+  { opcode = 153, path = ["notice"], value = { type = "unsigned", value = 11 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "member"
+
+[[steps]]
+id = "announcements_off"
+character = "member"
+send = { opcode = "CMSG_CHANNEL_ANNOUNCEMENTS", channel = "Wiresettings" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "founder"
+broadcasts = [{ opcode = 153, stream = "channel" }]
+expect = [
+  { opcode = 153, path = ["notice"], value = { type = "unsigned", value = 14 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "member"
+replies = [153]
+
+# With announcements off nobody hears the departure, but the new owner is announced.
+[[steps]]
+id = "owner_leaves"
+character = "member"
+send = { opcode = "CMSG_LEAVE_CHANNEL", channel = "Wiresettings" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "founder"
+broadcasts = [{ opcode = 153, stream = "channel" }]
+expect = [
+  { opcode = 153, path = ["notice"], value = { type = "unsigned", value = 8 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "member"
+replies = [153]
+
+[[steps]]
+id = "founder_leaves"
+character = "founder"
+send = { opcode = "CMSG_LEAVE_CHANNEL", channel = "Wiresettings" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "founder"
+replies = [153]
+expect = [
+  { opcode = 153, path = ["notice"], value = { type = "unsigned", value = 3 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "member"
