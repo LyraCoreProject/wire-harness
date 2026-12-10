@@ -147,6 +147,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/creature_controls.json"),
     },
     Entry {
+        id: "death_and_resurrection",
+        scenario: include_str!("../scenarios/death_and_resurrection.toml"),
+        trace: include_str!("../traces/death_and_resurrection.json"),
+    },
+    Entry {
         id: "debug_motion_controls",
         scenario: include_str!("../scenarios/debug_motion_controls.toml"),
         trace: include_str!("../traces/debug_motion_controls.json"),
@@ -387,9 +392,19 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/quest_offers.json"),
     },
     Entry {
+        id: "quest_progress",
+        scenario: include_str!("../scenarios/quest_progress.toml"),
+        trace: include_str!("../traces/quest_progress.json"),
+    },
+    Entry {
         id: "quest_reward",
         scenario: include_str!("../scenarios/quest_reward.toml"),
         trace: include_str!("../traces/quest_reward.json"),
+    },
+    Entry {
+        id: "quest_sharing",
+        scenario: include_str!("../scenarios/quest_sharing.toml"),
+        trace: include_str!("../traces/quest_sharing.json"),
     },
     Entry {
         id: "raid_management",
@@ -400,6 +415,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "readable_pages",
         scenario: include_str!("../scenarios/readable_pages.toml"),
         trace: include_str!("../traces/readable_pages.json"),
+    },
+    Entry {
+        id: "reputation_gain",
+        scenario: include_str!("../scenarios/reputation_gain.toml"),
+        trace: include_str!("../traces/reputation_gain.json"),
     },
     Entry {
         id: "skill_unlearning",
@@ -422,6 +442,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/spell_direct_damage_outcomes.json"),
     },
     Entry {
+        id: "spell_learning_links",
+        scenario: include_str!("../scenarios/spell_learning_links.toml"),
+        trace: include_str!("../traces/spell_learning_links.json"),
+    },
+    Entry {
         id: "stand_state",
         scenario: include_str!("../scenarios/stand_state.toml"),
         trace: include_str!("../traces/stand_state.json"),
@@ -430,6 +455,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "talent_learning",
         scenario: include_str!("../scenarios/talent_learning.toml"),
         trace: include_str!("../traces/talent_learning.json"),
+    },
+    Entry {
+        id: "taxi_chains",
+        scenario: include_str!("../scenarios/taxi_chains.toml"),
+        trace: include_str!("../traces/taxi_chains.json"),
     },
     Entry {
         id: "taxi_node_controls",
@@ -527,6 +557,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "world_entry",
         scenario: include_str!("../scenarios/world_entry.toml"),
         trace: include_str!("../traces/world_entry.json"),
+    },
+    Entry {
+        id: "world_loot",
+        scenario: include_str!("../scenarios/world_loot.toml"),
+        trace: include_str!("../traces/world_loot.json"),
     },
     Entry {
         id: "world_queries",

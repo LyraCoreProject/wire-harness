@@ -1,0 +1,218 @@
+# Two grouped Tauren stand together. The one holding The Forgotten Pools (870) shares it: the
+# other declines, is offered it again and accepts, and a third push is refused because they
+# already have the quest.
+schema_version = 4
+id = "quest_sharing"
+behavior = "quest_sharing"
+
+[opening]
+window_ms = 3000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "The Behavior is what the two Characters learn from each other and about their own quest logs. Which Character a tick names first varies between recordings."
+all_objects = true
+unordered_characters = true
+exclude_transports = true
+packets = []
+
+[[characters]]
+id = "sharer"
+fixtures = [
+    { verb = "character", name = "Questsharer", race = "tauren", class = "warrior", level = 20, at = { map = 1, x = 16100.0, y = 13700.0, z = 500.0, orientation = 0.0 } },
+    { verb = "quest", entry = 870, state = "incomplete" },
+]
+
+[[characters]]
+id = "fellow"
+fixtures = [
+    { verb = "character", name = "Questfellow", race = "tauren", class = "warrior", level = 20, at = { map = 1, x = 16102.0, y = 13700.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[steps]]
+id = "invite"
+character = "sharer"
+send = { opcode = "CMSG_GROUP_INVITE", name = "Questfellow" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "sharer"
+replies = [127]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 127
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "fellow"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 111, stream = "invite" }]
+
+[[steps]]
+id = "join"
+character = "fellow"
+send = { opcode = "CMSG_GROUP_ACCEPT" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "sharer"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "fellow"
+replies = [125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps]]
+id = "push"
+character = "sharer"
+send = { opcode = "CMSG_PUSHQUESTTOPARTY", entry = 870 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "sharer"
+replies = [630]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 630
+path = ["message"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "fellow"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 392, stream = "quest" }]
+
+[[steps]]
+id = "decline"
+character = "fellow"
+send = { opcode = "MSG_QUEST_PUSH_RESULT", target = { named_character = "sharer" }, message = 3 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "sharer"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 630, stream = "quest" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 630
+path = ["message"]
+value = { type = "unsigned", value = 3 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "fellow"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "push_again"
+character = "sharer"
+send = { opcode = "CMSG_PUSHQUESTTOPARTY", entry = 870 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "sharer"
+replies = [630]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 630
+path = ["message"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "fellow"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 392, stream = "quest" }]
+
+[[steps]]
+id = "accept"
+character = "fellow"
+send = { opcode = "CMSG_QUESTGIVER_ACCEPT_QUEST", target = { named_character = "sharer" }, entry = 870 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "sharer"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 630, stream = "quest" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 630
+path = ["message"]
+value = { type = "unsigned", value = 2 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "fellow"
+replies = [382]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "already_have"
+character = "sharer"
+send = { opcode = "CMSG_PUSHQUESTTOPARTY", entry = 870 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "sharer"
+replies = [630, 630]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 630
+path = ["message"]
+value = { type = "unsigned", value = 7 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "fellow"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[rules.data_fields]]
+name = "world_text_392_title"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 392
+path = ["title"]
+
+[[rules.data_fields]]
+name = "world_text_392_details"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 392
+path = ["details"]
+
+[[rules.data_fields]]
+name = "world_text_392_objectives"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 392
+path = ["objectives"]

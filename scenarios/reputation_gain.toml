@@ -1,0 +1,90 @@
+# A level 30 dwarf turns in two Stormwind quests that need nothing more: Encroaching Gnolls (244,
+# quest level 16), whose reputation the level gap lowers, then The Doomed Fleet (270, quest
+# level 29), which pays in full. Neither has a spillover mask bit. A dwarf has no reputation
+# bonus, so both gains are whole numbers; vmangos rounds a fraction up or down at random.
+schema_version = 3
+id = "reputation_gain"
+behavior = "reputation_gain"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "character_reputation_gain"
+reason = "Compare every Character field; nearby creatures are independent of reputation."
+exclude_transports = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Repearner"
+race = "dwarf"
+class = "warrior"
+level = 30
+at = { map = 1, x = 15700.0, y = 16600.0, z = 200.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "quest"
+entry = 244
+state = "complete"
+
+[[fixtures]]
+verb = "quest"
+entry = 270
+state = "complete"
+
+[[fixtures]]
+verb = "creature"
+id = "gnoll_ender"
+entry = 1070
+offset = 2.0
+
+[[fixtures]]
+verb = "creature"
+id = "fleet_ender"
+entry = 1217
+offset = -2.0
+
+[[steps]]
+id = "below_level"
+send = { opcode = "CMSG_QUESTGIVER_CHOOSE_REWARD", target = { fixture = "gnoll_ender" }, entry = 244, choice = 0 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [292, 464, 401, 392]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 401, path = ["entry"], value = { type = "unsigned", value = 244 }, count = 1 },
+]
+
+[[steps]]
+id = "at_level"
+send = { opcode = "CMSG_QUESTGIVER_CHOOSE_REWARD", target = { fixture = "fleet_ender" }, entry = 270, choice = 0 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [292, 464, 401, 392]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 401, path = ["entry"], value = { type = "unsigned", value = 270 }, count = 1 },
+]
+
+[[rules.data_fields]]
+name = "world_text_392_title"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 392
+path = ["title"]
+
+[[rules.data_fields]]
+name = "world_text_392_details"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 392
+path = ["details"]
+
+[[rules.data_fields]]
+name = "world_text_392_objectives"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 392
+path = ["objectives"]
