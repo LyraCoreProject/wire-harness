@@ -1,0 +1,425 @@
+# One Character posts to another. Three sends are refused; a letter arrives at once, is made into
+# an item, read and returned; money posted with a letter is not delivered inside the recording.
+schema_version = 4
+id = "mail_delivery"
+behavior = "mail_delivery"
+
+[opening]
+window_ms = 3000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "The Behavior is what the scenario Characters learn about each other and their own objects. Which Character a tick names first varies between recordings."
+all_objects = true
+unordered_characters = true
+exclude_transports = true
+packets = []
+
+[[rules.identities]]
+name = "listed_mail_id"
+reason = "The server numbers mails and letter texts as it makes them. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 571
+path = ["mails", "0", "id"]
+
+[[rules.identities]]
+name = "listed_text_id"
+reason = "The server numbers mails and letter texts as it makes them. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 571
+path = ["mails", "0", "text_id"]
+
+[[rules.identities]]
+name = "result_mail_id"
+reason = "The server numbers mails and letter texts as it makes them. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 569
+path = ["mail"]
+
+[[rules.tolerances]]
+name = "mail_days_left"
+reason = "The days left count down in whole seconds from the send, so they depend on when the list was read."
+opcode = 571
+path = ["mails", "0", "days_left"]
+tolerance = 0.00005
+
+[[rules.identities]]
+name = "text_reply_id"
+reason = "The server numbers mails and letter texts as it makes them. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 580
+path = ["text_id"]
+
+[[rules.identities]]
+name = "letter_guid_word"
+reason = "The letter item repeats GUID words and a text id that the server assigns. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "letter_owner_word"
+reason = "The letter item repeats GUID words and a text id that the server assigns. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
+
+[[rules.identities]]
+name = "letter_container_word"
+reason = "The letter item repeats GUID words and a text id that the server assigns. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_8"]
+
+[[rules.identities]]
+name = "letter_creator_word"
+reason = "The letter item repeats GUID words and a text id that the server assigns. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_10"]
+
+[[rules.identities]]
+name = "letter_text_word"
+reason = "The letter item repeats GUID words and a text id that the server assigns. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_45"]
+
+[[rules.identities]]
+name = "backpack_slot_word"
+reason = "The letter item repeats GUID words and a text id that the server assigns. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_536"]
+
+[[characters]]
+id = "first"
+fixtures = [
+    { verb = "character", name = "Posterone", race = "human", class = "warrior", level = 1, at = { map = 1, x = 14600.0, y = 11000.0, z = 500.0, orientation = 0.0 } },
+    { verb = "money", copper = 1000 },
+    { verb = "gameobject", id = "box", entry = 142075, offset = -2.0 },
+]
+
+[[characters]]
+id = "second"
+fixtures = [
+    { verb = "character", name = "Postertwo", race = "human", class = "warrior", level = 1, at = { map = 1, x = 14602.0, y = 11000.0, z = 500.0, orientation = 0.0 } },
+    { verb = "gameobject", id = "otherbox", entry = 142089, offset = 2.0 },
+]
+
+# Refusals: an unknown receiver, oneself, and more money than the sender holds.
+[[steps]]
+id = "unknown_receiver"
+character = "first"
+send = { opcode = "CMSG_SEND_MAIL", target = { fixture = "box" }, receiver = "Nobody", subject = "Lost", body = "Kept for the post", money = 0 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "first"
+replies = [569]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["action"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["error"]
+value = { type = "unsigned", value = 4 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "to_self"
+character = "first"
+send = { opcode = "CMSG_SEND_MAIL", target = { fixture = "box" }, receiver = "Posterone", subject = "Mine", body = "Kept for the post", money = 0 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "first"
+replies = [569]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["action"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["error"]
+value = { type = "unsigned", value = 2 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "too_much_money"
+character = "first"
+send = { opcode = "CMSG_SEND_MAIL", target = { fixture = "box" }, receiver = "Postertwo", subject = "Riches", body = "Kept for the post", money = 5000 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "first"
+replies = [569]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["action"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["error"]
+value = { type = "unsigned", value = 3 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+# Text alone is delivered at once.
+[[steps]]
+id = "send_letter"
+character = "first"
+send = { opcode = "CMSG_SEND_MAIL", target = { fixture = "box" }, receiver = "Postertwo", subject = "Letter", body = "Kept for the post", money = 0 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "first"
+replies = [569]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["action"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["error"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 645, stream = "arrival" }]
+
+[[steps]]
+id = "list_received"
+character = "second"
+send = { opcode = "CMSG_GET_MAIL_LIST", target = { fixture = "otherbox" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "first"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [571]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 571
+path = ["mail_count"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+# The body becomes a letter item in the bags.
+[[steps]]
+id = "keep_text"
+character = "second"
+send = { opcode = "CMSG_MAIL_CREATE_TEXT_ITEM", target = { fixture = "otherbox" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "first"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [569]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["action"]
+value = { type = "unsigned", value = 5 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["error"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps]]
+id = "read_text"
+character = "second"
+send = { opcode = "CMSG_ITEM_TEXT_QUERY" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "first"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [580]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "send_back"
+character = "second"
+send = { opcode = "CMSG_MAIL_RETURN_TO_SENDER", target = { fixture = "otherbox" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "first"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 645, stream = "arrival" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [569]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["action"]
+value = { type = "unsigned", value = 3 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["error"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps]]
+id = "list_returned"
+character = "first"
+send = { opcode = "CMSG_GET_MAIL_LIST", target = { fixture = "box" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "first"
+replies = [571]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 571
+path = ["mail_count"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+# Money or an item is held back for an hour, so the receiver is not told and lists nothing.
+[[steps]]
+id = "send_money"
+character = "first"
+send = { opcode = "CMSG_SEND_MAIL", target = { fixture = "box" }, receiver = "Postertwo", subject = "Coins", body = "Kept for the post", money = 100 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "first"
+replies = [569]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["action"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["error"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "list_held"
+character = "second"
+send = { opcode = "CMSG_GET_MAIL_LIST", target = { fixture = "otherbox" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "first"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [571]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 571
+path = ["mail_count"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+# Refusal: there is no delivered mail to take money from.
+[[steps]]
+id = "take_nothing"
+character = "second"
+send = { opcode = "CMSG_MAIL_TAKE_MONEY", target = { fixture = "otherbox" }, mail_id = 0 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "first"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [569]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["action"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 569
+path = ["error"]
+value = { type = "unsigned", value = 6 }
+count = 1

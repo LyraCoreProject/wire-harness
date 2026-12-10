@@ -1,0 +1,427 @@
+# Three Characters form a party, which the leader turns into a raid. The leader moves and swaps
+# subgroups and names an assistant, who marks a target. A ready check is started and answered, the
+# raid lockouts are listed and the members leave. A member's conversion and ready check are
+# refused without a word.
+schema_version = 4
+id = "raid_management"
+behavior = "raid_management"
+
+[opening]
+window_ms = 3000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "The Behavior is what the scenario Characters learn about each other and their own objects. Which Character a tick names first varies between recordings."
+all_objects = true
+unordered_characters = true
+exclude_transports = true
+packets = []
+
+[[characters]]
+id = "lead"
+fixtures = [
+    { verb = "character", name = "Raidlead", race = "human", class = "warrior", level = 1, at = { map = 1, x = 15200.0, y = 11000.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "second"
+fixtures = [
+    { verb = "character", name = "Raidtwo", race = "human", class = "warrior", level = 1, at = { map = 1, x = 15202.0, y = 11000.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "third"
+fixtures = [
+    { verb = "character", name = "Raidthree", race = "human", class = "warrior", level = 1, at = { map = 1, x = 15204.0, y = 11000.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[steps]]
+id = "invite_second"
+character = "lead"
+send = { opcode = "CMSG_GROUP_INVITE", name = "Raidtwo" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [127]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 127
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 111, stream = "invite" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps]]
+id = "accept_second"
+character = "second"
+send = { opcode = "CMSG_GROUP_ACCEPT" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps]]
+id = "invite_third"
+character = "lead"
+send = { opcode = "CMSG_GROUP_INVITE", name = "Raidthree" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [127]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 127
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 111, stream = "invite" }]
+
+[[steps]]
+id = "accept_third"
+character = "third"
+send = { opcode = "CMSG_GROUP_ACCEPT" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+replies = [125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+# Refusal: only the leader converts, and the server says nothing.
+[[steps]]
+id = "convert_by_member"
+character = "second"
+send = { opcode = "CMSG_GROUP_RAID_CONVERT" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "convert"
+character = "lead"
+send = { opcode = "CMSG_GROUP_RAID_CONVERT" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [127, 125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 127
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps]]
+id = "move_third"
+character = "lead"
+send = { opcode = "CMSG_GROUP_CHANGE_SUB_GROUP", name = "Raidthree", subgroup = 1 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps]]
+id = "swap"
+character = "lead"
+send = { opcode = "CMSG_GROUP_SWAP_SUB_GROUP", name = "Raidthree", other = "Raidtwo" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps]]
+id = "assistant"
+character = "lead"
+send = { opcode = "CMSG_GROUP_ASSISTANT_LEADER", target = { named_character = "second" }, assistant = true }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+# An assistant marks a target for the whole raid.
+[[steps]]
+id = "mark"
+character = "second"
+send = { opcode = "MSG_RAID_TARGET_UPDATE", icon = 0, target = { named_character = "third" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 801, stream = "raid_target" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [801]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 801, stream = "raid_target" }]
+
+[[steps]]
+id = "list_marks"
+character = "third"
+send = { opcode = "MSG_RAID_TARGET_UPDATE", icon = 255 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+replies = [801]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "ready_check"
+character = "lead"
+send = { opcode = "MSG_RAID_READY_CHECK" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [802]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 802, stream = "ready_check" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 802, stream = "ready_check" }]
+
+[[steps]]
+id = "ready_answer"
+character = "third"
+send = { opcode = "MSG_RAID_READY_CHECK", state = 1 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 802, stream = "ready_check" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 802
+path = ["state"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+# Refusal: a plain member starts no ready check.
+[[steps]]
+id = "ready_check_by_member"
+character = "third"
+send = { opcode = "MSG_RAID_READY_CHECK" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "raid_info"
+character = "third"
+send = { opcode = "CMSG_REQUEST_RAID_INFO" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+replies = [716]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 716
+path = ["instance_count"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps]]
+id = "third_leaves"
+character = "third"
+send = { opcode = "CMSG_GROUP_DISBAND" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+replies = [127, 125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "second_leaves"
+character = "second"
+send = { opcode = "CMSG_GROUP_DISBAND" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [127, 125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]

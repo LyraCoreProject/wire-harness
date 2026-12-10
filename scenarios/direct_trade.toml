@@ -1,0 +1,391 @@
+# Two Characters trade. A trade with oneself is refused as BUSY. The target declines once as busy,
+# then opens the window; one side offers an item and money, the other money. One side accepts,
+# takes the accept back and accepts again, and the second accept completes the trade.
+schema_version = 4
+id = "direct_trade"
+behavior = "direct_trade"
+
+[opening]
+window_ms = 3000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "The Behavior is what the scenario Characters learn about each other and their own objects. Which Character a tick names first varies between recordings."
+all_objects = true
+unordered_characters = true
+exclude_transports = true
+packets = []
+
+[[rules.identities]]
+name = "traded_item_word"
+reason = "The traded stack and its owners carry GUID words that the server assigns per recording. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "traded_owner_word"
+reason = "The traded stack and its owners carry GUID words that the server assigns per recording. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
+
+[[rules.identities]]
+name = "traded_container_word"
+reason = "The traded stack and its owners carry GUID words that the server assigns per recording. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_8"]
+
+[[rules.identities]]
+name = "backpack_slot_word"
+reason = "The traded stack and its owners carry GUID words that the server assigns per recording. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_536"]
+
+[[characters]]
+id = "alice"
+fixtures = [
+    { verb = "character", name = "Tradeone", race = "human", class = "warrior", level = 1, at = { map = 1, x = 14000.0, y = 11000.0, z = 500.0, orientation = 0.0 } },
+    { verb = "money", copper = 500 },
+    { verb = "item", id = "linen", entry = 2589, count = 5 },
+]
+
+[[characters]]
+id = "bob"
+fixtures = [
+    { verb = "character", name = "Tradetwo", race = "human", class = "warrior", level = 1, at = { map = 1, x = 14002.0, y = 11000.0, z = 500.0, orientation = 0.0 } },
+    { verb = "money", copper = 200 },
+]
+
+# Refusal: a Character cannot trade itself, so only the requester hears BUSY.
+[[steps]]
+id = "trade_self"
+character = "alice"
+send = { opcode = "CMSG_INITIATE_TRADE", target = "character" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "alice"
+replies = [288]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 288
+path = ["status"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "bob"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+# Only the target is told, with the initiator's GUID.
+[[steps]]
+id = "initiate"
+character = "alice"
+send = { opcode = "CMSG_INITIATE_TRADE", target = { named_character = "bob" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "alice"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "bob"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 288, stream = "trade" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 288
+path = ["status"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps]]
+id = "busy"
+character = "bob"
+send = { opcode = "CMSG_BUSY_TRADE" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "alice"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 288, stream = "trade" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 288
+path = ["status"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "bob"
+replies = [288]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 288
+path = ["status"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps]]
+id = "initiate_again"
+character = "alice"
+send = { opcode = "CMSG_INITIATE_TRADE", target = { named_character = "bob" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "alice"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "bob"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 288, stream = "trade" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 288
+path = ["status"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps]]
+id = "begin"
+character = "bob"
+send = { opcode = "CMSG_BEGIN_TRADE" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "alice"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 288, stream = "trade" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 288
+path = ["status"]
+value = { type = "unsigned", value = 2 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "bob"
+replies = [288]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 288
+path = ["status"]
+value = { type = "unsigned", value = 2 }
+count = 1
+
+# A change takes both accept flags back and shows the partner the new offer.
+[[steps]]
+id = "offer_item"
+character = "alice"
+send = { opcode = "CMSG_SET_TRADE_ITEM", trade_slot = 0, bag = 255, slot = 25 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "alice"
+replies = [288]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 288
+path = ["status"]
+value = { type = "unsigned", value = 7 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "bob"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 288, stream = "trade" }, { opcode = 289, stream = "trade_window" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 288
+path = ["status"]
+value = { type = "unsigned", value = 7 }
+count = 2
+
+[[steps]]
+id = "offer_money"
+character = "alice"
+send = { opcode = "CMSG_SET_TRADE_GOLD", copper = 100 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "alice"
+replies = [288]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 288
+path = ["status"]
+value = { type = "unsigned", value = 7 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "bob"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 288, stream = "trade" }, { opcode = 289, stream = "trade_window" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 288
+path = ["status"]
+value = { type = "unsigned", value = 7 }
+count = 2
+
+[[steps.checkpoint.characters.expect]]
+opcode = 289
+path = ["money"]
+value = { type = "unsigned", value = 100 }
+count = 1
+
+[[steps]]
+id = "counter_offer"
+character = "bob"
+send = { opcode = "CMSG_SET_TRADE_GOLD", copper = 50 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "alice"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 288, stream = "trade" }, { opcode = 289, stream = "trade_window" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 288
+path = ["status"]
+value = { type = "unsigned", value = 7 }
+count = 2
+
+[[steps.checkpoint.characters.expect]]
+opcode = 289
+path = ["money"]
+value = { type = "unsigned", value = 50 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "bob"
+replies = [288]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 288
+path = ["status"]
+value = { type = "unsigned", value = 7 }
+count = 1
+
+# The server ignores an accept made in the same second as the last change, so the
+# previous window is longer than a second.
+[[steps]]
+id = "accept_first"
+character = "bob"
+send = { opcode = "CMSG_ACCEPT_TRADE" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "alice"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 288, stream = "trade" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 288
+path = ["status"]
+value = { type = "unsigned", value = 4 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "bob"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "unaccept"
+character = "bob"
+send = { opcode = "CMSG_UNACCEPT_TRADE" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "alice"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 288, stream = "trade" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 288
+path = ["status"]
+value = { type = "unsigned", value = 7 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "bob"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "accept_again"
+character = "bob"
+send = { opcode = "CMSG_ACCEPT_TRADE" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "alice"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 288, stream = "trade" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 288
+path = ["status"]
+value = { type = "unsigned", value = 4 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "bob"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+# The second accept moves the item and both amounts of money.
+[[steps]]
+id = "complete"
+character = "alice"
+send = { opcode = "CMSG_ACCEPT_TRADE" }
+
+[steps.checkpoint]
+window_ms = 2500
+
+[[steps.checkpoint.characters]]
+character = "alice"
+replies = [288]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 170, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 288
+path = ["status"]
+value = { type = "unsigned", value = 8 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "bob"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 288, stream = "trade" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 288
+path = ["status"]
+value = { type = "unsigned", value = 4 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 288
+path = ["status"]
+value = { type = "unsigned", value = 8 }
+count = 1

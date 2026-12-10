@@ -1,0 +1,285 @@
+# A Character joins a meeting stone's queue alone and leaves it. In a party, a member's join is
+# refused and the leader's join queues both until the leader leaves the queue.
+schema_version = 4
+id = "meeting_stone"
+behavior = "meeting_stone"
+
+[opening]
+window_ms = 3000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "The Behavior is what the scenario Characters learn about each other and their own objects. Which Character a tick names first varies between recordings."
+all_objects = true
+unordered_characters = true
+exclude_transports = true
+packets = []
+
+[[characters]]
+id = "lead"
+fixtures = [
+    { verb = "character", name = "Stonelead", race = "human", class = "warrior", level = 30, at = { map = 1, x = 15500.0, y = 11000.0, z = 500.0, orientation = 0.0 } },
+    { verb = "gameobject", id = "stone", entry = 178828, offset = -2.0 },
+]
+
+[[characters]]
+id = "second"
+fixtures = [
+    { verb = "character", name = "Stonetwo", race = "human", class = "warrior", level = 30, at = { map = 1, x = 15502.0, y = 11000.0, z = 500.0, orientation = 0.0 } },
+    { verb = "gameobject", id = "otherstone", entry = 178825, offset = 2.0 },
+]
+
+[[steps]]
+id = "join_alone"
+character = "lead"
+send = { opcode = "CMSG_MEETINGSTONE_JOIN", target = { fixture = "stone" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [661]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 661
+path = ["area"]
+value = { type = "unsigned", value = 719 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+# The info request restores only a queue saved at logout, so a Character queued alone is told it is
+# in no queue.
+[[steps]]
+id = "info_alone"
+character = "lead"
+send = { opcode = "CMSG_MEETINGSTONE_INFO" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [661]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 661
+path = ["area"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "leave_alone"
+character = "lead"
+send = { opcode = "CMSG_MEETINGSTONE_LEAVE" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [661]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 661
+path = ["area"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "invite"
+character = "lead"
+send = { opcode = "CMSG_GROUP_INVITE", name = "Stonetwo" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [127]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 127
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 111, stream = "invite" }]
+
+[[steps]]
+id = "accept"
+character = "second"
+send = { opcode = "CMSG_GROUP_ACCEPT" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+# Refusal: in a party only the leader joins.
+[[steps]]
+id = "member_joins"
+character = "second"
+send = { opcode = "CMSG_MEETINGSTONE_JOIN", target = { fixture = "otherstone" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [699]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "member_info"
+character = "second"
+send = { opcode = "CMSG_MEETINGSTONE_INFO" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [661]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 661
+path = ["area"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+# Every member learns that the party is queued.
+[[steps]]
+id = "join_party"
+character = "lead"
+send = { opcode = "CMSG_MEETINGSTONE_JOIN", target = { fixture = "stone" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [661]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 661
+path = ["area"]
+value = { type = "unsigned", value = 719 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 661, stream = "queue" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 661
+path = ["area"]
+value = { type = "unsigned", value = 719 }
+count = 1
+
+[[steps]]
+id = "queued_info"
+character = "second"
+send = { opcode = "CMSG_MEETINGSTONE_INFO" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [661]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 661
+path = ["area"]
+value = { type = "unsigned", value = 719 }
+count = 1
+
+[[steps]]
+id = "leave_party"
+character = "lead"
+send = { opcode = "CMSG_MEETINGSTONE_LEAVE" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [661]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 661
+path = ["area"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 661, stream = "queue" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 661
+path = ["area"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps]]
+id = "disband"
+character = "second"
+send = { opcode = "CMSG_GROUP_DISBAND" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [127, 125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
