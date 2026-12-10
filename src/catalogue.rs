@@ -62,6 +62,16 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/taxi_single_hop__reconnect.json"),
     },
     Entry {
+        id: "trainer_offers",
+        scenario: include_str!("../scenarios/trainer_offers.toml"),
+        trace: include_str!("../traces/trainer_offers.json"),
+    },
+    Entry {
+        id: "trainer_purchases",
+        scenario: include_str!("../scenarios/trainer_purchases.toml"),
+        trace: include_str!("../traces/trainer_purchases.json"),
+    },
+    Entry {
         id: "two_character_visibility",
         scenario: include_str!("../scenarios/two_character_visibility.toml"),
         trace: include_str!("../traces/two_character_visibility.json"),

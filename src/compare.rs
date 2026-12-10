@@ -2003,6 +2003,7 @@ pub(crate) fn compare_with_rules(
         }
     }
     for step in &scenario.steps {
+        let mut further_replies = Vec::new();
         let (id, opcode) = match &step.send {
             Some(ClientPacket::BankerActivate {
                 target: Target::Fixture(id),
@@ -2079,6 +2080,36 @@ pub(crate) fn compare_with_rules(
                 };
                 (id, *opcode)
             }
+            Some(
+                ClientPacket::TrainerList {
+                    target: Target::Fixture(id),
+                }
+                | ClientPacket::TrainerBuySpell {
+                    target: Target::Fixture(id),
+                    ..
+                },
+            ) => {
+                let replies = if let Some(actor) = step.character.as_deref() {
+                    &step
+                        .checkpoint
+                        .for_character(actor)
+                        .context("trainer actor checkpoint")?
+                        .replies
+                } else {
+                    &step.checkpoint.replies
+                };
+                // A trainer that refuses the Character's class answers with gossip, and a refused
+                // purchase adds the failure reply, so one step can hold two of the trainer's replies.
+                let mut bound = replies
+                    .iter()
+                    .copied()
+                    .filter(|opcode| matches!(opcode, 381 | 433 | 435 | 436));
+                let Some(opcode) = bound.next() else {
+                    continue;
+                };
+                further_replies.extend(bound);
+                (id, opcode)
+            }
             Some(ClientPacket::ListInventory {
                 target: Target::Fixture(id),
             }) => (id, 415),
@@ -2131,6 +2162,11 @@ pub(crate) fn compare_with_rules(
             &scenario.fixtures
         };
         let mut bindings = vec![(id, opcode, "guid")];
+        bindings.extend(
+            further_replies
+                .into_iter()
+                .map(|opcode| (id, opcode, "guid")),
+        );
         if let Some(ClientPacket::SellItem { item, .. }) = &step.send {
             if opcode == 417 {
                 bindings.push((item, opcode, "item"));

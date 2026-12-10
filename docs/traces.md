@@ -145,8 +145,9 @@ supply a replacement tolerance or random range to `compare`. General rule kinds 
   upper 16 bits, across the whole trace, including all
   schema 4 Character streams. Zero maps only
   to zero. A nonzero Character GUID in each header establishes the first pair; aligned fields
-  establish further mappings. A bank-open request targeting a creature fixture binds its reply GUID
-  to that fixture in opening packets, identified by its creature entry.
+  establish further mappings. A bank-open or trainer request targeting a creature fixture binds the
+  GUID of each of its trainer or bank replies to that fixture in opening packets, identified by its
+  creature entry.
 - `time_ms` fields use the scenario's inclusive `time_tolerance_ms` for comparable elapsed times.
 - `wall_clock_ms` fields, including `SMSG_QUERY_TIME_RESPONSE`, must be within the scenario's
   `wall_clock_tolerance_ms` of their own trace's `recorded_at_unix_ms`. Recordings on different days
