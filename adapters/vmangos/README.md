@@ -52,8 +52,9 @@ DOCKER
 ```
 
 The GM World Session applies the [Fixture Verbs](../../docs/scenarios.md#fixture-verbs).
-Its security level 5 is required for `.npc spawn add` and `.npc spawn delete` at the pinned revision;
-`.modify money` requires level 4. Corpse fixtures also use `.gm on`, `.freeze` and `.die`.
+Its security level 5 is required for `.npc spawn add`, `.npc spawn delete`, `.gobject add` and
+`.gobject delete` at the pinned revision; `.modify money` requires level 4.
+Corpse fixtures also use `.gm on`, `.freeze` and `.die`.
 The final login CREATE cannot show a corpse as lootable at this revision: `Map::Add` sends nearby
 objects before `HandlePlayerLogin` registers the Character with `ObjectAccessor`. The adapter
 therefore checks for health 0 and the tapped-by-player flag. Gameplay runs on the other Account throughout. The adapter reconnects the scenario Character and checks its

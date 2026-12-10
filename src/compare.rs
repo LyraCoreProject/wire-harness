@@ -730,6 +730,24 @@ fn opening_fixture_guid(trace: &Trace, character: Option<&str>, entry: u32) -> O
     matches.next().is_none().then_some(guid)
 }
 
+/// The GUIDs a reply names at `field`. An object update names each updated object, so an update
+/// in a gameobject use's checkpoint must touch only the used object.
+fn named_fixtures<'a>(packet: &'a RecordedPacket, field: &str) -> Vec<Option<&'a Field>> {
+    if packet.opcode != 0x00a9 {
+        return vec![packet.fields.get(field)];
+    }
+    match packet.fields.get("objects") {
+        Some(Field::List(objects)) => objects
+            .iter()
+            .map(|object| match object {
+                Field::Object(object) => object.get(field),
+                _ => None,
+            })
+            .collect(),
+        _ => vec![None],
+    }
+}
+
 fn opening_fixture_create(
     trace: &Trace,
     recipient: &str,
@@ -2008,6 +2026,10 @@ pub(crate) fn compare_with_rules(
             Some(ClientPacket::BankerActivate {
                 target: Target::Fixture(id),
             }) => (id, 440),
+            // A use answers with the used object's update; vmangos sends no reply opcode.
+            Some(ClientPacket::GameobjUse {
+                target: Target::Fixture(id),
+            }) => (id, 169),
             Some(ClientPacket::Loot {
                 target: Target::Fixture(id),
             }) => (id, 352),
@@ -2186,6 +2208,11 @@ pub(crate) fn compare_with_rules(
                         entry,
                         ..
                     }
+                    | FixtureVerb::Gameobject {
+                        id: fixture_id,
+                        entry,
+                        ..
+                    }
                     | FixtureVerb::Item {
                         id: fixture_id,
                         entry,
@@ -2218,14 +2245,16 @@ pub(crate) fn compare_with_rules(
                                 && packet.character.as_deref() == character
                                 && packet.opcode == opcode
                         }) {
-                            if packet.fields.get(field) != Some(&Field::Guid(guid)) {
-                                comparator.difference(
-                                    &location,
-                                    "fixture_guid",
-                                    "reply must name its bound fixture",
-                                    Some(&Field::Guid(guid)),
-                                    packet.fields.get(field),
-                                );
+                            for named in named_fixtures(packet, field) {
+                                if named != Some(&Field::Guid(guid)) {
+                                    comparator.difference(
+                                        &location,
+                                        "fixture_guid",
+                                        "reply must name its bound fixture",
+                                        Some(&Field::Guid(guid)),
+                                        named,
+                                    );
+                                }
                             }
                         }
                     }
