@@ -243,7 +243,9 @@ supply a replacement tolerance or random range to `compare`. General rule kinds 
   checkpoint and stream, declared, undeclared or silent. A packet with nothing else left is dropped;
   a mixed packet keeps its other blocks, which stay strict. The recorder keeps the whole packet:
   an undeclared object update keeps its decoded body so that the comparison can see these GUIDs.
-  The strictness analyzer neither mutates nor injects what this removes.
+  A packet that lost a transport has its `has_transport` flag set to 0. The strictness analyzer
+  neither mutates nor injects what this removes. The filter is unconditional, so LyraCore's own
+  Transport updates are not compared either: a future Transport visibility Behavior needs an opt-in.
 - Named `tolerances` compare a scalar's absolute difference with a finite nonnegative `tolerance`.
   They accept matching `time_ms`, `unsigned` or `float` types; GUIDs, wall clocks, missing fields and
   changed types fail. Each rule names its reason, opcode and path, with optional `character` and

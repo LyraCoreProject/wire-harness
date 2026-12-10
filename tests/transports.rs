@@ -27,13 +27,17 @@ fn packed_guid(guid: u64) -> Vec<u8> {
     packed
 }
 
-/// A VALUES block that sets field 0.
+/// A VALUES block that sets field 0 to 5.
 fn values(guid: u64) -> Vec<u8> {
+    values_of(guid, 5)
+}
+
+fn values_of(guid: u64, value: u32) -> Vec<u8> {
     let mut block = vec![0];
     block.extend(packed_guid(guid));
     block.push(1);
     block.extend(1u32.to_le_bytes());
-    block.extend(5u32.to_le_bytes());
+    block.extend(value.to_le_bytes());
     block
 }
 
@@ -47,8 +51,12 @@ fn out_of_range(guids: &[u64]) -> Vec<u8> {
 }
 
 fn update(blocks: &[Vec<u8>]) -> Vec<u8> {
+    flagged_update(blocks, 0)
+}
+
+fn flagged_update(blocks: &[Vec<u8>], has_transport: u8) -> Vec<u8> {
     let mut body = u32::try_from(blocks.len()).unwrap().to_le_bytes().to_vec();
-    body.push(0);
+    body.push(has_transport);
     for block in blocks {
         body.extend(block);
     }
@@ -126,6 +134,25 @@ fn a_stray_update_in_a_silent_checkpoint_still_differs() {
     }
 }
 
+#[test]
+fn an_undecodable_update_in_a_silent_checkpoint_stays_unexpected() {
+    let golden = catalogue::get("gossip_menu").unwrap();
+    // Object update kind 9 does not exist.
+    let mut body = 1u32.to_le_bytes().to_vec();
+    body.extend([0, 9]);
+    let candidate = with_frame(golden.trace(), "not_offered", 0x00a9, &body);
+    let comparison = compare(&golden, &candidate, &[]).unwrap();
+    assert!(
+        comparison.differences.iter().any(|difference| {
+            difference.rule == "unexpected_packet"
+                && difference.checkpoint == "not_offered"
+                && difference.opcode == Some(0x00a9)
+        }),
+        "{:?}",
+        comparison.differences
+    );
+}
+
 /// A ping whose checkpoint declares object updates as a broadcast, with no Character scope.
 fn declared_updates() -> String {
     let base = include_str!("../scenarios/connection_identity.toml")
@@ -174,14 +201,13 @@ fn golden(body: &[u8]) -> GoldenTrace {
 }
 
 fn matches(expected: &[Vec<u8>], actual: &[Vec<u8>]) -> bool {
-    compare_observations(
-        &golden(&update(expected)),
-        &observed(&update(actual)),
-        1000,
-        &[],
-    )
-    .unwrap()
-    .is_match()
+    matches_bodies(&update(expected), &update(actual))
+}
+
+fn matches_bodies(expected: &[u8], actual: &[u8]) -> bool {
+    compare_observations(&golden(expected), &observed(actual), 1000, &[])
+        .unwrap()
+        .is_match()
 }
 
 #[test]
@@ -202,12 +228,46 @@ fn a_mixed_update_keeps_its_other_blocks() {
 }
 
 #[test]
+fn a_mixed_update_keeps_the_order_and_count_of_its_other_blocks() {
+    const OTHER: u64 = 0xf130_0000_0000_000a;
+    let mixed = [
+        values_of(CREATURE, 5),
+        values(TRANSPORT),
+        values_of(OTHER, 6),
+    ];
+    assert!(matches(
+        &mixed,
+        &[values_of(CREATURE, 5), values_of(OTHER, 6)]
+    ));
+    assert!(!matches(
+        &mixed,
+        &[values_of(OTHER, 6), values_of(CREATURE, 5)]
+    ));
+    assert!(!matches(&mixed, &[values_of(CREATURE, 5)]));
+}
+
+#[test]
+fn a_packet_that_lost_its_transport_no_longer_flags_one() {
+    let mixed = flagged_update(&[values(TRANSPORT), values(CREATURE)], 1);
+    let alone = flagged_update(&[values(CREATURE)], 0);
+    assert!(matches_bodies(&mixed, &alone));
+    assert!(matches_bodies(&alone, &mixed));
+    // A packet that never named a transport keeps its own flag.
+    let flagged = flagged_update(&[values(CREATURE)], 1);
+    assert!(!matches_bodies(&flagged, &alone));
+    assert!(!matches_bodies(&alone, &flagged));
+}
+
+#[test]
 fn a_transport_only_update_in_a_declared_stream_is_dropped_on_both_sides() {
     let golden = golden(&update(&[values(TRANSPORT)]));
-    let reply_and_update = observed(&update(&[values(CREATURE)]));
-    assert!(
-        compare_observations(&golden, &reply_and_update[..1], 1000, &[])
-            .unwrap()
-            .is_match()
-    );
+    // Only the reply: the candidate received no object update.
+    assert!(compare_observations(
+        &golden,
+        &observed(&update(&[values(CREATURE)]))[..1],
+        1000,
+        &[]
+    )
+    .unwrap()
+    .is_match());
 }
