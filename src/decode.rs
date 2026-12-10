@@ -782,9 +782,40 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             fields.insert("counter".into(), Field::Unsigned(body.u32()?.into()));
             fields.extend(body.movement_info()?.1);
         }
-        0x00c5 => {
+        0x00c5 | 0x00b5 | 0x00b7 | 0x00ee => {
             fields.insert("guid".into(), body.packed_guid()?);
             fields.extend(body.movement_info()?.1);
+        }
+        0x00cd => {
+            fields.insert("guid".into(), body.packed_guid()?);
+            fields.extend(body.movement_info()?.1);
+            fields.insert("speed".into(), body.float()?);
+        }
+        0x00e2 => {
+            fields.insert("guid".into(), body.packed_guid()?);
+            fields.insert("counter".into(), Field::Unsigned(body.u32()?.into()));
+            fields.insert("speed".into(), body.float()?);
+        }
+        0x003e => {
+            fields.insert("map".into(), Field::Unsigned(body.u32()?.into()));
+            for name in ["x", "y", "z", "orientation"] {
+                fields.insert(name.into(), body.float()?);
+            }
+        }
+        0x003f | 0x031e => {
+            fields.insert("map".into(), Field::Unsigned(body.u32()?.into()));
+        }
+        0x032b => {
+            fields.insert("has_saves".into(), Field::Unsigned(body.u32()?.into()));
+        }
+        0x0172 => {
+            fields.insert(
+                "guid".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+        }
+        0x02b8 => {
+            fields.insert("message".into(), body.counted_text()?);
         }
         0x013c => {
             fields.insert(

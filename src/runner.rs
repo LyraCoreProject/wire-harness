@@ -133,12 +133,14 @@ pub fn run_on(scenario: &Scenario, transport: &mut impl Transport) -> Result<Vec
     }
     let fixtures = transport.fixture_guids();
     for step in &scenario.steps {
-        let (opcode, body) = step
-            .send
-            .as_ref()
-            .context("step needs a packet")?
-            .encode(transport.character_guid(), &fixtures)?;
+        let send = step.send.as_ref().context("step needs a packet")?;
+        let (opcode, mut body) = send.encode(transport.character_guid(), &fixtures)?;
         let sent_at = transport.now();
+        send.finish(
+            &mut body,
+            sent_at.as_millis() as u32,
+            pending_run_speed(&observations, None, transport.character_guid()),
+        )?;
         transport.send(opcode, &body)?;
         if step.checkpoint.silent {
             let (opcode, body) = ClientPacket::silence_barrier(transport.character_guid());
@@ -272,10 +274,13 @@ pub fn run_multi_on(
                     ))
                 })
                 .collect::<Result<BTreeMap<_, _>>>()?;
-            let (opcode, body) = send.encode_with(
-                transport.character_guid(actor)?,
-                &transport.fixture_guids(actor)?,
-                &characters,
+            let actor_guid = transport.character_guid(actor)?;
+            let (opcode, mut body) =
+                send.encode_with(actor_guid, &transport.fixture_guids(actor)?, &characters)?;
+            send.finish(
+                &mut body,
+                started.as_millis() as u32,
+                pending_run_speed(&observations, Some(actor), actor_guid),
             )?;
             transport.send(actor, opcode, &body)?;
         } else if let Some(action) = &step.action {
@@ -401,6 +406,30 @@ pub fn run_multi_on(
         )?;
     }
     Ok(observations)
+}
+
+/// The counter and speed of the last run speed change `character` was told to apply to itself.
+fn pending_run_speed(
+    observations: &[Observation],
+    character: Option<&str>,
+    guid: u64,
+) -> Option<(u32, f32)> {
+    use crate::decode::Field;
+    observations.iter().rev().find_map(|observation| {
+        let fields = &observation.packet.fields;
+        if observation.packet.opcode != 0x00e2
+            || observation.character.as_deref() != character
+            || fields.get("guid") != Some(&Field::Guid(guid))
+        {
+            return None;
+        }
+        let (Some(Field::Unsigned(counter)), Some(Field::Float(speed))) =
+            (fields.get("counter"), fields.get("speed"))
+        else {
+            return None;
+        };
+        Some((u32::try_from(*counter).ok()?, *speed as f32))
+    })
 }
 
 fn take_step_opening(
