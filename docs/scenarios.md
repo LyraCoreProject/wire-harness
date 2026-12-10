@@ -245,6 +245,7 @@ remain separate per recipient; GUID mapping remains shared across all recipients
 | `money` | `copper` | Set the exact balance, from 0 through 2,147,483,647; at most once. |
 | `quest` | `entry`, `state = "incomplete"` or `"complete"` | Add a quest to the next log slot, with no objective progress or timer. The normal grant path must produce the declared state. Entries are nonzero and unique; at most 20. |
 | `pet` | `entry` | Give a Hunter a pet tamed from a creature of `entry`, nonzero; at most once. Both adapters require the pet bar and the pet's CREATE in the final login. |
+| `game_event` | `event`, `state = "start"` or `"stop"` | Hold a Game Event running or stopped from 1 through 65535, whatever its calendar says; events are unique. Events are server-wide, so cleanup hands each back. |
 | `known_flight_node` | `node_id` | Learn one node, from 1 through 256; no duplicates. |
 | `creature` | `id`, `entry`, `offset` | Spawn a creature at a signed forward offset in yards, at most 100 from the Character. |
 | `creature_corpse` | `id`, `entry`, `offset` | Spawn a creature like `creature`, then leave it dead and tapped by the Character so the Character has loot rights. Both adapters require health 0 and the tapped-by-player dynamic flag in the final login CREATE. |
@@ -356,6 +357,11 @@ map queue and sends a gameobject's field changes at the end of the map tick, so 
 use catches a late update from a Refusal. `gameobject_interaction` opens an Iron Gate 4.75 yards
 away, refuses a gate 5.25 yards away and a second use of the open gate, which has no auto-close
 time, then opens a third gate as that barrier. The offsets pin reach to [4.75, 5.25) yards.
+
+`CMSG_NEXT_CINEMATIC_CAMERA` and `CMSG_COMPLETE_CINEMATIC` take no field. vmangos answers
+neither, so the camera step declares nothing. Completing a cinematic also checks area
+exploration, so the first one on a new map sends `SMSG_EXPLORATION_EXPERIENCE` (`area`,
+`experience`) and the Character's explored bit. `SMSG_TRIGGER_CINEMATIC` decodes `sequence`.
 
 ### Trade, mail, auction, raid, meeting stone and support requests
 

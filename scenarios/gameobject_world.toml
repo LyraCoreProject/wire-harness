@@ -1,0 +1,57 @@
+schema_version = 3
+id = "gameobject_world"
+behavior = "gameobject_world"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Its own point 500 yd above open ground in map 449, which no transport announces. Door Lever
+# 17156 (button, no lock, closes itself after 3 s) stands 3 yd ahead.
+[[fixtures]]
+verb = "character"
+name = "Leverpuller"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 449, x = 16400.0, y = 14300.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "gameobject"
+id = "lever"
+entry = 17156
+offset = 3.0
+
+# The lever takes its used state at once.
+[[steps]]
+id = "pull"
+send = { opcode = "CMSG_GAMEOBJ_USE", target = { fixture = "lever" } }
+[steps.checkpoint]
+window_ms = 1000
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_14"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+# Refusal: a button that is not ready ignores a use and sends nothing.
+[[steps]]
+id = "pull_while_used"
+send = { opcode = "CMSG_GAMEOBJ_USE", target = { fixture = "lever" } }
+[steps.checkpoint]
+window_ms = 1000
+
+# The lever resets on its own 3 s after the first pull, with no request: vmangos sends the
+# despawn animation and the ready state.
+[[steps]]
+id = "closes_itself"
+send = { opcode = "CMSG_NAME_QUERY", target = "character" }
+[steps.checkpoint]
+window_ms = 3000
+replies = [81]
+broadcasts = [{ opcode = 169, stream = "values" }, { opcode = 533, stream = "reset" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_14"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
