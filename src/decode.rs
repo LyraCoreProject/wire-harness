@@ -236,6 +236,137 @@ impl Body<'_> {
         Ok(value)
     }
 
+    fn i32(&mut self) -> Result<Field> {
+        Ok(Field::Signed(i32::from_le_bytes(self.bytes()?).into()))
+    }
+
+    fn unsigned_fields(
+        &mut self,
+        fields: &mut BTreeMap<String, Field>,
+        names: &[&str],
+    ) -> Result<()> {
+        for name in names {
+            fields.insert((*name).into(), Field::Unsigned(self.u32()?.into()));
+        }
+        Ok(())
+    }
+
+    /// The head of an item, creature or game object query response. The high bit marks an entry
+    /// the server does not know, and nothing follows it.
+    fn query_entry(&mut self, fields: &mut BTreeMap<String, Field>) -> Result<bool> {
+        let entry = self.u32()?;
+        fields.insert(
+            "entry".into(),
+            Field::Unsigned((entry & 0x7fff_ffff).into()),
+        );
+        let missing = entry & 0x8000_0000 != 0;
+        fields.insert("missing".into(), Field::Unsigned(missing.into()));
+        Ok(!missing)
+    }
+
+    /// The name and the three alternative names of a query response.
+    fn names(&mut self, fields: &mut BTreeMap<String, Field>) -> Result<()> {
+        for name in ["name", "name2", "name3", "name4"] {
+            fields.insert(name.into(), Field::Text(self.text()?));
+        }
+        Ok(())
+    }
+
+    fn item_template(&mut self, fields: &mut BTreeMap<String, Field>) -> Result<()> {
+        self.unsigned_fields(fields, &["class", "subclass"])?;
+        self.names(fields)?;
+        self.unsigned_fields(
+            fields,
+            &[
+                "display",
+                "quality",
+                "flags",
+                "buy_price",
+                "sell_price",
+                "inventory_type",
+                "allowable_class",
+                "allowable_race",
+                "item_level",
+                "required_level",
+                "required_skill",
+                "required_skill_rank",
+                "required_spell",
+                "required_honor_rank",
+                "required_city_rank",
+                "required_reputation_faction",
+                "required_reputation_rank",
+                "max_count",
+                "stackable",
+                "container_slots",
+            ],
+        )?;
+        let mut stats = Vec::new();
+        for _ in 0..10 {
+            stats.push(Field::Object(BTreeMap::from([
+                ("type".into(), Field::Unsigned(self.u32()?.into())),
+                ("value".into(), self.i32()?),
+            ])));
+        }
+        fields.insert("stats".into(), Field::List(stats));
+        let mut damage = Vec::new();
+        for _ in 0..5 {
+            damage.push(Field::Object(BTreeMap::from([
+                ("minimum".into(), self.float()?),
+                ("maximum".into(), self.float()?),
+                ("school".into(), Field::Unsigned(self.u32()?.into())),
+            ])));
+        }
+        fields.insert("damage".into(), Field::List(damage));
+        self.unsigned_fields(
+            fields,
+            &[
+                "armor",
+                "holy_resistance",
+                "fire_resistance",
+                "nature_resistance",
+                "frost_resistance",
+                "shadow_resistance",
+                "arcane_resistance",
+                "delay",
+                "ammo_type",
+            ],
+        )?;
+        fields.insert("ranged_range".into(), self.float()?);
+        let mut spells = Vec::new();
+        for _ in 0..5 {
+            let mut spell = BTreeMap::new();
+            self.unsigned_fields(&mut spell, &["spell", "trigger"])?;
+            for name in ["charges", "cooldown"] {
+                spell.insert(name.into(), self.i32()?);
+            }
+            spell.insert("category".into(), Field::Unsigned(self.u32()?.into()));
+            spell.insert("category_cooldown".into(), self.i32()?);
+            spells.push(Field::Object(spell));
+        }
+        fields.insert("spells".into(), Field::List(spells));
+        self.unsigned_fields(fields, &["bonding"])?;
+        fields.insert("description".into(), Field::Text(self.text()?));
+        self.unsigned_fields(
+            fields,
+            &[
+                "page_text",
+                "language",
+                "page_material",
+                "start_quest",
+                "lock",
+                "material",
+                "sheath",
+                "random_property",
+                "block",
+                "item_set",
+                "max_durability",
+                "area",
+                "map",
+                "bag_family",
+            ],
+        )
+    }
+
     fn float(&mut self) -> Result<Field> {
         let value = f32::from_le_bytes(self.bytes()?);
         if !value.is_finite() {
@@ -699,6 +830,124 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             }
             let count = body.u32()?;
             fields.insert("emotes".into(), body.records(count, &["emote", "delay"])?);
+        }
+        0x0058 => {
+            if body.query_entry(&mut fields)? {
+                body.item_template(&mut fields)?;
+            }
+        }
+        0x005b => {
+            fields.insert("page".into(), Field::Unsigned(body.u32()?.into()));
+            fields.insert("text".into(), Field::Text(body.text()?));
+            fields.insert("next_page".into(), Field::Unsigned(body.u32()?.into()));
+        }
+        0x005f => {
+            if body.query_entry(&mut fields)? {
+                body.unsigned_fields(&mut fields, &["type", "display"])?;
+                body.names(&mut fields)?;
+                fields.insert("icon".into(), Field::Text(body.text()?));
+                fields.insert(
+                    "data".into(),
+                    Field::List(
+                        (0..24)
+                            .map(|_| body.u32().map(|v| Field::Unsigned(v.into())))
+                            .collect::<Result<_>>()?,
+                    ),
+                );
+            }
+        }
+        0x0061 => {
+            if body.query_entry(&mut fields)? {
+                body.names(&mut fields)?;
+                fields.insert("subname".into(), Field::Text(body.text()?));
+                body.unsigned_fields(
+                    &mut fields,
+                    &[
+                        "type_flags",
+                        "type",
+                        "family",
+                        "rank",
+                        "unused",
+                        "pet_spell_list",
+                        "display",
+                    ],
+                )?;
+                for name in ["civilian", "racial_leader"] {
+                    fields.insert(name.into(), Field::Unsigned(body.u8()?.into()));
+                }
+            }
+        }
+        0x00ae => {
+            for name in ["item", "item_repeat"] {
+                fields.insert(name.into(), Field::Guid(u64::from_le_bytes(body.bytes()?)));
+            }
+        }
+        0x00af => {
+            fields.insert(
+                "item".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+            fields.insert("reason".into(), Field::Unsigned(body.u8()?.into()));
+            fields.insert(
+                "item_repeat".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+        }
+        0x00b0 => {
+            fields.insert(
+                "item".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+            fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
+        }
+        0x0112 => {
+            let reason = body.u8()?;
+            fields.insert("reason".into(), Field::Unsigned(reason.into()));
+            // 0 is EQUIP_ERR_OK, which carries nothing, and 1 is the level Refusal.
+            if reason != 0 {
+                if reason == 1 {
+                    body.unsigned_fields(&mut fields, &["required_level"])?;
+                }
+                for name in ["item", "other_item"] {
+                    fields.insert(name.into(), Field::Guid(u64::from_le_bytes(body.bytes()?)));
+                }
+                fields.insert("bag_slot".into(), Field::Unsigned(body.u8()?.into()));
+            }
+        }
+        0x0113 => {
+            fields.insert(
+                "item".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+        }
+        0x0129 => {
+            // 120 buttons, empty ones zero. Keyed by button so one difference stays on it.
+            let mut buttons = BTreeMap::new();
+            for button in 0..120u8 {
+                let packed = body.u32()?;
+                if packed != 0 {
+                    buttons.insert(
+                        format!("button_{button}"),
+                        Field::Object(BTreeMap::from([
+                            (
+                                "action".into(),
+                                Field::Unsigned((packed & 0x00ff_ffff).into()),
+                            ),
+                            ("type".into(), Field::Unsigned((packed >> 24).into())),
+                        ])),
+                    );
+                }
+            }
+            fields.insert("buttons".into(), Field::Object(buttons));
+        }
+        0x029d => {
+            let state = body.u8()?;
+            ensure!(state <= 8, "invalid stand state");
+            fields.insert("state".into(), Field::Unsigned(state.into()));
+        }
+        0x02c5 => {
+            fields.insert("entry".into(), Field::Unsigned(body.u32()?.into()));
+            fields.insert("name".into(), Field::Text(body.text()?));
         }
         0x005d => {
             for name in [
