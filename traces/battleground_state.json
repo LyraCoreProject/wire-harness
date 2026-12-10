@@ -14,8 +14,8 @@
     },
     "scenario": "battleground_state",
     "behavior": "battleground_state",
-    "scenario_sha256": "1bb50067e8b37ff06f6b3c8af1ceaab78ff8c2079f628869dff539ed9af41f9a",
-    "recorded_at_unix_ms": 1796941181324,
+    "scenario_sha256": "88d1b73d4643fe872f0cfb553931a62ec82a0bfaab9b29860e18b04ee2cfaf83",
+    "recorded_at_unix_ms": 1796942939214,
     "origin": {
       "kind": "golden",
       "provenance": {
@@ -14151,7 +14151,7 @@
       "fields": {
         "game_time": {
           "type": "unsigned",
-          "value": 447899026
+          "value": 447899055
         },
         "speed": {
           "type": "float",
@@ -14170,7 +14170,7 @@
       "fields": {
         "game_time": {
           "type": "unsigned",
-          "value": 447899026
+          "value": 447899055
         },
         "speed": {
           "type": "float",
@@ -14189,7 +14189,7 @@
       "fields": {
         "game_time": {
           "type": "unsigned",
-          "value": 447899026
+          "value": 447899056
         },
         "speed": {
           "type": "float",
@@ -14208,7 +14208,7 @@
       "fields": {
         "game_time": {
           "type": "unsigned",
-          "value": 447899026
+          "value": 447899056
         },
         "speed": {
           "type": "float",
@@ -14227,7 +14227,7 @@
       "fields": {
         "game_time": {
           "type": "unsigned",
-          "value": 447899027
+          "value": 447899056
         },
         "speed": {
           "type": "float",
@@ -14246,7 +14246,7 @@
       "fields": {
         "game_time": {
           "type": "unsigned",
-          "value": 447899027
+          "value": 447899056
         },
         "speed": {
           "type": "float",
@@ -14265,7 +14265,7 @@
       "fields": {
         "game_time": {
           "type": "unsigned",
-          "value": 447899027
+          "value": 447899056
         },
         "speed": {
           "type": "float",
@@ -14284,7 +14284,7 @@
       "fields": {
         "game_time": {
           "type": "unsigned",
-          "value": 447899027
+          "value": 447899056
         },
         "speed": {
           "type": "float",
@@ -14841,7 +14841,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 6381
+                      "value": 6273
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -14965,7 +14965,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 6381
+                      "value": 6273
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -15089,7 +15089,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 6381
+                      "value": 6273
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -15213,7 +15213,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 6381
+                      "value": 6273
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -15337,7 +15337,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 6381
+                      "value": 6273
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -15461,7 +15461,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 6381
+                      "value": 6273
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -15585,7 +15585,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 6381
+                      "value": 6273
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -15709,7 +15709,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 6381
+                      "value": 6273
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -15833,7 +15833,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 6381
+                      "value": 6273
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -15957,7 +15957,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 6381
+                      "value": 6273
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -16060,7 +16060,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 3.119652271270752
+                      "value": 3.120281457901001
                     },
                     "position": {
                       "type": "object",
@@ -16081,7 +16081,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 6381
+                      "value": 6273
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -16181,7 +16181,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 6381
+                      "value": 6273
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -16281,7 +16281,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 6381
+                      "value": 6273
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -16425,7 +16425,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 18104
+                      "value": 17992
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -16549,7 +16549,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 18104
+                      "value": 17992
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -16673,7 +16673,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 18104
+                      "value": 17992
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -16797,7 +16797,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 18104
+                      "value": 17992
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -16921,7 +16921,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 18104
+                      "value": 17992
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -17045,7 +17045,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 18105
+                      "value": 17992
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -17169,7 +17169,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 18105
+                      "value": 17992
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -17293,7 +17293,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4771
+                      "value": 4658
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -17417,7 +17417,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4771
+                      "value": 4658
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -17541,7 +17541,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4771
+                      "value": 4658
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -17644,7 +17644,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 2.479283094406128
+                      "value": 2.48697566986084
                     },
                     "position": {
                       "type": "object",
@@ -17665,7 +17665,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 18105
+                      "value": 17992
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -17765,7 +17765,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 18105
+                      "value": 17992
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -17865,7 +17865,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 18105
+                      "value": 17992
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -18009,7 +18009,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 29727
+                      "value": 29716
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -18133,7 +18133,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 29727
+                      "value": 29716
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -18257,7 +18257,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 29727
+                      "value": 29716
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -18381,7 +18381,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 29727
+                      "value": 29716
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -18505,7 +18505,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 29727
+                      "value": 29716
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -18629,7 +18629,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 29727
+                      "value": 29716
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -18753,7 +18753,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 29727
+                      "value": 29716
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -18877,7 +18877,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 3059
+                      "value": 3048
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -19001,7 +19001,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 3059
+                      "value": 3048
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -19125,7 +19125,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 3059
+                      "value": 3048
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -19228,7 +19228,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 1.7941005229949951
+                      "value": 1.7946850061416626
                     },
                     "position": {
                       "type": "object",
@@ -19249,7 +19249,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 29727
+                      "value": 29716
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -19349,7 +19349,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 29727
+                      "value": 29716
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -19449,7 +19449,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 29727
+                      "value": 29716
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -19593,7 +19593,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 11450
+                      "value": 11434
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -19717,7 +19717,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 11450
+                      "value": 11434
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -19841,7 +19841,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 11450
+                      "value": 11434
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -19965,7 +19965,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 11417
+                      "value": 11401
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -20089,7 +20089,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 11450
+                      "value": 11434
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -20213,7 +20213,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 11450
+                      "value": 11435
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -20337,7 +20337,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 11450
+                      "value": 11435
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -20461,7 +20461,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 1448
+                      "value": 1433
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -20585,7 +20585,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 1448
+                      "value": 1433
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -20709,7 +20709,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 1448
+                      "value": 1433
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -20812,7 +20812,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 1.5709730386734009
+                      "value": 1.5710041522979736
                     },
                     "position": {
                       "type": "object",
@@ -20833,7 +20833,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 41450
+                      "value": 41435
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -20912,7 +20912,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 1.5777074098587036
+                      "value": 1.5777032375335693
                     },
                     "position": {
                       "type": "object",
@@ -20933,7 +20933,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 41450
+                      "value": 41435
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -21033,7 +21033,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 11417
+                      "value": 11402
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -21177,7 +21177,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 23170
+                      "value": 23162
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -21301,7 +21301,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 23170
+                      "value": 23162
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -21425,7 +21425,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 23170
+                      "value": 23162
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -21549,7 +21549,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 23137
+                      "value": 23129
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -21673,7 +21673,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 23170
+                      "value": 23162
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -21797,7 +21797,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 23170
+                      "value": 23162
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -21921,7 +21921,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 23170
+                      "value": 23163
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -22045,7 +22045,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 6501
+                      "value": 6494
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -22169,7 +22169,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 6501
+                      "value": 6494
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -22293,7 +22293,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 6501
+                      "value": 6494
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -22396,7 +22396,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 1.5709158182144165
+                      "value": 1.5709105730056763
                     },
                     "position": {
                       "type": "object",
@@ -22417,7 +22417,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 53170
+                      "value": 53163
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -22496,7 +22496,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 1.586248755455017
+                      "value": 1.5862451791763306
                     },
                     "position": {
                       "type": "object",
@@ -22517,7 +22517,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 53170
+                      "value": 53163
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -22617,7 +22617,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 23137
+                      "value": 23130
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -22761,7 +22761,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4792
+                      "value": 4783
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -22885,7 +22885,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4792
+                      "value": 4783
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -23009,7 +23009,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4792
+                      "value": 4783
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -23133,7 +23133,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4726
+                      "value": 4717
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -23257,7 +23257,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4792
+                      "value": 4783
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -23381,7 +23381,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4792
+                      "value": 4783
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -23505,7 +23505,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4792
+                      "value": 4784
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -23629,7 +23629,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4789
+                      "value": 4781
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -23753,7 +23753,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4789
+                      "value": 4781
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -23877,7 +23877,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4789
+                      "value": 4781
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -23980,7 +23980,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 1.5709158182144165
+                      "value": 1.5709105730056763
                     },
                     "position": {
                       "type": "object",
@@ -24001,7 +24001,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 64792
+                      "value": 64784
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -24080,7 +24080,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 1.44486665725708
+                      "value": 1.4449015855789185
                     },
                     "position": {
                       "type": "object",
@@ -24101,7 +24101,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 64792
+                      "value": 64784
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -24201,7 +24201,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 4726
+                      "value": 4718
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -24345,7 +24345,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 16519
+                      "value": 16501
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -24469,7 +24469,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 16519
+                      "value": 16501
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -24593,7 +24593,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 16519
+                      "value": 16501
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -24717,7 +24717,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 16453
+                      "value": 16435
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -24841,7 +24841,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 16519
+                      "value": 16501
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -24965,7 +24965,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 16519
+                      "value": 16501
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -25089,7 +25089,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 16519
+                      "value": 16501
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -25213,7 +25213,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 3182
+                      "value": 3164
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -25337,7 +25337,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 3182
+                      "value": 3164
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -25461,7 +25461,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 3182
+                      "value": 3164
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -25564,7 +25564,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 1.5709158182144165
+                      "value": 1.5709105730056763
                     },
                     "position": {
                       "type": "object",
@@ -25585,7 +25585,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 76520
+                      "value": 76501
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -25664,7 +25664,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 0.9171199202537537
+                      "value": 0.9181775450706482
                     },
                     "position": {
                       "type": "object",
@@ -25685,7 +25685,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 76520
+                      "value": 76501
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -25785,7 +25785,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 16454
+                      "value": 16435
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -25929,7 +25929,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 28240
+                      "value": 28230
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -26053,7 +26053,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 28240
+                      "value": 28230
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -26177,7 +26177,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 28240
+                      "value": 28230
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -26301,7 +26301,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 28174
+                      "value": 28164
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -26425,7 +26425,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 28240
+                      "value": 28230
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -26549,7 +26549,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 28240
+                      "value": 28230
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -26673,7 +26673,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 28240
+                      "value": 28230
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -26797,7 +26797,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 1569
+                      "value": 1559
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -26921,7 +26921,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 1569
+                      "value": 1559
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -27045,7 +27045,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 1569
+                      "value": 1559
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -27148,7 +27148,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 1.5709158182144165
+                      "value": 1.5709105730056763
                     },
                     "position": {
                       "type": "object",
@@ -27169,7 +27169,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 88240
+                      "value": 88230
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -27248,7 +27248,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 0.05749431625008583
+                      "value": 0.05765334144234657
                     },
                     "position": {
                       "type": "object",
@@ -27269,7 +27269,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 88240
+                      "value": 88230
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -27369,7 +27369,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 28174
+                      "value": 28164
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -28094,7 +28094,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 21034
+                      "value": 21103
                     },
                     "turn_rate": {
                       "type": "float",
@@ -29175,7 +29175,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 32757
+                      "value": 32822
                     },
                     "turn_rate": {
                       "type": "float",
@@ -30256,7 +30256,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 44380
+                      "value": 44546
                     },
                     "turn_rate": {
                       "type": "float",
@@ -31337,7 +31337,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 56103
+                      "value": 56265
                     },
                     "turn_rate": {
                       "type": "float",
@@ -32335,7 +32335,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 67823
+                      "value": 67993
                     },
                     "turn_rate": {
                       "type": "float",
@@ -33325,7 +33325,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 79444
+                      "value": 79613
                     },
                     "turn_rate": {
                       "type": "float",
@@ -34315,7 +34315,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 91172
+                      "value": 91331
                     },
                     "turn_rate": {
                       "type": "float",
@@ -35305,7 +35305,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 102893
+                      "value": 103061
                     },
                     "turn_rate": {
                       "type": "float",
@@ -35821,7 +35821,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 21034
+                      "value": 21103
                     },
                     "turn_rate": {
                       "type": "float",
@@ -36005,7 +36005,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 21034
+                      "value": 21103
                     },
                     "turn_rate": {
                       "type": "float",
@@ -36241,7 +36241,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 32757
+                      "value": 32822
                     },
                     "turn_rate": {
                       "type": "float",
@@ -36425,7 +36425,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 32757
+                      "value": 32822
                     },
                     "turn_rate": {
                       "type": "float",
@@ -36609,7 +36609,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 32757
+                      "value": 32822
                     },
                     "turn_rate": {
                       "type": "float",
@@ -36825,7 +36825,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 32757
+                      "value": 32822
                     },
                     "turn_rate": {
                       "type": "float",
@@ -37061,7 +37061,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 44380
+                      "value": 44546
                     },
                     "turn_rate": {
                       "type": "float",
@@ -37245,7 +37245,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 44380
+                      "value": 44546
                     },
                     "turn_rate": {
                       "type": "float",
@@ -37429,7 +37429,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 44380
+                      "value": 44546
                     },
                     "turn_rate": {
                       "type": "float",
@@ -37613,7 +37613,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 44380
+                      "value": 44546
                     },
                     "turn_rate": {
                       "type": "float",
@@ -37829,7 +37829,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 44380
+                      "value": 44546
                     },
                     "turn_rate": {
                       "type": "float",
@@ -38045,7 +38045,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 44380
+                      "value": 44546
                     },
                     "turn_rate": {
                       "type": "float",
@@ -38281,7 +38281,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 56103
+                      "value": 56265
                     },
                     "turn_rate": {
                       "type": "float",
@@ -38465,7 +38465,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 56103
+                      "value": 56265
                     },
                     "turn_rate": {
                       "type": "float",
@@ -38649,7 +38649,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 56103
+                      "value": 56265
                     },
                     "turn_rate": {
                       "type": "float",
@@ -38833,7 +38833,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 56103
+                      "value": 56265
                     },
                     "turn_rate": {
                       "type": "float",
@@ -39017,7 +39017,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 56103
+                      "value": 56265
                     },
                     "turn_rate": {
                       "type": "float",
@@ -39233,7 +39233,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 56103
+                      "value": 56265
                     },
                     "turn_rate": {
                       "type": "float",
@@ -39449,7 +39449,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 56103
+                      "value": 56265
                     },
                     "turn_rate": {
                       "type": "float",
@@ -39665,7 +39665,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 56103
+                      "value": 56265
                     },
                     "turn_rate": {
                       "type": "float",
@@ -39901,7 +39901,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 67823
+                      "value": 67993
                     },
                     "turn_rate": {
                       "type": "float",
@@ -40085,7 +40085,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 67823
+                      "value": 67993
                     },
                     "turn_rate": {
                       "type": "float",
@@ -40321,7 +40321,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 79445
+                      "value": 79613
                     },
                     "turn_rate": {
                       "type": "float",
@@ -40505,7 +40505,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 79445
+                      "value": 79613
                     },
                     "turn_rate": {
                       "type": "float",
@@ -40689,7 +40689,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 79445
+                      "value": 79613
                     },
                     "turn_rate": {
                       "type": "float",
@@ -40901,7 +40901,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 79445
+                      "value": 79613
                     },
                     "turn_rate": {
                       "type": "float",
@@ -41133,7 +41133,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 91172
+                      "value": 91331
                     },
                     "turn_rate": {
                       "type": "float",
@@ -41317,7 +41317,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 91172
+                      "value": 91331
                     },
                     "turn_rate": {
                       "type": "float",
@@ -41501,7 +41501,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 91172
+                      "value": 91331
                     },
                     "turn_rate": {
                       "type": "float",
@@ -41685,7 +41685,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 91172
+                      "value": 91331
                     },
                     "turn_rate": {
                       "type": "float",
@@ -41897,7 +41897,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 91172
+                      "value": 91331
                     },
                     "turn_rate": {
                       "type": "float",
@@ -42253,7 +42253,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 102893
+                      "value": 103061
                     },
                     "turn_rate": {
                       "type": "float",
@@ -42437,7 +42437,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 102893
+                      "value": 103061
                     },
                     "turn_rate": {
                       "type": "float",
@@ -42621,7 +42621,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 102893
+                      "value": 103061
                     },
                     "turn_rate": {
                       "type": "float",
@@ -42805,7 +42805,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 102893
+                      "value": 103061
                     },
                     "turn_rate": {
                       "type": "float",
@@ -42989,7 +42989,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 102893
+                      "value": 103061
                     },
                     "turn_rate": {
                       "type": "float",
@@ -43201,7 +43201,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 102893
+                      "value": 103061
                     },
                     "turn_rate": {
                       "type": "float",
@@ -43413,7 +43413,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 102893
+                      "value": 103061
                     },
                     "turn_rate": {
                       "type": "float",
@@ -44268,7 +44268,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 98669
+                      "value": 98734
                     },
                     "turn_rate": {
                       "type": "float",
@@ -44594,7 +44594,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 102620
+                      "value": 102786
                     },
                     "turn_rate": {
                       "type": "float",
@@ -45346,7 +45346,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 21635
+                      "value": 21706
                     },
                     "turn_rate": {
                       "type": "float",
@@ -45582,7 +45582,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 33359
+                      "value": 33424
                     },
                     "turn_rate": {
                       "type": "float",
@@ -45818,7 +45818,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 44982
+                      "value": 45148
                     },
                     "turn_rate": {
                       "type": "float",
@@ -46054,7 +46054,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 56703
+                      "value": 56868
                     },
                     "turn_rate": {
                       "type": "float",
@@ -46585,7 +46585,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 102893
+                      "value": 103061
                     },
                     "turn_rate": {
                       "type": "float",
@@ -46780,7 +46780,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 20634
+          "value": 20705
         }
       }
     },
@@ -46828,7 +46828,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 32358
+          "value": 32423
         }
       }
     },
@@ -46876,7 +46876,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 43980
+          "value": 44147
         }
       }
     },
@@ -46924,7 +46924,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 55702
+          "value": 55867
         }
       }
     },
@@ -47002,7 +47002,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 25325
+          "value": 25391
         }
       }
     },
@@ -47050,7 +47050,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 36949
+          "value": 37109
         }
       }
     },
@@ -47098,7 +47098,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 48668
+          "value": 48833
         }
       }
     },
@@ -47183,7 +47183,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 68425
+                      "value": 68596
                     },
                     "turn_rate": {
                       "type": "float",
@@ -47434,7 +47434,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 28428
+                      "value": 28494
                     },
                     "turn_rate": {
                       "type": "float",
@@ -47670,7 +47670,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 40049
+                      "value": 40213
                     },
                     "turn_rate": {
                       "type": "float",
@@ -47906,7 +47906,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 51770
+                      "value": 51936
                     },
                     "turn_rate": {
                       "type": "float",
@@ -48315,7 +48315,7 @@
         },
         "spline_id": {
           "type": "unsigned",
-          "value": 4824
+          "value": 4984
         }
       }
     },
@@ -48400,7 +48400,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 86844
+                      "value": 87007
                     },
                     "turn_rate": {
                       "type": "float",
@@ -48595,7 +48595,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 25325
+          "value": 25391
         }
       }
     },
@@ -48643,7 +48643,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 36949
+          "value": 37109
         }
       }
     },
@@ -48691,7 +48691,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 48668
+          "value": 48833
         }
       }
     },
@@ -48848,7 +48848,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 90899
+                      "value": 91057
                     },
                     "turn_rate": {
                       "type": "float",
@@ -49015,7 +49015,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 29531
+          "value": 29596
         }
       }
     },
@@ -49063,7 +49063,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 41153
+          "value": 41320
         }
       }
     },
@@ -49111,7 +49111,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 52876
+          "value": 53042
         }
       }
     },
@@ -49264,7 +49264,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 32485
+                      "value": 32549
                     },
                     "turn_rate": {
                       "type": "float",
@@ -49468,7 +49468,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 44107
+                      "value": 44273
                     },
                     "turn_rate": {
                       "type": "float",
@@ -49672,7 +49672,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 55828
+                      "value": 55992
                     },
                     "turn_rate": {
                       "type": "float",
@@ -50158,7 +50158,7 @@
         },
         "damage": {
           "type": "unsigned",
-          "value": 760
+          "value": 646
         },
         "extended": {
           "type": "unsigned",
@@ -50354,7 +50354,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 91173
+                      "value": 91331
                     },
                     "turn_rate": {
                       "type": "float",
@@ -50767,7 +50767,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 98669
+                      "value": 98734
                     },
                     "turn_rate": {
                       "type": "float",
@@ -50999,7 +50999,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 32758
+                      "value": 32822
                     },
                     "turn_rate": {
                       "type": "float",
@@ -51235,7 +51235,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 44380
+                      "value": 44546
                     },
                     "turn_rate": {
                       "type": "float",
@@ -51471,7 +51471,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 56103
+                      "value": 56265
                     },
                     "turn_rate": {
                       "type": "float",
@@ -51749,7 +51749,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 102620
+                      "value": 102786
                     },
                     "turn_rate": {
                       "type": "float",
@@ -52175,7 +52175,7 @@
         },
         "spline_id": {
           "type": "unsigned",
-          "value": 4988
+          "value": 5181
         }
       }
     },
@@ -52494,7 +52494,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 67424
+          "value": 67595
         }
       }
     },
@@ -52602,7 +52602,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 72013
+          "value": 72180
         }
       }
     },
@@ -52687,7 +52687,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 102893
+                      "value": 103061
                     },
                     "turn_rate": {
                       "type": "float",
@@ -52964,7 +52964,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 75121
+                      "value": 75286
                     },
                     "turn_rate": {
                       "type": "float",
@@ -53196,7 +53196,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 33360
+                      "value": 33424
                     },
                     "turn_rate": {
                       "type": "float",
@@ -53432,7 +53432,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 44982
+                      "value": 45148
                     },
                     "turn_rate": {
                       "type": "float",
@@ -53668,7 +53668,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 56703
+                      "value": 56868
                     },
                     "turn_rate": {
                       "type": "float",
@@ -53867,7 +53867,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 72013
+          "value": 72180
         }
       }
     },
@@ -54074,7 +54074,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 76218
+          "value": 76387
         }
       }
     },
@@ -54122,7 +54122,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 32358
+          "value": 32423
         }
       }
     },
@@ -54170,7 +54170,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 43980
+          "value": 44147
         }
       }
     },
@@ -54218,7 +54218,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 55702
+          "value": 55867
         }
       }
     },
@@ -54303,7 +54303,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 79171
+                      "value": 79339
                     },
                     "turn_rate": {
                       "type": "float",
@@ -54470,7 +54470,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 36949
+          "value": 37109
         }
       }
     },
@@ -54518,7 +54518,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 48668
+          "value": 48833
         }
       }
     },
@@ -54618,7 +54618,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 40049
+                      "value": 40213
                     },
                     "turn_rate": {
                       "type": "float",
@@ -54854,7 +54854,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 51770
+                      "value": 51936
                     },
                     "turn_rate": {
                       "type": "float",
@@ -55189,7 +55189,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 36949
+          "value": 37109
         }
       }
     },
@@ -55237,7 +55237,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 48668
+          "value": 48833
         }
       }
     },
@@ -55300,7 +55300,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 41153
+          "value": 41320
         }
       }
     },
@@ -55348,7 +55348,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 52876
+          "value": 53042
         }
       }
     },
@@ -55448,7 +55448,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 44107
+                      "value": 44273
                     },
                     "turn_rate": {
                       "type": "float",
@@ -55652,7 +55652,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 55828
+                      "value": 55992
                     },
                     "turn_rate": {
                       "type": "float",
@@ -55856,7 +55856,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 79445
+                      "value": 79614
                     },
                     "turn_rate": {
                       "type": "float",
@@ -56566,7 +56566,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 44380
+                      "value": 44546
                     },
                     "turn_rate": {
                       "type": "float",
@@ -56802,7 +56802,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 56103
+                      "value": 56265
                     },
                     "turn_rate": {
                       "type": "float",
@@ -57384,7 +57384,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 86844
+                      "value": 87007
                     },
                     "turn_rate": {
                       "type": "float",
@@ -57646,7 +57646,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 90899
+                      "value": 91057
                     },
                     "turn_rate": {
                       "type": "float",
@@ -57850,7 +57850,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 44982
+                      "value": 45148
                     },
                     "turn_rate": {
                       "type": "float",
@@ -58086,7 +58086,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 56703
+                      "value": 56868
                     },
                     "turn_rate": {
                       "type": "float",
@@ -58421,7 +58421,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 43980
+          "value": 44147
         }
       }
     },
@@ -58469,7 +58469,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 55702
+          "value": 55867
         }
       }
     },
@@ -58532,7 +58532,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 48668
+          "value": 48833
         }
       }
     },
@@ -58632,7 +58632,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 51770
+                      "value": 51936
                     },
                     "turn_rate": {
                       "type": "float",
@@ -58936,7 +58936,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 91173
+                      "value": 91331
                     },
                     "turn_rate": {
                       "type": "float",
@@ -59131,7 +59131,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 48668
+          "value": 48833
         }
       }
     },
@@ -59232,7 +59232,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 52876
+          "value": 53042
         }
       }
     },
@@ -59317,7 +59317,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 98669
+                      "value": 98735
                     },
                     "turn_rate": {
                       "type": "float",
@@ -59549,7 +59549,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 55828
+                      "value": 55992
                     },
                     "turn_rate": {
                       "type": "float",
@@ -59753,7 +59753,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 102620
+                      "value": 102786
                     },
                     "turn_rate": {
                       "type": "float",
@@ -60122,7 +60122,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 102893
+                      "value": 103061
                     },
                     "turn_rate": {
                       "type": "float",
@@ -60354,7 +60354,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 56103
+                      "value": 56265
                     },
                     "turn_rate": {
                       "type": "float",
@@ -60733,7 +60733,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 56703
+                      "value": 56868
                     },
                     "turn_rate": {
                       "type": "float",
@@ -60985,7 +60985,7 @@
         },
         "timestamp": {
           "type": "unsigned",
-          "value": 55702
+          "value": 55867
         }
       }
     },
@@ -61203,7 +61203,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 169,
+      "received_after_ms": 171,
       "checkpoint": "join_a1",
       "stream": {
         "kind": "reply",
@@ -61243,7 +61243,7 @@
     },
     {
       "character": "a2",
-      "received_after_ms": 29,
+      "received_after_ms": 25,
       "checkpoint": "join_a2",
       "stream": {
         "kind": "reply",
@@ -61283,7 +61283,7 @@
     },
     {
       "character": "a3",
-      "received_after_ms": 43,
+      "received_after_ms": 44,
       "checkpoint": "join_a3",
       "stream": {
         "kind": "reply",
@@ -61363,7 +61363,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 86,
+      "received_after_ms": 85,
       "checkpoint": "join_h1",
       "stream": {
         "kind": "reply",
@@ -61443,7 +61443,7 @@
     },
     {
       "character": "h3",
-      "received_after_ms": 127,
+      "received_after_ms": 129,
       "checkpoint": "join_h3",
       "stream": {
         "kind": "reply",
@@ -61483,7 +61483,7 @@
     },
     {
       "character": "a2",
-      "received_after_ms": 42,
+      "received_after_ms": 33,
       "checkpoint": "join_h4",
       "stream": {
         "kind": "reply",
@@ -61519,7 +61519,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 42,
+      "received_after_ms": 33,
       "checkpoint": "join_h4",
       "stream": {
         "kind": "reply",
@@ -61555,7 +61555,7 @@
     },
     {
       "character": "a3",
-      "received_after_ms": 42,
+      "received_after_ms": 33,
       "checkpoint": "join_h4",
       "stream": {
         "kind": "reply",
@@ -61591,7 +61591,7 @@
     },
     {
       "character": "a4",
-      "received_after_ms": 42,
+      "received_after_ms": 33,
       "checkpoint": "join_h4",
       "stream": {
         "kind": "reply",
@@ -61627,7 +61627,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 42,
+      "received_after_ms": 33,
       "checkpoint": "join_h4",
       "stream": {
         "kind": "reply",
@@ -61663,7 +61663,43 @@
     },
     {
       "character": "h2",
-      "received_after_ms": 42,
+      "received_after_ms": 33,
+      "checkpoint": "join_h4",
+      "stream": {
+        "kind": "reply",
+        "id": "join_h4"
+      },
+      "opcode": 724,
+      "fields": {
+        "bracket": {
+          "type": "unsigned",
+          "value": 0
+        },
+        "instance": {
+          "type": "unsigned",
+          "value": 1
+        },
+        "map": {
+          "type": "unsigned",
+          "value": 489
+        },
+        "queue_slot": {
+          "type": "unsigned",
+          "value": 0
+        },
+        "status": {
+          "type": "unsigned",
+          "value": 2
+        },
+        "time_1": {
+          "type": "time_ms",
+          "value": 80000
+        }
+      }
+    },
+    {
+      "character": "h3",
+      "received_after_ms": 33,
       "checkpoint": "join_h4",
       "stream": {
         "kind": "reply",
@@ -61699,7 +61735,7 @@
     },
     {
       "character": "h4",
-      "received_after_ms": 42,
+      "received_after_ms": 33,
       "checkpoint": "join_h4",
       "stream": {
         "kind": "reply",
@@ -61739,7 +61775,7 @@
     },
     {
       "character": "h4",
-      "received_after_ms": 42,
+      "received_after_ms": 33,
       "checkpoint": "join_h4",
       "stream": {
         "kind": "reply",
@@ -61774,44 +61810,24 @@
       }
     },
     {
-      "character": "h3",
-      "received_after_ms": 169,
-      "checkpoint": "join_h4",
+      "character": "a4",
+      "received_after_ms": 80,
+      "checkpoint": "accept_a1",
       "stream": {
-        "kind": "reply",
-        "id": "join_h4"
+        "kind": "broadcast",
+        "id": "departure"
       },
-      "opcode": 724,
+      "opcode": 170,
       "fields": {
-        "bracket": {
-          "type": "unsigned",
-          "value": 0
-        },
-        "instance": {
-          "type": "unsigned",
-          "value": 1
-        },
-        "map": {
-          "type": "unsigned",
-          "value": 489
-        },
-        "queue_slot": {
-          "type": "unsigned",
-          "value": 0
-        },
-        "status": {
-          "type": "unsigned",
-          "value": 2
-        },
-        "time_1": {
-          "type": "time_ms",
-          "value": 80000
+        "guid": {
+          "type": "guid",
+          "value": 10
         }
       }
     },
     {
       "character": "a1",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "reply",
@@ -61851,7 +61867,7 @@
     },
     {
       "character": "a2",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "broadcast",
@@ -61867,7 +61883,7 @@
     },
     {
       "character": "a3",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "broadcast",
@@ -61883,7 +61899,7 @@
     },
     {
       "character": "a4",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "broadcast",
@@ -61893,13 +61909,13 @@
       "fields": {
         "guid": {
           "type": "guid",
-          "value": 10
+          "value": 4611686018427387913
         }
       }
     },
     {
       "character": "a1",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "reply",
@@ -61910,7 +61926,7 @@
     },
     {
       "character": "a2",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "broadcast",
@@ -61926,7 +61942,7 @@
     },
     {
       "character": "a3",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "broadcast",
@@ -61942,7 +61958,7 @@
     },
     {
       "character": "a4",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "broadcast",
@@ -61952,13 +61968,13 @@
       "fields": {
         "guid": {
           "type": "guid",
-          "value": 4611686018427387913
+          "value": 4611686018427387914
         }
       }
     },
     {
       "character": "a1",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "reply",
@@ -61974,7 +61990,7 @@
     },
     {
       "character": "a2",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "broadcast",
@@ -61990,7 +62006,7 @@
     },
     {
       "character": "a3",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "broadcast",
@@ -62006,7 +62022,7 @@
     },
     {
       "character": "a4",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "broadcast",
@@ -62016,13 +62032,13 @@
       "fields": {
         "guid": {
           "type": "guid",
-          "value": 4611686018427387914
+          "value": 4611686018427387915
         }
       }
     },
     {
       "character": "a1",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "broadcast",
@@ -62109,7 +62125,7 @@
     },
     {
       "character": "a2",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "broadcast",
@@ -62125,7 +62141,7 @@
     },
     {
       "character": "a3",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "broadcast",
@@ -62141,7 +62157,7 @@
     },
     {
       "character": "a4",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "broadcast",
@@ -62151,13 +62167,13 @@
       "fields": {
         "guid": {
           "type": "guid",
-          "value": 4611686018427387915
+          "value": 4611686018427387912
         }
       }
     },
     {
       "character": "a1",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "reply",
@@ -62189,7 +62205,7 @@
     },
     {
       "character": "a2",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "broadcast",
@@ -62205,7 +62221,7 @@
     },
     {
       "character": "a3",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "broadcast",
@@ -62221,7 +62237,7 @@
     },
     {
       "character": "a4",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "broadcast",
@@ -62231,13 +62247,13 @@
       "fields": {
         "guid": {
           "type": "guid",
-          "value": 4611686018427387912
+          "value": 4611686018427387917
         }
       }
     },
     {
       "character": "a1",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "reply",
@@ -62253,7 +62269,7 @@
     },
     {
       "character": "a2",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "broadcast",
@@ -62269,23 +62285,7 @@
     },
     {
       "character": "a3",
-      "received_after_ms": 171,
-      "checkpoint": "accept_a1",
-      "stream": {
-        "kind": "broadcast",
-        "id": "departure"
-      },
-      "opcode": 170,
-      "fields": {
-        "guid": {
-          "type": "guid",
-          "value": 4611686018427387917
-        }
-      }
-    },
-    {
-      "character": "a4",
-      "received_after_ms": 171,
+      "received_after_ms": 80,
       "checkpoint": "accept_a1",
       "stream": {
         "kind": "broadcast",
@@ -63328,7 +63328,7 @@
       "fields": {
         "game_time": {
           "type": "unsigned",
-          "value": 447899027
+          "value": 447899057
         },
         "speed": {
           "type": "float",
@@ -63975,7 +63975,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 117067
+                      "value": 117211
                     },
                     "turn_rate": {
                       "type": "float",
@@ -65360,7 +65360,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 117067
+                      "value": 117211
                     },
                     "turn_rate": {
                       "type": "float",
@@ -67797,7 +67797,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 172,
+      "received_after_ms": 181,
       "checkpoint": "arrive_a1",
       "stream": {
         "kind": "reply",
@@ -67851,7 +67851,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 172,
+      "received_after_ms": 181,
       "checkpoint": "arrive_a1",
       "stream": {
         "kind": "broadcast",
@@ -67910,7 +67910,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "reply",
@@ -67950,7 +67950,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "reply",
@@ -67961,7 +67961,7 @@
     },
     {
       "character": "h2",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "broadcast",
@@ -67977,7 +67977,7 @@
     },
     {
       "character": "h3",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "broadcast",
@@ -67993,7 +67993,7 @@
     },
     {
       "character": "h4",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "broadcast",
@@ -68009,7 +68009,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "reply",
@@ -68025,7 +68025,7 @@
     },
     {
       "character": "h2",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "broadcast",
@@ -68041,7 +68041,7 @@
     },
     {
       "character": "h3",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "broadcast",
@@ -68057,7 +68057,7 @@
     },
     {
       "character": "h4",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "broadcast",
@@ -68073,7 +68073,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "broadcast",
@@ -68160,7 +68160,7 @@
     },
     {
       "character": "h2",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "broadcast",
@@ -68176,7 +68176,7 @@
     },
     {
       "character": "h3",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "broadcast",
@@ -68192,7 +68192,7 @@
     },
     {
       "character": "h4",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "broadcast",
@@ -68208,7 +68208,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "reply",
@@ -68240,7 +68240,7 @@
     },
     {
       "character": "h2",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "broadcast",
@@ -68256,7 +68256,7 @@
     },
     {
       "character": "h3",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "broadcast",
@@ -68272,7 +68272,7 @@
     },
     {
       "character": "h4",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "broadcast",
@@ -68288,7 +68288,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "reply",
@@ -68304,7 +68304,7 @@
     },
     {
       "character": "h2",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "broadcast",
@@ -68320,7 +68320,7 @@
     },
     {
       "character": "h3",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "broadcast",
@@ -68336,7 +68336,7 @@
     },
     {
       "character": "h4",
-      "received_after_ms": 90,
+      "received_after_ms": 86,
       "checkpoint": "accept_h1",
       "stream": {
         "kind": "broadcast",
@@ -69392,7 +69392,7 @@
       "fields": {
         "game_time": {
           "type": "unsigned",
-          "value": 447899027
+          "value": 447899057
         },
         "speed": {
           "type": "float",
@@ -69402,7 +69402,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 85,
+      "received_after_ms": 86,
       "checkpoint": "arrive_h1",
       "stream": {
         "kind": "broadcast",
@@ -69956,7 +69956,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 120067
+                      "value": 120220
                     },
                     "turn_rate": {
                       "type": "float",
@@ -71706,7 +71706,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 86,
+      "received_after_ms": 87,
       "checkpoint": "arrive_h1",
       "stream": {
         "kind": "reply",
@@ -73954,7 +73954,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 86,
+      "received_after_ms": 87,
       "checkpoint": "arrive_h1",
       "stream": {
         "kind": "reply",
@@ -73982,7 +73982,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 86,
+      "received_after_ms": 87,
       "checkpoint": "arrive_h1",
       "stream": {
         "kind": "reply",
@@ -74002,7 +74002,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 170,
+      "received_after_ms": 87,
       "checkpoint": "arrive_h1",
       "stream": {
         "kind": "reply",
@@ -74056,7 +74056,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 170,
+      "received_after_ms": 87,
       "checkpoint": "arrive_h1",
       "stream": {
         "kind": "broadcast",
@@ -74115,7 +74115,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 170,
+      "received_after_ms": 169,
       "checkpoint": "scoreboard",
       "stream": {
         "kind": "reply",
@@ -74220,7 +74220,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 169,
+      "received_after_ms": 170,
       "checkpoint": "positions",
       "stream": {
         "kind": "reply",
@@ -74240,7 +74240,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 170,
+      "received_after_ms": 172,
       "checkpoint": "leave_a1",
       "stream": {
         "kind": "reply",
@@ -74260,7 +74260,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 170,
+      "received_after_ms": 172,
       "checkpoint": "leave_a1",
       "stream": {
         "kind": "reply",
@@ -74280,7 +74280,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 170,
+      "received_after_ms": 172,
       "checkpoint": "leave_a1",
       "stream": {
         "kind": "reply",
@@ -74312,7 +74312,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 170,
+      "received_after_ms": 172,
       "checkpoint": "leave_a1",
       "stream": {
         "kind": "broadcast",
@@ -74367,7 +74367,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 170,
+      "received_after_ms": 172,
       "checkpoint": "leave_a1",
       "stream": {
         "kind": "reply",
@@ -74378,7 +74378,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 170,
+      "received_after_ms": 172,
       "checkpoint": "leave_a1",
       "stream": {
         "kind": "reply",
@@ -74394,7 +74394,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 170,
+      "received_after_ms": 172,
       "checkpoint": "leave_a1",
       "stream": {
         "kind": "broadcast",
@@ -74417,19 +74417,19 @@
                   "value": [
                     {
                       "type": "guid",
-                      "value": 17370386781291241368
-                    },
-                    {
-                      "type": "guid",
-                      "value": 17370386781324795802
-                    },
-                    {
-                      "type": "guid",
                       "value": 17370386781341573019
                     },
                     {
                       "type": "guid",
                       "value": 17370386781308018585
+                    },
+                    {
+                      "type": "guid",
+                      "value": 17370386781291241368
+                    },
+                    {
+                      "type": "guid",
+                      "value": 17370386781324795802
                     }
                   ]
                 },
@@ -74445,7 +74445,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 170,
+      "received_after_ms": 172,
       "checkpoint": "leave_a1",
       "stream": {
         "kind": "reply",
@@ -74477,7 +74477,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 170,
+      "received_after_ms": 172,
       "checkpoint": "leave_a1",
       "stream": {
         "kind": "reply",
@@ -74492,8 +74492,261 @@
       }
     },
     {
+      "character": "a2",
+      "received_after_ms": 39,
+      "checkpoint": "back_a1",
+      "stream": {
+        "kind": "broadcast",
+        "id": "objects"
+      },
+      "opcode": 169,
+      "fields": {
+        "has_transport": {
+          "type": "unsigned",
+          "value": 0
+        },
+        "objects": {
+          "type": "list",
+          "value": [
+            {
+              "type": "object",
+              "value": {
+                "guid": {
+                  "type": "guid",
+                  "value": 10
+                },
+                "kind": {
+                  "type": "unsigned",
+                  "value": 2
+                },
+                "movement": {
+                  "type": "object",
+                  "value": {
+                    "all": {
+                      "type": "unsigned",
+                      "value": 1
+                    },
+                    "back_speed": {
+                      "type": "float",
+                      "value": 4.5
+                    },
+                    "fall_time": {
+                      "type": "time_ms",
+                      "value": 0
+                    },
+                    "flags": {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    "orientation": {
+                      "type": "float",
+                      "value": 0.0
+                    },
+                    "position": {
+                      "type": "object",
+                      "value": {
+                        "x": {
+                          "type": "float",
+                          "value": 12000.0
+                        },
+                        "y": {
+                          "type": "float",
+                          "value": 11800.0
+                        },
+                        "z": {
+                          "type": "float",
+                          "value": 500.0
+                        }
+                      }
+                    },
+                    "run_speed": {
+                      "type": "float",
+                      "value": 7.0
+                    },
+                    "swim_back_speed": {
+                      "type": "float",
+                      "value": 2.5
+                    },
+                    "swim_speed": {
+                      "type": "float",
+                      "value": 4.722221851348877
+                    },
+                    "timestamp": {
+                      "type": "unsigned",
+                      "value": 127727
+                    },
+                    "turn_rate": {
+                      "type": "float",
+                      "value": 3.1415939331054688
+                    },
+                    "update_flags": {
+                      "type": "unsigned",
+                      "value": 112
+                    },
+                    "walk_speed": {
+                      "type": "float",
+                      "value": 2.5
+                    }
+                  }
+                },
+                "object_type": {
+                  "type": "unsigned",
+                  "value": 4
+                },
+                "values": {
+                  "type": "object",
+                  "value": {
+                    "field_0": {
+                      "type": "unsigned",
+                      "value": 10
+                    },
+                    "field_1": {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    "field_101": {
+                      "type": "unsigned",
+                      "value": 2570
+                    },
+                    "field_109": {
+                      "type": "unsigned",
+                      "value": 10
+                    },
+                    "field_126": {
+                      "type": "unsigned",
+                      "value": 1900
+                    },
+                    "field_127": {
+                      "type": "unsigned",
+                      "value": 2000
+                    },
+                    "field_129": {
+                      "type": "unsigned",
+                      "value": 1050455048
+                    },
+                    "field_130": {
+                      "type": "unsigned",
+                      "value": 1069547520
+                    },
+                    "field_131": {
+                      "type": "unsigned",
+                      "value": 49
+                    },
+                    "field_132": {
+                      "type": "unsigned",
+                      "value": 49
+                    },
+                    "field_138": {
+                      "type": "unsigned",
+                      "value": 1175040
+                    },
+                    "field_145": {
+                      "type": "unsigned",
+                      "value": 1065353216
+                    },
+                    "field_164": {
+                      "type": "unsigned",
+                      "value": 10240
+                    },
+                    "field_194": {
+                      "type": "unsigned",
+                      "value": 33615360
+                    },
+                    "field_2": {
+                      "type": "unsigned",
+                      "value": 25
+                    },
+                    "field_22": {
+                      "type": "unsigned",
+                      "value": 100
+                    },
+                    "field_26": {
+                      "type": "unsigned",
+                      "value": 100
+                    },
+                    "field_28": {
+                      "type": "unsigned",
+                      "value": 100
+                    },
+                    "field_296": {
+                      "type": "unsigned",
+                      "value": 38
+                    },
+                    "field_30": {
+                      "type": "unsigned",
+                      "value": 1000
+                    },
+                    "field_32": {
+                      "type": "unsigned",
+                      "value": 100
+                    },
+                    "field_332": {
+                      "type": "unsigned",
+                      "value": 39
+                    },
+                    "field_34": {
+                      "type": "unsigned",
+                      "value": 10
+                    },
+                    "field_344": {
+                      "type": "unsigned",
+                      "value": 40
+                    },
+                    "field_35": {
+                      "type": "unsigned",
+                      "value": 1
+                    },
+                    "field_36": {
+                      "type": "unsigned",
+                      "value": 16777473
+                    },
+                    "field_4": {
+                      "type": "unsigned",
+                      "value": 1065353216
+                    },
+                    "field_440": {
+                      "type": "unsigned",
+                      "value": 25
+                    },
+                    "field_452": {
+                      "type": "unsigned",
+                      "value": 2362
+                    },
+                    "field_46": {
+                      "type": "unsigned",
+                      "value": 4104
+                    },
+                    "field_47": {
+                      "type": "unsigned",
+                      "value": 2457
+                    },
+                    "field_48": {
+                      "type": "unsigned",
+                      "value": 2479
+                    },
+                    "field_79": {
+                      "type": "unsigned",
+                      "value": 26013
+                    },
+                    "field_95": {
+                      "type": "unsigned",
+                      "value": 153
+                    },
+                    "field_99": {
+                      "type": "unsigned",
+                      "value": 8
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
       "character": "a1",
-      "received_after_ms": 2,
+      "received_after_ms": 39,
       "checkpoint": "back_a1",
       "stream": {
         "kind": "reply",
@@ -74508,8 +74761,514 @@
       }
     },
     {
+      "character": "a3",
+      "received_after_ms": 39,
+      "checkpoint": "back_a1",
+      "stream": {
+        "kind": "broadcast",
+        "id": "objects"
+      },
+      "opcode": 169,
+      "fields": {
+        "has_transport": {
+          "type": "unsigned",
+          "value": 0
+        },
+        "objects": {
+          "type": "list",
+          "value": [
+            {
+              "type": "object",
+              "value": {
+                "guid": {
+                  "type": "guid",
+                  "value": 10
+                },
+                "kind": {
+                  "type": "unsigned",
+                  "value": 2
+                },
+                "movement": {
+                  "type": "object",
+                  "value": {
+                    "all": {
+                      "type": "unsigned",
+                      "value": 1
+                    },
+                    "back_speed": {
+                      "type": "float",
+                      "value": 4.5
+                    },
+                    "fall_time": {
+                      "type": "time_ms",
+                      "value": 0
+                    },
+                    "flags": {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    "orientation": {
+                      "type": "float",
+                      "value": 0.0
+                    },
+                    "position": {
+                      "type": "object",
+                      "value": {
+                        "x": {
+                          "type": "float",
+                          "value": 12000.0
+                        },
+                        "y": {
+                          "type": "float",
+                          "value": 11800.0
+                        },
+                        "z": {
+                          "type": "float",
+                          "value": 500.0
+                        }
+                      }
+                    },
+                    "run_speed": {
+                      "type": "float",
+                      "value": 7.0
+                    },
+                    "swim_back_speed": {
+                      "type": "float",
+                      "value": 2.5
+                    },
+                    "swim_speed": {
+                      "type": "float",
+                      "value": 4.722221851348877
+                    },
+                    "timestamp": {
+                      "type": "unsigned",
+                      "value": 127727
+                    },
+                    "turn_rate": {
+                      "type": "float",
+                      "value": 3.1415939331054688
+                    },
+                    "update_flags": {
+                      "type": "unsigned",
+                      "value": 112
+                    },
+                    "walk_speed": {
+                      "type": "float",
+                      "value": 2.5
+                    }
+                  }
+                },
+                "object_type": {
+                  "type": "unsigned",
+                  "value": 4
+                },
+                "values": {
+                  "type": "object",
+                  "value": {
+                    "field_0": {
+                      "type": "unsigned",
+                      "value": 10
+                    },
+                    "field_1": {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    "field_101": {
+                      "type": "unsigned",
+                      "value": 2570
+                    },
+                    "field_109": {
+                      "type": "unsigned",
+                      "value": 10
+                    },
+                    "field_126": {
+                      "type": "unsigned",
+                      "value": 1900
+                    },
+                    "field_127": {
+                      "type": "unsigned",
+                      "value": 2000
+                    },
+                    "field_129": {
+                      "type": "unsigned",
+                      "value": 1050455048
+                    },
+                    "field_130": {
+                      "type": "unsigned",
+                      "value": 1069547520
+                    },
+                    "field_131": {
+                      "type": "unsigned",
+                      "value": 49
+                    },
+                    "field_132": {
+                      "type": "unsigned",
+                      "value": 49
+                    },
+                    "field_138": {
+                      "type": "unsigned",
+                      "value": 1175040
+                    },
+                    "field_145": {
+                      "type": "unsigned",
+                      "value": 1065353216
+                    },
+                    "field_164": {
+                      "type": "unsigned",
+                      "value": 10240
+                    },
+                    "field_194": {
+                      "type": "unsigned",
+                      "value": 33615360
+                    },
+                    "field_2": {
+                      "type": "unsigned",
+                      "value": 25
+                    },
+                    "field_22": {
+                      "type": "unsigned",
+                      "value": 100
+                    },
+                    "field_26": {
+                      "type": "unsigned",
+                      "value": 100
+                    },
+                    "field_28": {
+                      "type": "unsigned",
+                      "value": 100
+                    },
+                    "field_296": {
+                      "type": "unsigned",
+                      "value": 38
+                    },
+                    "field_30": {
+                      "type": "unsigned",
+                      "value": 1000
+                    },
+                    "field_32": {
+                      "type": "unsigned",
+                      "value": 100
+                    },
+                    "field_332": {
+                      "type": "unsigned",
+                      "value": 39
+                    },
+                    "field_34": {
+                      "type": "unsigned",
+                      "value": 10
+                    },
+                    "field_344": {
+                      "type": "unsigned",
+                      "value": 40
+                    },
+                    "field_35": {
+                      "type": "unsigned",
+                      "value": 1
+                    },
+                    "field_36": {
+                      "type": "unsigned",
+                      "value": 16777473
+                    },
+                    "field_4": {
+                      "type": "unsigned",
+                      "value": 1065353216
+                    },
+                    "field_440": {
+                      "type": "unsigned",
+                      "value": 25
+                    },
+                    "field_452": {
+                      "type": "unsigned",
+                      "value": 2362
+                    },
+                    "field_46": {
+                      "type": "unsigned",
+                      "value": 4104
+                    },
+                    "field_47": {
+                      "type": "unsigned",
+                      "value": 2457
+                    },
+                    "field_48": {
+                      "type": "unsigned",
+                      "value": 2479
+                    },
+                    "field_79": {
+                      "type": "unsigned",
+                      "value": 26013
+                    },
+                    "field_95": {
+                      "type": "unsigned",
+                      "value": 153
+                    },
+                    "field_99": {
+                      "type": "unsigned",
+                      "value": 8
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "character": "a4",
+      "received_after_ms": 39,
+      "checkpoint": "back_a1",
+      "stream": {
+        "kind": "broadcast",
+        "id": "objects"
+      },
+      "opcode": 169,
+      "fields": {
+        "has_transport": {
+          "type": "unsigned",
+          "value": 0
+        },
+        "objects": {
+          "type": "list",
+          "value": [
+            {
+              "type": "object",
+              "value": {
+                "guid": {
+                  "type": "guid",
+                  "value": 10
+                },
+                "kind": {
+                  "type": "unsigned",
+                  "value": 2
+                },
+                "movement": {
+                  "type": "object",
+                  "value": {
+                    "all": {
+                      "type": "unsigned",
+                      "value": 1
+                    },
+                    "back_speed": {
+                      "type": "float",
+                      "value": 4.5
+                    },
+                    "fall_time": {
+                      "type": "time_ms",
+                      "value": 0
+                    },
+                    "flags": {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    "orientation": {
+                      "type": "float",
+                      "value": 0.0
+                    },
+                    "position": {
+                      "type": "object",
+                      "value": {
+                        "x": {
+                          "type": "float",
+                          "value": 12000.0
+                        },
+                        "y": {
+                          "type": "float",
+                          "value": 11800.0
+                        },
+                        "z": {
+                          "type": "float",
+                          "value": 500.0
+                        }
+                      }
+                    },
+                    "run_speed": {
+                      "type": "float",
+                      "value": 7.0
+                    },
+                    "swim_back_speed": {
+                      "type": "float",
+                      "value": 2.5
+                    },
+                    "swim_speed": {
+                      "type": "float",
+                      "value": 4.722221851348877
+                    },
+                    "timestamp": {
+                      "type": "unsigned",
+                      "value": 127727
+                    },
+                    "turn_rate": {
+                      "type": "float",
+                      "value": 3.1415939331054688
+                    },
+                    "update_flags": {
+                      "type": "unsigned",
+                      "value": 112
+                    },
+                    "walk_speed": {
+                      "type": "float",
+                      "value": 2.5
+                    }
+                  }
+                },
+                "object_type": {
+                  "type": "unsigned",
+                  "value": 4
+                },
+                "values": {
+                  "type": "object",
+                  "value": {
+                    "field_0": {
+                      "type": "unsigned",
+                      "value": 10
+                    },
+                    "field_1": {
+                      "type": "unsigned",
+                      "value": 0
+                    },
+                    "field_101": {
+                      "type": "unsigned",
+                      "value": 2570
+                    },
+                    "field_109": {
+                      "type": "unsigned",
+                      "value": 10
+                    },
+                    "field_126": {
+                      "type": "unsigned",
+                      "value": 1900
+                    },
+                    "field_127": {
+                      "type": "unsigned",
+                      "value": 2000
+                    },
+                    "field_129": {
+                      "type": "unsigned",
+                      "value": 1050455048
+                    },
+                    "field_130": {
+                      "type": "unsigned",
+                      "value": 1069547520
+                    },
+                    "field_131": {
+                      "type": "unsigned",
+                      "value": 49
+                    },
+                    "field_132": {
+                      "type": "unsigned",
+                      "value": 49
+                    },
+                    "field_138": {
+                      "type": "unsigned",
+                      "value": 1175040
+                    },
+                    "field_145": {
+                      "type": "unsigned",
+                      "value": 1065353216
+                    },
+                    "field_164": {
+                      "type": "unsigned",
+                      "value": 10240
+                    },
+                    "field_194": {
+                      "type": "unsigned",
+                      "value": 33615360
+                    },
+                    "field_2": {
+                      "type": "unsigned",
+                      "value": 25
+                    },
+                    "field_22": {
+                      "type": "unsigned",
+                      "value": 100
+                    },
+                    "field_26": {
+                      "type": "unsigned",
+                      "value": 100
+                    },
+                    "field_28": {
+                      "type": "unsigned",
+                      "value": 100
+                    },
+                    "field_296": {
+                      "type": "unsigned",
+                      "value": 38
+                    },
+                    "field_30": {
+                      "type": "unsigned",
+                      "value": 1000
+                    },
+                    "field_32": {
+                      "type": "unsigned",
+                      "value": 100
+                    },
+                    "field_332": {
+                      "type": "unsigned",
+                      "value": 39
+                    },
+                    "field_34": {
+                      "type": "unsigned",
+                      "value": 10
+                    },
+                    "field_344": {
+                      "type": "unsigned",
+                      "value": 40
+                    },
+                    "field_35": {
+                      "type": "unsigned",
+                      "value": 1
+                    },
+                    "field_36": {
+                      "type": "unsigned",
+                      "value": 16777473
+                    },
+                    "field_4": {
+                      "type": "unsigned",
+                      "value": 1065353216
+                    },
+                    "field_440": {
+                      "type": "unsigned",
+                      "value": 25
+                    },
+                    "field_452": {
+                      "type": "unsigned",
+                      "value": 2362
+                    },
+                    "field_46": {
+                      "type": "unsigned",
+                      "value": 4104
+                    },
+                    "field_47": {
+                      "type": "unsigned",
+                      "value": 2457
+                    },
+                    "field_48": {
+                      "type": "unsigned",
+                      "value": 2479
+                    },
+                    "field_79": {
+                      "type": "unsigned",
+                      "value": 26013
+                    },
+                    "field_95": {
+                      "type": "unsigned",
+                      "value": 153
+                    },
+                    "field_99": {
+                      "type": "unsigned",
+                      "value": 8
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
       "character": "a1",
-      "received_after_ms": 2,
+      "received_after_ms": 39,
       "checkpoint": "back_a1",
       "stream": {
         "kind": "reply",
@@ -74546,7 +75305,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 2,
+      "received_after_ms": 39,
       "checkpoint": "back_a1",
       "stream": {
         "kind": "reply",
@@ -74595,7 +75354,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 2,
+      "received_after_ms": 39,
       "checkpoint": "back_a1",
       "stream": {
         "kind": "unexpected"
@@ -74605,7 +75364,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 2,
+      "received_after_ms": 39,
       "checkpoint": "back_a1",
       "stream": {
         "kind": "reply",
@@ -74661,7 +75420,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 2,
+      "received_after_ms": 40,
       "checkpoint": "back_a1",
       "stream": {
         "kind": "reply",
@@ -75510,7 +76269,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 2,
+      "received_after_ms": 40,
       "checkpoint": "back_a1",
       "stream": {
         "kind": "reply",
@@ -75520,7 +76279,7 @@
       "fields": {
         "game_time": {
           "type": "unsigned",
-          "value": 447899028
+          "value": 447899057
         },
         "speed": {
           "type": "float",
@@ -75530,7 +76289,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 3,
+      "received_after_ms": 40,
       "checkpoint": "back_a1",
       "stream": {
         "kind": "broadcast",
@@ -75586,7 +76345,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 22791
+                      "value": 22869
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -75710,7 +76469,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 22791
+                      "value": 22869
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -75834,7 +76593,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 22791
+                      "value": 22869
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -75958,7 +76717,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 22693
+                      "value": 22770
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -76082,7 +76841,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 22792
+                      "value": 22870
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -76206,7 +76965,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 22792
+                      "value": 22870
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -76330,7 +77089,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 22792
+                      "value": 22870
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -76454,7 +77213,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 6120
+                      "value": 6198
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -76578,7 +77337,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 6120
+                      "value": 6198
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -76702,7 +77461,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 6120
+                      "value": 6198
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -76805,7 +77564,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 1.3613139390945435
+                      "value": 1.3566703796386719
                     },
                     "position": {
                       "type": "object",
@@ -76826,7 +77585,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 112792
+                      "value": 112870
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -76905,7 +77664,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 0.041845712810754776
+                      "value": 0.04185238853096962
                     },
                     "position": {
                       "type": "object",
@@ -76926,7 +77685,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 112792
+                      "value": 112870
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -77026,7 +77785,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 22693
+                      "value": 22771
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -77114,767 +77873,8 @@
       }
     },
     {
-      "character": "a2",
-      "received_after_ms": 3,
-      "checkpoint": "back_a1",
-      "stream": {
-        "kind": "broadcast",
-        "id": "objects"
-      },
-      "opcode": 169,
-      "fields": {
-        "has_transport": {
-          "type": "unsigned",
-          "value": 0
-        },
-        "objects": {
-          "type": "list",
-          "value": [
-            {
-              "type": "object",
-              "value": {
-                "guid": {
-                  "type": "guid",
-                  "value": 10
-                },
-                "kind": {
-                  "type": "unsigned",
-                  "value": 2
-                },
-                "movement": {
-                  "type": "object",
-                  "value": {
-                    "all": {
-                      "type": "unsigned",
-                      "value": 1
-                    },
-                    "back_speed": {
-                      "type": "float",
-                      "value": 4.5
-                    },
-                    "fall_time": {
-                      "type": "time_ms",
-                      "value": 0
-                    },
-                    "flags": {
-                      "type": "unsigned",
-                      "value": 0
-                    },
-                    "orientation": {
-                      "type": "float",
-                      "value": 0.0
-                    },
-                    "position": {
-                      "type": "object",
-                      "value": {
-                        "x": {
-                          "type": "float",
-                          "value": 12000.0
-                        },
-                        "y": {
-                          "type": "float",
-                          "value": 11800.0
-                        },
-                        "z": {
-                          "type": "float",
-                          "value": 500.0
-                        }
-                      }
-                    },
-                    "run_speed": {
-                      "type": "float",
-                      "value": 7.0
-                    },
-                    "swim_back_speed": {
-                      "type": "float",
-                      "value": 2.5
-                    },
-                    "swim_speed": {
-                      "type": "float",
-                      "value": 4.722221851348877
-                    },
-                    "timestamp": {
-                      "type": "unsigned",
-                      "value": 127522
-                    },
-                    "turn_rate": {
-                      "type": "float",
-                      "value": 3.1415939331054688
-                    },
-                    "update_flags": {
-                      "type": "unsigned",
-                      "value": 112
-                    },
-                    "walk_speed": {
-                      "type": "float",
-                      "value": 2.5
-                    }
-                  }
-                },
-                "object_type": {
-                  "type": "unsigned",
-                  "value": 4
-                },
-                "values": {
-                  "type": "object",
-                  "value": {
-                    "field_0": {
-                      "type": "unsigned",
-                      "value": 10
-                    },
-                    "field_1": {
-                      "type": "unsigned",
-                      "value": 0
-                    },
-                    "field_101": {
-                      "type": "unsigned",
-                      "value": 2570
-                    },
-                    "field_109": {
-                      "type": "unsigned",
-                      "value": 10
-                    },
-                    "field_126": {
-                      "type": "unsigned",
-                      "value": 1900
-                    },
-                    "field_127": {
-                      "type": "unsigned",
-                      "value": 2000
-                    },
-                    "field_129": {
-                      "type": "unsigned",
-                      "value": 1050455048
-                    },
-                    "field_130": {
-                      "type": "unsigned",
-                      "value": 1069547520
-                    },
-                    "field_131": {
-                      "type": "unsigned",
-                      "value": 49
-                    },
-                    "field_132": {
-                      "type": "unsigned",
-                      "value": 49
-                    },
-                    "field_138": {
-                      "type": "unsigned",
-                      "value": 1175040
-                    },
-                    "field_145": {
-                      "type": "unsigned",
-                      "value": 1065353216
-                    },
-                    "field_164": {
-                      "type": "unsigned",
-                      "value": 10240
-                    },
-                    "field_194": {
-                      "type": "unsigned",
-                      "value": 33615360
-                    },
-                    "field_2": {
-                      "type": "unsigned",
-                      "value": 25
-                    },
-                    "field_22": {
-                      "type": "unsigned",
-                      "value": 100
-                    },
-                    "field_26": {
-                      "type": "unsigned",
-                      "value": 100
-                    },
-                    "field_28": {
-                      "type": "unsigned",
-                      "value": 100
-                    },
-                    "field_296": {
-                      "type": "unsigned",
-                      "value": 38
-                    },
-                    "field_30": {
-                      "type": "unsigned",
-                      "value": 1000
-                    },
-                    "field_32": {
-                      "type": "unsigned",
-                      "value": 100
-                    },
-                    "field_332": {
-                      "type": "unsigned",
-                      "value": 39
-                    },
-                    "field_34": {
-                      "type": "unsigned",
-                      "value": 10
-                    },
-                    "field_344": {
-                      "type": "unsigned",
-                      "value": 40
-                    },
-                    "field_35": {
-                      "type": "unsigned",
-                      "value": 1
-                    },
-                    "field_36": {
-                      "type": "unsigned",
-                      "value": 16777473
-                    },
-                    "field_4": {
-                      "type": "unsigned",
-                      "value": 1065353216
-                    },
-                    "field_440": {
-                      "type": "unsigned",
-                      "value": 25
-                    },
-                    "field_452": {
-                      "type": "unsigned",
-                      "value": 2362
-                    },
-                    "field_46": {
-                      "type": "unsigned",
-                      "value": 4104
-                    },
-                    "field_47": {
-                      "type": "unsigned",
-                      "value": 2457
-                    },
-                    "field_48": {
-                      "type": "unsigned",
-                      "value": 2479
-                    },
-                    "field_79": {
-                      "type": "unsigned",
-                      "value": 26013
-                    },
-                    "field_95": {
-                      "type": "unsigned",
-                      "value": 153
-                    },
-                    "field_99": {
-                      "type": "unsigned",
-                      "value": 8
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "character": "a3",
-      "received_after_ms": 3,
-      "checkpoint": "back_a1",
-      "stream": {
-        "kind": "broadcast",
-        "id": "objects"
-      },
-      "opcode": 169,
-      "fields": {
-        "has_transport": {
-          "type": "unsigned",
-          "value": 0
-        },
-        "objects": {
-          "type": "list",
-          "value": [
-            {
-              "type": "object",
-              "value": {
-                "guid": {
-                  "type": "guid",
-                  "value": 10
-                },
-                "kind": {
-                  "type": "unsigned",
-                  "value": 2
-                },
-                "movement": {
-                  "type": "object",
-                  "value": {
-                    "all": {
-                      "type": "unsigned",
-                      "value": 1
-                    },
-                    "back_speed": {
-                      "type": "float",
-                      "value": 4.5
-                    },
-                    "fall_time": {
-                      "type": "time_ms",
-                      "value": 0
-                    },
-                    "flags": {
-                      "type": "unsigned",
-                      "value": 0
-                    },
-                    "orientation": {
-                      "type": "float",
-                      "value": 0.0
-                    },
-                    "position": {
-                      "type": "object",
-                      "value": {
-                        "x": {
-                          "type": "float",
-                          "value": 12000.0
-                        },
-                        "y": {
-                          "type": "float",
-                          "value": 11800.0
-                        },
-                        "z": {
-                          "type": "float",
-                          "value": 500.0
-                        }
-                      }
-                    },
-                    "run_speed": {
-                      "type": "float",
-                      "value": 7.0
-                    },
-                    "swim_back_speed": {
-                      "type": "float",
-                      "value": 2.5
-                    },
-                    "swim_speed": {
-                      "type": "float",
-                      "value": 4.722221851348877
-                    },
-                    "timestamp": {
-                      "type": "unsigned",
-                      "value": 127522
-                    },
-                    "turn_rate": {
-                      "type": "float",
-                      "value": 3.1415939331054688
-                    },
-                    "update_flags": {
-                      "type": "unsigned",
-                      "value": 112
-                    },
-                    "walk_speed": {
-                      "type": "float",
-                      "value": 2.5
-                    }
-                  }
-                },
-                "object_type": {
-                  "type": "unsigned",
-                  "value": 4
-                },
-                "values": {
-                  "type": "object",
-                  "value": {
-                    "field_0": {
-                      "type": "unsigned",
-                      "value": 10
-                    },
-                    "field_1": {
-                      "type": "unsigned",
-                      "value": 0
-                    },
-                    "field_101": {
-                      "type": "unsigned",
-                      "value": 2570
-                    },
-                    "field_109": {
-                      "type": "unsigned",
-                      "value": 10
-                    },
-                    "field_126": {
-                      "type": "unsigned",
-                      "value": 1900
-                    },
-                    "field_127": {
-                      "type": "unsigned",
-                      "value": 2000
-                    },
-                    "field_129": {
-                      "type": "unsigned",
-                      "value": 1050455048
-                    },
-                    "field_130": {
-                      "type": "unsigned",
-                      "value": 1069547520
-                    },
-                    "field_131": {
-                      "type": "unsigned",
-                      "value": 49
-                    },
-                    "field_132": {
-                      "type": "unsigned",
-                      "value": 49
-                    },
-                    "field_138": {
-                      "type": "unsigned",
-                      "value": 1175040
-                    },
-                    "field_145": {
-                      "type": "unsigned",
-                      "value": 1065353216
-                    },
-                    "field_164": {
-                      "type": "unsigned",
-                      "value": 10240
-                    },
-                    "field_194": {
-                      "type": "unsigned",
-                      "value": 33615360
-                    },
-                    "field_2": {
-                      "type": "unsigned",
-                      "value": 25
-                    },
-                    "field_22": {
-                      "type": "unsigned",
-                      "value": 100
-                    },
-                    "field_26": {
-                      "type": "unsigned",
-                      "value": 100
-                    },
-                    "field_28": {
-                      "type": "unsigned",
-                      "value": 100
-                    },
-                    "field_296": {
-                      "type": "unsigned",
-                      "value": 38
-                    },
-                    "field_30": {
-                      "type": "unsigned",
-                      "value": 1000
-                    },
-                    "field_32": {
-                      "type": "unsigned",
-                      "value": 100
-                    },
-                    "field_332": {
-                      "type": "unsigned",
-                      "value": 39
-                    },
-                    "field_34": {
-                      "type": "unsigned",
-                      "value": 10
-                    },
-                    "field_344": {
-                      "type": "unsigned",
-                      "value": 40
-                    },
-                    "field_35": {
-                      "type": "unsigned",
-                      "value": 1
-                    },
-                    "field_36": {
-                      "type": "unsigned",
-                      "value": 16777473
-                    },
-                    "field_4": {
-                      "type": "unsigned",
-                      "value": 1065353216
-                    },
-                    "field_440": {
-                      "type": "unsigned",
-                      "value": 25
-                    },
-                    "field_452": {
-                      "type": "unsigned",
-                      "value": 2362
-                    },
-                    "field_46": {
-                      "type": "unsigned",
-                      "value": 4104
-                    },
-                    "field_47": {
-                      "type": "unsigned",
-                      "value": 2457
-                    },
-                    "field_48": {
-                      "type": "unsigned",
-                      "value": 2479
-                    },
-                    "field_79": {
-                      "type": "unsigned",
-                      "value": 26013
-                    },
-                    "field_95": {
-                      "type": "unsigned",
-                      "value": 153
-                    },
-                    "field_99": {
-                      "type": "unsigned",
-                      "value": 8
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "character": "a4",
-      "received_after_ms": 3,
-      "checkpoint": "back_a1",
-      "stream": {
-        "kind": "broadcast",
-        "id": "objects"
-      },
-      "opcode": 169,
-      "fields": {
-        "has_transport": {
-          "type": "unsigned",
-          "value": 0
-        },
-        "objects": {
-          "type": "list",
-          "value": [
-            {
-              "type": "object",
-              "value": {
-                "guid": {
-                  "type": "guid",
-                  "value": 10
-                },
-                "kind": {
-                  "type": "unsigned",
-                  "value": 2
-                },
-                "movement": {
-                  "type": "object",
-                  "value": {
-                    "all": {
-                      "type": "unsigned",
-                      "value": 1
-                    },
-                    "back_speed": {
-                      "type": "float",
-                      "value": 4.5
-                    },
-                    "fall_time": {
-                      "type": "time_ms",
-                      "value": 0
-                    },
-                    "flags": {
-                      "type": "unsigned",
-                      "value": 0
-                    },
-                    "orientation": {
-                      "type": "float",
-                      "value": 0.0
-                    },
-                    "position": {
-                      "type": "object",
-                      "value": {
-                        "x": {
-                          "type": "float",
-                          "value": 12000.0
-                        },
-                        "y": {
-                          "type": "float",
-                          "value": 11800.0
-                        },
-                        "z": {
-                          "type": "float",
-                          "value": 500.0
-                        }
-                      }
-                    },
-                    "run_speed": {
-                      "type": "float",
-                      "value": 7.0
-                    },
-                    "swim_back_speed": {
-                      "type": "float",
-                      "value": 2.5
-                    },
-                    "swim_speed": {
-                      "type": "float",
-                      "value": 4.722221851348877
-                    },
-                    "timestamp": {
-                      "type": "unsigned",
-                      "value": 127522
-                    },
-                    "turn_rate": {
-                      "type": "float",
-                      "value": 3.1415939331054688
-                    },
-                    "update_flags": {
-                      "type": "unsigned",
-                      "value": 112
-                    },
-                    "walk_speed": {
-                      "type": "float",
-                      "value": 2.5
-                    }
-                  }
-                },
-                "object_type": {
-                  "type": "unsigned",
-                  "value": 4
-                },
-                "values": {
-                  "type": "object",
-                  "value": {
-                    "field_0": {
-                      "type": "unsigned",
-                      "value": 10
-                    },
-                    "field_1": {
-                      "type": "unsigned",
-                      "value": 0
-                    },
-                    "field_101": {
-                      "type": "unsigned",
-                      "value": 2570
-                    },
-                    "field_109": {
-                      "type": "unsigned",
-                      "value": 10
-                    },
-                    "field_126": {
-                      "type": "unsigned",
-                      "value": 1900
-                    },
-                    "field_127": {
-                      "type": "unsigned",
-                      "value": 2000
-                    },
-                    "field_129": {
-                      "type": "unsigned",
-                      "value": 1050455048
-                    },
-                    "field_130": {
-                      "type": "unsigned",
-                      "value": 1069547520
-                    },
-                    "field_131": {
-                      "type": "unsigned",
-                      "value": 49
-                    },
-                    "field_132": {
-                      "type": "unsigned",
-                      "value": 49
-                    },
-                    "field_138": {
-                      "type": "unsigned",
-                      "value": 1175040
-                    },
-                    "field_145": {
-                      "type": "unsigned",
-                      "value": 1065353216
-                    },
-                    "field_164": {
-                      "type": "unsigned",
-                      "value": 10240
-                    },
-                    "field_194": {
-                      "type": "unsigned",
-                      "value": 33615360
-                    },
-                    "field_2": {
-                      "type": "unsigned",
-                      "value": 25
-                    },
-                    "field_22": {
-                      "type": "unsigned",
-                      "value": 100
-                    },
-                    "field_26": {
-                      "type": "unsigned",
-                      "value": 100
-                    },
-                    "field_28": {
-                      "type": "unsigned",
-                      "value": 100
-                    },
-                    "field_296": {
-                      "type": "unsigned",
-                      "value": 38
-                    },
-                    "field_30": {
-                      "type": "unsigned",
-                      "value": 1000
-                    },
-                    "field_32": {
-                      "type": "unsigned",
-                      "value": 100
-                    },
-                    "field_332": {
-                      "type": "unsigned",
-                      "value": 39
-                    },
-                    "field_34": {
-                      "type": "unsigned",
-                      "value": 10
-                    },
-                    "field_344": {
-                      "type": "unsigned",
-                      "value": 40
-                    },
-                    "field_35": {
-                      "type": "unsigned",
-                      "value": 1
-                    },
-                    "field_36": {
-                      "type": "unsigned",
-                      "value": 16777473
-                    },
-                    "field_4": {
-                      "type": "unsigned",
-                      "value": 1065353216
-                    },
-                    "field_440": {
-                      "type": "unsigned",
-                      "value": 25
-                    },
-                    "field_452": {
-                      "type": "unsigned",
-                      "value": 2362
-                    },
-                    "field_46": {
-                      "type": "unsigned",
-                      "value": 4104
-                    },
-                    "field_47": {
-                      "type": "unsigned",
-                      "value": 2457
-                    },
-                    "field_48": {
-                      "type": "unsigned",
-                      "value": 2479
-                    },
-                    "field_79": {
-                      "type": "unsigned",
-                      "value": 26013
-                    },
-                    "field_95": {
-                      "type": "unsigned",
-                      "value": 153
-                    },
-                    "field_99": {
-                      "type": "unsigned",
-                      "value": 8
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
       "character": "a1",
-      "received_after_ms": 4,
+      "received_after_ms": 40,
       "checkpoint": "back_a1",
       "stream": {
         "kind": "broadcast",
@@ -78511,7 +78511,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 127522
+                      "value": 127726
                     },
                     "turn_rate": {
                       "type": "float",
@@ -78971,170 +78971,8 @@
       }
     },
     {
-      "character": "a2",
-      "received_after_ms": 4,
-      "checkpoint": "back_a1",
-      "stream": {
-        "kind": "broadcast",
-        "id": "spells"
-      },
-      "opcode": 306,
-      "fields": {
-        "cast_item": {
-          "type": "guid",
-          "value": 10
-        },
-        "caster": {
-          "type": "guid",
-          "value": 10
-        },
-        "flags": {
-          "type": "unsigned",
-          "value": 256
-        },
-        "hits": {
-          "type": "list",
-          "value": [
-            {
-              "type": "guid",
-              "value": 10
-            }
-          ]
-        },
-        "misses": {
-          "type": "list",
-          "value": []
-        },
-        "spell": {
-          "type": "unsigned",
-          "value": 836
-        },
-        "targets": {
-          "type": "object",
-          "value": {
-            "flags": {
-              "type": "unsigned",
-              "value": 2
-            },
-            "unit": {
-              "type": "guid",
-              "value": 10
-            }
-          }
-        }
-      }
-    },
-    {
-      "character": "a3",
-      "received_after_ms": 4,
-      "checkpoint": "back_a1",
-      "stream": {
-        "kind": "broadcast",
-        "id": "spells"
-      },
-      "opcode": 306,
-      "fields": {
-        "cast_item": {
-          "type": "guid",
-          "value": 10
-        },
-        "caster": {
-          "type": "guid",
-          "value": 10
-        },
-        "flags": {
-          "type": "unsigned",
-          "value": 256
-        },
-        "hits": {
-          "type": "list",
-          "value": [
-            {
-              "type": "guid",
-              "value": 10
-            }
-          ]
-        },
-        "misses": {
-          "type": "list",
-          "value": []
-        },
-        "spell": {
-          "type": "unsigned",
-          "value": 836
-        },
-        "targets": {
-          "type": "object",
-          "value": {
-            "flags": {
-              "type": "unsigned",
-              "value": 2
-            },
-            "unit": {
-              "type": "guid",
-              "value": 10
-            }
-          }
-        }
-      }
-    },
-    {
-      "character": "a4",
-      "received_after_ms": 4,
-      "checkpoint": "back_a1",
-      "stream": {
-        "kind": "broadcast",
-        "id": "spells"
-      },
-      "opcode": 306,
-      "fields": {
-        "cast_item": {
-          "type": "guid",
-          "value": 10
-        },
-        "caster": {
-          "type": "guid",
-          "value": 10
-        },
-        "flags": {
-          "type": "unsigned",
-          "value": 256
-        },
-        "hits": {
-          "type": "list",
-          "value": [
-            {
-              "type": "guid",
-              "value": 10
-            }
-          ]
-        },
-        "misses": {
-          "type": "list",
-          "value": []
-        },
-        "spell": {
-          "type": "unsigned",
-          "value": 836
-        },
-        "targets": {
-          "type": "object",
-          "value": {
-            "flags": {
-              "type": "unsigned",
-              "value": 2
-            },
-            "unit": {
-              "type": "guid",
-              "value": 10
-            }
-          }
-        }
-      }
-    },
-    {
       "character": "a1",
-      "received_after_ms": 4,
+      "received_after_ms": 41,
       "checkpoint": "back_a1",
       "stream": {
         "kind": "broadcast",
@@ -79214,7 +79052,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 127522
+                      "value": 127727
                     },
                     "turn_rate": {
                       "type": "float",
@@ -79398,7 +79236,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 127522
+                      "value": 127727
                     },
                     "turn_rate": {
                       "type": "float",
@@ -79582,7 +79420,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 127522
+                      "value": 127727
                     },
                     "turn_rate": {
                       "type": "float",
@@ -79766,7 +79604,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 127522
+                      "value": 127727
                     },
                     "turn_rate": {
                       "type": "float",
@@ -79950,7 +79788,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 127522
+                      "value": 127727
                     },
                     "turn_rate": {
                       "type": "float",
@@ -80166,7 +80004,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 127522
+                      "value": 127727
                     },
                     "turn_rate": {
                       "type": "float",
@@ -80382,7 +80220,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 127522
+                      "value": 127727
                     },
                     "turn_rate": {
                       "type": "float",
@@ -80539,7 +80377,7 @@
     },
     {
       "character": "a1",
-      "received_after_ms": 4,
+      "received_after_ms": 41,
       "checkpoint": "back_a1",
       "stream": {
         "kind": "reply",
@@ -80558,8 +80396,62 @@
       }
     },
     {
+      "character": "a3",
+      "received_after_ms": 90,
+      "checkpoint": "back_a1",
+      "stream": {
+        "kind": "broadcast",
+        "id": "spells"
+      },
+      "opcode": 306,
+      "fields": {
+        "cast_item": {
+          "type": "guid",
+          "value": 10
+        },
+        "caster": {
+          "type": "guid",
+          "value": 10
+        },
+        "flags": {
+          "type": "unsigned",
+          "value": 256
+        },
+        "hits": {
+          "type": "list",
+          "value": [
+            {
+              "type": "guid",
+              "value": 10
+            }
+          ]
+        },
+        "misses": {
+          "type": "list",
+          "value": []
+        },
+        "spell": {
+          "type": "unsigned",
+          "value": 836
+        },
+        "targets": {
+          "type": "object",
+          "value": {
+            "flags": {
+              "type": "unsigned",
+              "value": 2
+            },
+            "unit": {
+              "type": "guid",
+              "value": 10
+            }
+          }
+        }
+      }
+    },
+    {
       "character": "a1",
-      "received_after_ms": 4,
+      "received_after_ms": 90,
       "checkpoint": "back_a1",
       "stream": {
         "kind": "reply",
@@ -80612,8 +80504,116 @@
       }
     },
     {
+      "character": "a2",
+      "received_after_ms": 90,
+      "checkpoint": "back_a1",
+      "stream": {
+        "kind": "broadcast",
+        "id": "spells"
+      },
+      "opcode": 306,
+      "fields": {
+        "cast_item": {
+          "type": "guid",
+          "value": 10
+        },
+        "caster": {
+          "type": "guid",
+          "value": 10
+        },
+        "flags": {
+          "type": "unsigned",
+          "value": 256
+        },
+        "hits": {
+          "type": "list",
+          "value": [
+            {
+              "type": "guid",
+              "value": 10
+            }
+          ]
+        },
+        "misses": {
+          "type": "list",
+          "value": []
+        },
+        "spell": {
+          "type": "unsigned",
+          "value": 836
+        },
+        "targets": {
+          "type": "object",
+          "value": {
+            "flags": {
+              "type": "unsigned",
+              "value": 2
+            },
+            "unit": {
+              "type": "guid",
+              "value": 10
+            }
+          }
+        }
+      }
+    },
+    {
+      "character": "a4",
+      "received_after_ms": 90,
+      "checkpoint": "back_a1",
+      "stream": {
+        "kind": "broadcast",
+        "id": "spells"
+      },
+      "opcode": 306,
+      "fields": {
+        "cast_item": {
+          "type": "guid",
+          "value": 10
+        },
+        "caster": {
+          "type": "guid",
+          "value": 10
+        },
+        "flags": {
+          "type": "unsigned",
+          "value": 256
+        },
+        "hits": {
+          "type": "list",
+          "value": [
+            {
+              "type": "guid",
+              "value": 10
+            }
+          ]
+        },
+        "misses": {
+          "type": "list",
+          "value": []
+        },
+        "spell": {
+          "type": "unsigned",
+          "value": 836
+        },
+        "targets": {
+          "type": "object",
+          "value": {
+            "flags": {
+              "type": "unsigned",
+              "value": 2
+            },
+            "unit": {
+              "type": "guid",
+              "value": 10
+            }
+          }
+        }
+      }
+    },
+    {
       "character": "h1",
-      "received_after_ms": 88,
+      "received_after_ms": 91,
       "checkpoint": "leave_h1",
       "stream": {
         "kind": "reply",
@@ -80633,7 +80633,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 88,
+      "received_after_ms": 92,
       "checkpoint": "leave_h1",
       "stream": {
         "kind": "reply",
@@ -80653,7 +80653,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 88,
+      "received_after_ms": 92,
       "checkpoint": "leave_h1",
       "stream": {
         "kind": "reply",
@@ -80685,7 +80685,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 88,
+      "received_after_ms": 92,
       "checkpoint": "leave_h1",
       "stream": {
         "kind": "broadcast",
@@ -80740,7 +80740,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 88,
+      "received_after_ms": 177,
       "checkpoint": "leave_h1",
       "stream": {
         "kind": "reply",
@@ -80751,7 +80751,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 88,
+      "received_after_ms": 177,
       "checkpoint": "leave_h1",
       "stream": {
         "kind": "reply",
@@ -80767,7 +80767,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 88,
+      "received_after_ms": 177,
       "checkpoint": "leave_h1",
       "stream": {
         "kind": "broadcast",
@@ -80810,7 +80810,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 88,
+      "received_after_ms": 177,
       "checkpoint": "leave_h1",
       "stream": {
         "kind": "reply",
@@ -80842,7 +80842,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 88,
+      "received_after_ms": 177,
       "checkpoint": "leave_h1",
       "stream": {
         "kind": "reply",
@@ -80991,7 +80991,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 130531
+                      "value": 130735
                     },
                     "turn_rate": {
                       "type": "float",
@@ -81240,7 +81240,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 130531
+                      "value": 130735
                     },
                     "turn_rate": {
                       "type": "float",
@@ -81489,7 +81489,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 130531
+                      "value": 130735
                     },
                     "turn_rate": {
                       "type": "float",
@@ -81706,168 +81706,6 @@
       }
     },
     {
-      "character": "h2",
-      "received_after_ms": 85,
-      "checkpoint": "back_h1",
-      "stream": {
-        "kind": "broadcast",
-        "id": "spells"
-      },
-      "opcode": 306,
-      "fields": {
-        "cast_item": {
-          "type": "guid",
-          "value": 14
-        },
-        "caster": {
-          "type": "guid",
-          "value": 14
-        },
-        "flags": {
-          "type": "unsigned",
-          "value": 256
-        },
-        "hits": {
-          "type": "list",
-          "value": [
-            {
-              "type": "guid",
-              "value": 14
-            }
-          ]
-        },
-        "misses": {
-          "type": "list",
-          "value": []
-        },
-        "spell": {
-          "type": "unsigned",
-          "value": 836
-        },
-        "targets": {
-          "type": "object",
-          "value": {
-            "flags": {
-              "type": "unsigned",
-              "value": 2
-            },
-            "unit": {
-              "type": "guid",
-              "value": 14
-            }
-          }
-        }
-      }
-    },
-    {
-      "character": "h3",
-      "received_after_ms": 85,
-      "checkpoint": "back_h1",
-      "stream": {
-        "kind": "broadcast",
-        "id": "spells"
-      },
-      "opcode": 306,
-      "fields": {
-        "cast_item": {
-          "type": "guid",
-          "value": 14
-        },
-        "caster": {
-          "type": "guid",
-          "value": 14
-        },
-        "flags": {
-          "type": "unsigned",
-          "value": 256
-        },
-        "hits": {
-          "type": "list",
-          "value": [
-            {
-              "type": "guid",
-              "value": 14
-            }
-          ]
-        },
-        "misses": {
-          "type": "list",
-          "value": []
-        },
-        "spell": {
-          "type": "unsigned",
-          "value": 836
-        },
-        "targets": {
-          "type": "object",
-          "value": {
-            "flags": {
-              "type": "unsigned",
-              "value": 2
-            },
-            "unit": {
-              "type": "guid",
-              "value": 14
-            }
-          }
-        }
-      }
-    },
-    {
-      "character": "h4",
-      "received_after_ms": 85,
-      "checkpoint": "back_h1",
-      "stream": {
-        "kind": "broadcast",
-        "id": "spells"
-      },
-      "opcode": 306,
-      "fields": {
-        "cast_item": {
-          "type": "guid",
-          "value": 14
-        },
-        "caster": {
-          "type": "guid",
-          "value": 14
-        },
-        "flags": {
-          "type": "unsigned",
-          "value": 256
-        },
-        "hits": {
-          "type": "list",
-          "value": [
-            {
-              "type": "guid",
-              "value": 14
-            }
-          ]
-        },
-        "misses": {
-          "type": "list",
-          "value": []
-        },
-        "spell": {
-          "type": "unsigned",
-          "value": 836
-        },
-        "targets": {
-          "type": "object",
-          "value": {
-            "flags": {
-              "type": "unsigned",
-              "value": 2
-            },
-            "unit": {
-              "type": "guid",
-              "value": 14
-            }
-          }
-        }
-      }
-    },
-    {
       "character": "h1",
       "received_after_ms": 85,
       "checkpoint": "back_h1",
@@ -81948,7 +81786,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 86,
+      "received_after_ms": 85,
       "checkpoint": "back_h1",
       "stream": {
         "kind": "reply",
@@ -82797,7 +82635,7 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 86,
+      "received_after_ms": 85,
       "checkpoint": "back_h1",
       "stream": {
         "kind": "reply",
@@ -82807,7 +82645,7 @@
       "fields": {
         "game_time": {
           "type": "unsigned",
-          "value": 447899028
+          "value": 447899057
         },
         "speed": {
           "type": "float",
@@ -82873,7 +82711,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 25799
+                      "value": 25876
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -82997,7 +82835,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 25799
+                      "value": 25876
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -83121,7 +82959,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 25799
+                      "value": 25876
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -83245,7 +83083,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 25700
+                      "value": 25777
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -83369,7 +83207,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 25799
+                      "value": 25876
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -83493,7 +83331,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 25799
+                      "value": 25876
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -83617,7 +83455,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 25799
+                      "value": 25876
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -83741,7 +83579,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 2460
+                      "value": 2537
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -83865,7 +83703,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 2460
+                      "value": 2537
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -83989,7 +83827,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 2460
+                      "value": 2537
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -84092,7 +83930,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 1.1445326805114746
+                      "value": 1.1409307718276978
                     },
                     "position": {
                       "type": "object",
@@ -84113,7 +83951,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 115799
+                      "value": 115876
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -84192,7 +84030,7 @@
                     },
                     "orientation": {
                       "type": "float",
-                      "value": 0.041845712810754776
+                      "value": 0.04185238853096962
                     },
                     "position": {
                       "type": "object",
@@ -84213,7 +84051,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 115799
+                      "value": 115876
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -84313,7 +84151,7 @@
                     },
                     "transport_time": {
                       "type": "unsigned",
-                      "value": 25700
+                      "value": 25777
                     },
                     "update_flags": {
                       "type": "unsigned",
@@ -84956,7 +84794,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 130531
+                      "value": 130735
                     },
                     "turn_rate": {
                       "type": "float",
@@ -85489,7 +85327,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 130531
+                      "value": 130735
                     },
                     "turn_rate": {
                       "type": "float",
@@ -85673,7 +85511,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 130531
+                      "value": 130735
                     },
                     "turn_rate": {
                       "type": "float",
@@ -85857,7 +85695,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 130531
+                      "value": 130735
                     },
                     "turn_rate": {
                       "type": "float",
@@ -86041,7 +85879,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 130531
+                      "value": 130735
                     },
                     "turn_rate": {
                       "type": "float",
@@ -86225,7 +86063,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 130531
+                      "value": 130735
                     },
                     "turn_rate": {
                       "type": "float",
@@ -86437,7 +86275,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 130531
+                      "value": 130735
                     },
                     "turn_rate": {
                       "type": "float",
@@ -86649,7 +86487,7 @@
                     },
                     "timestamp": {
                       "type": "unsigned",
-                      "value": 130531
+                      "value": 130735
                     },
                     "turn_rate": {
                       "type": "float",
@@ -86946,11 +86784,173 @@
     },
     {
       "character": "h1",
-      "received_after_ms": 87,
+      "received_after_ms": 171,
       "checkpoint": "back_h1",
       "stream": {
         "kind": "reply",
         "id": "back_h1"
+      },
+      "opcode": 306,
+      "fields": {
+        "cast_item": {
+          "type": "guid",
+          "value": 14
+        },
+        "caster": {
+          "type": "guid",
+          "value": 14
+        },
+        "flags": {
+          "type": "unsigned",
+          "value": 256
+        },
+        "hits": {
+          "type": "list",
+          "value": [
+            {
+              "type": "guid",
+              "value": 14
+            }
+          ]
+        },
+        "misses": {
+          "type": "list",
+          "value": []
+        },
+        "spell": {
+          "type": "unsigned",
+          "value": 836
+        },
+        "targets": {
+          "type": "object",
+          "value": {
+            "flags": {
+              "type": "unsigned",
+              "value": 2
+            },
+            "unit": {
+              "type": "guid",
+              "value": 14
+            }
+          }
+        }
+      }
+    },
+    {
+      "character": "h2",
+      "received_after_ms": 171,
+      "checkpoint": "back_h1",
+      "stream": {
+        "kind": "broadcast",
+        "id": "spells"
+      },
+      "opcode": 306,
+      "fields": {
+        "cast_item": {
+          "type": "guid",
+          "value": 14
+        },
+        "caster": {
+          "type": "guid",
+          "value": 14
+        },
+        "flags": {
+          "type": "unsigned",
+          "value": 256
+        },
+        "hits": {
+          "type": "list",
+          "value": [
+            {
+              "type": "guid",
+              "value": 14
+            }
+          ]
+        },
+        "misses": {
+          "type": "list",
+          "value": []
+        },
+        "spell": {
+          "type": "unsigned",
+          "value": 836
+        },
+        "targets": {
+          "type": "object",
+          "value": {
+            "flags": {
+              "type": "unsigned",
+              "value": 2
+            },
+            "unit": {
+              "type": "guid",
+              "value": 14
+            }
+          }
+        }
+      }
+    },
+    {
+      "character": "h3",
+      "received_after_ms": 171,
+      "checkpoint": "back_h1",
+      "stream": {
+        "kind": "broadcast",
+        "id": "spells"
+      },
+      "opcode": 306,
+      "fields": {
+        "cast_item": {
+          "type": "guid",
+          "value": 14
+        },
+        "caster": {
+          "type": "guid",
+          "value": 14
+        },
+        "flags": {
+          "type": "unsigned",
+          "value": 256
+        },
+        "hits": {
+          "type": "list",
+          "value": [
+            {
+              "type": "guid",
+              "value": 14
+            }
+          ]
+        },
+        "misses": {
+          "type": "list",
+          "value": []
+        },
+        "spell": {
+          "type": "unsigned",
+          "value": 836
+        },
+        "targets": {
+          "type": "object",
+          "value": {
+            "flags": {
+              "type": "unsigned",
+              "value": 2
+            },
+            "unit": {
+              "type": "guid",
+              "value": 14
+            }
+          }
+        }
+      }
+    },
+    {
+      "character": "h4",
+      "received_after_ms": 171,
+      "checkpoint": "back_h1",
+      "stream": {
+        "kind": "broadcast",
+        "id": "spells"
       },
       "opcode": 306,
       "fields": {
