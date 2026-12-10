@@ -390,6 +390,22 @@ one. The acknowledgement echoes the counter and speed of the actor's last
 trigger step that declares no packet keeps the empty-checkpoint limits. A `reconnect` after a map
 transfer finishes it: the Reference Server completes a pending transfer at logout.
 
+### PvP and battleground requests
+
+`CMSG_TOGGLE_PVP` flips the Character's PvP desire; its steps assert the object update.
+`MSG_INSPECT_HONOR_STATS` (`target`) is answered only for a nearby friendly Character.
+Battleground requests are `CMSG_BATTLEMASTER_HELLO` (`target`), `CMSG_BATTLEMASTER_JOIN` (`target`,
+`map_id`; the Character joins alone, in the first available instance), `CMSG_BATTLEFIELD_STATUS`,
+`CMSG_BATTLEFIELD_PORT` (`map_id`, `accept`), `CMSG_LEAVE_BATTLEFIELD` (`map_id`),
+`MSG_PVP_LOG_DATA` and `MSG_BATTLEGROUND_PLAYER_POSITIONS`. vmangos answers the status, scoreboard
+and position requests with nothing when there is nothing to report, so their steps may declare none.
+`MSG_MOVE_WORLDPORT_ACK` finishes the actor's pending map transfer.
+
+The pinned Warsong Gulch starts with four players per side, so a scenario that enters it joins
+eight Characters. vmangos averages queue wait times over its last ten invitations for each side and
+level bracket, and a restart clears them. Record at most one such scenario in a Reference Server
+session: a third match would report a nonzero average wait.
+
 ## Opening and checkpoints
 
 `[opening].window_ms` is 1 through 30,000 ms. The adapter retains frames from final player login

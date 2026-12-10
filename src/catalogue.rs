@@ -62,6 +62,21 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/bank_slot_purchase__spawn_beside_viewer.json"),
     },
     Entry {
+        id: "battleground_entry",
+        scenario: include_str!("../scenarios/battleground_entry.toml"),
+        trace: include_str!("../traces/battleground_entry.json"),
+    },
+    Entry {
+        id: "battleground_queue",
+        scenario: include_str!("../scenarios/battleground_queue.toml"),
+        trace: include_str!("../traces/battleground_queue.json"),
+    },
+    Entry {
+        id: "battleground_state",
+        scenario: include_str!("../scenarios/battleground_state.toml"),
+        trace: include_str!("../traces/battleground_state.json"),
+    },
+    Entry {
         id: "cast_and_interrupt",
         scenario: include_str!("../scenarios/cast_and_interrupt.toml"),
         trace: include_str!("../traces/cast_and_interrupt.json"),
@@ -310,6 +325,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "pvp_debug_controls",
         scenario: include_str!("../scenarios/pvp_debug_controls.toml"),
         trace: include_str!("../traces/pvp_debug_controls.json"),
+    },
+    Entry {
+        id: "pvp_flags_and_honor",
+        scenario: include_str!("../scenarios/pvp_flags_and_honor.toml"),
+        trace: include_str!("../traces/pvp_flags_and_honor.json"),
     },
     Entry {
         id: "quest_completion",
