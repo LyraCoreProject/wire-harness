@@ -328,6 +328,13 @@ fixture's view during the 61-second wait. The scenario makes no movement or coll
 The chat decoder checks counted strings and retains sender identity before the recorder hashes text;
 the restock wait permits only creature-subject chat and despawns, in addition to creature movement.
 
+Trainer requests are `CMSG_TRAINER_LIST` and `CMSG_TRAINER_BUY_SPELL` (`spell_id`, the offered
+spell, which is not always the spell it teaches). Both name a trainer `target`. The
+`SMSG_TRAINER_LIST` decoder returns the offered ids in wire order as `order` and each offer's fields
+under `offers.<spell id>`, so one differing offer does not shift the others. `trainer_offers` and
+`trainer_purchases` use World Source trainers 911 (warrior) and 925 (paladin). Visibility ignores
+height, so they stand over open sea near GM Island, where no World Source creature is in view.
+
 `CMSG_CAST_SPELL` takes `spell_id` and an optional `target`. Omit `target` for a self effect
 such as Conjure Water; this sends an empty target mask. An explicit target uses the unit mask
 and a packed GUID. `CMSG_CANCEL_CAST` takes `spell_id`. The `cast_and_interrupt` scenario learns

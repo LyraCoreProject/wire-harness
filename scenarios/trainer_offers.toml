@@ -1,0 +1,77 @@
+schema_version = 3
+id = "trainer_offers"
+behavior = "trainer_offers"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Spellbrowser"
+race = "human"
+class = "warrior"
+level = 4
+at = { map = 1, x = 16222.1, y = 15552.1, z = 200.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 6673
+
+[[fixtures]]
+verb = "creature"
+id = "trainer"
+entry = 911
+offset = 2.0
+
+[[fixtures]]
+verb = "creature"
+id = "paladin"
+entry = 925
+offset = -2.0
+
+[[steps]]
+id = "list"
+send = { opcode = "CMSG_TRAINER_LIST", target = { fixture = "trainer" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [433]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 433, path = ["trainer_type"], value = { type = "unsigned", value = 0 }, count = 1 },
+  { opcode = 433, path = ["offers", "6674", "state"], value = { type = "unsigned", value = 2 }, count = 1 },
+  { opcode = 433, path = ["offers", "6674", "cost"], value = { type = "unsigned", value = 10 }, count = 1 },
+  { opcode = 433, path = ["offers", "6674", "level"], value = { type = "unsigned", value = 1 }, count = 1 },
+  { opcode = 433, path = ["offers", "1423", "state"], value = { type = "unsigned", value = 0 }, count = 1 },
+  { opcode = 433, path = ["offers", "1423", "cost"], value = { type = "unsigned", value = 100 }, count = 1 },
+  { opcode = 433, path = ["offers", "1423", "level"], value = { type = "unsigned", value = 4 }, count = 1 },
+  { opcode = 433, path = ["offers", "1738", "state"], value = { type = "unsigned", value = 0 }, count = 1 },
+  { opcode = 433, path = ["offers", "1738", "cost"], value = { type = "unsigned", value = 100 }, count = 1 },
+  { opcode = 433, path = ["offers", "1738", "level"], value = { type = "unsigned", value = 4 }, count = 1 },
+  { opcode = 433, path = ["offers", "1343", "state"], value = { type = "unsigned", value = 1 }, count = 1 },
+  { opcode = 433, path = ["offers", "1343", "cost"], value = { type = "unsigned", value = 100 }, count = 1 },
+  { opcode = 433, path = ["offers", "1343", "level"], value = { type = "unsigned", value = 6 }, count = 1 },
+  { opcode = 433, path = ["offers", "3128", "state"], value = { type = "unsigned", value = 1 }, count = 1 },
+  { opcode = 433, path = ["offers", "3128", "cost"], value = { type = "unsigned", value = 100 }, count = 1 },
+  { opcode = 433, path = ["offers", "3128", "level"], value = { type = "unsigned", value = 6 }, count = 1 },
+]
+
+[[steps]]
+id = "wrong_class"
+send = { opcode = "CMSG_TRAINER_LIST", target = { fixture = "paladin" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 1635 }, count = 1 },
+]
+
+[[rules.data_fields]]
+name = "world_text_433_greeting"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 433
+path = ["greeting"]
