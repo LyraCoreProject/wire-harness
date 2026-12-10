@@ -338,10 +338,10 @@ Fireball (133) on self to fail with bad-target reason 10. Its compared packets h
 hostile creature (Unending Breath, 5697, reason 10) and a cast-time spell with a fixed periodic
 effect (Corruption, 172: 10 shadow damage after 3 s). `spell_cast_channel` covers Mind Flay (15407):
 a refusal for a target behind the caster (reason 124, from the spell's face-target custom flag), then
-three 25-damage ticks and the slow's speed packets. vmangos sends no `MSG_CHANNEL_UPDATE` when a
-channel runs out. The channel window closes before the slowed creature reaches the caster, so it
-does not observe the channel fields vmangos clears 1 s after the channel ends. Neither scenario
-compares the creatures' object updates.
+three 25-damage ticks, the slow's speed packets, and the `MSG_CHANNEL_UPDATE` of zero and channel fields that vmangos
+sends 1 s after the channel runs out. Both strike a Testing Totem (13838), which never
+moves or swings and cannot resist, and compare its object updates, so the debuff, the damage and the
+removed channel Aura are part of each Golden Trace. Each stands on its own empty ground in Gilneas.
 
 `spell_direct_damage_outcomes` declares `[spell_rolls]`: sample sizes, pinned spell and Character
 inputs, two target levels and five exact rational probabilities per level. The

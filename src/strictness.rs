@@ -215,8 +215,16 @@ impl Analyzer<'_> {
                 return Ok(());
             }
         }
+        let all_objects = self
+            .golden
+            .scenario()
+            .rules
+            .character_scope
+            .as_ref()
+            .is_some_and(|scope| scope.all_objects);
         if matches!(change, Change::Packet)
-            && (scope_intends(self.golden, packet, &change)
+            && (all_objects
+                || scope_intends(self.golden, packet, &change)
                 || self
                     .golden
                     .trace()
@@ -427,7 +435,8 @@ fn scope_intends(golden: &GoldenTrace, packet: &RecordedPacket, change: &Change)
             .as_ref()
             .is_some_and(|id| scope.exclude_self_for.contains(id));
     let in_scope = |guid| {
-        guid == character_guid
+        scope.all_objects
+            || guid == character_guid
             || (scope.all_characters
                 && golden
                     .trace()
@@ -744,6 +753,11 @@ fn rule_intents(golden: &GoldenTrace) -> BTreeMap<String, String> {
                 ),
             );
         }
+        let kept = if scope.all_objects {
+            "; every object is kept and its updates are split per field"
+        } else {
+            ""
+        };
         let subjects = scope
             .packets
             .iter()
@@ -764,7 +778,7 @@ fn rule_intents(golden: &GoldenTrace) -> BTreeMap<String, String> {
         intents.insert(
             scope.name.clone(),
             format!(
-                "opcode 169 object GUIDs and subject paths {{{subjects}}}; outside recorded Character GUIDs; all Characters {}, CREATE only {}, excluded self recipients {:?}",
+                "opcode 169 object GUIDs and subject paths {{{subjects}}}; outside recorded Character GUIDs; all Characters {}, CREATE only {}, excluded self recipients {:?}{kept}",
                 scope.all_characters, scope.creates_only, scope.exclude_self_for
             ),
         );
