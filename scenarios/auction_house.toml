@@ -1,0 +1,434 @@
+# Two Characters at two auctioneers of one auction house. One sells a stack, cannot bid on it
+# (Refusal), and the other finds it and bids. The seller cancels, which leaves no auction behind.
+schema_version = 4
+id = "auction_house"
+behavior = "auction_house"
+
+[opening]
+window_ms = 3000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "The Behavior is what the scenario Characters learn about each other and their own objects. Which Character a tick names first varies between recordings."
+all_objects = true
+unordered_characters = true
+exclude_transports = true
+packets = []
+
+[[rules.identities]]
+name = "command_auction_id"
+reason = "The server numbers auctions as it makes them. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 603
+path = ["auction"]
+
+[[rules.identities]]
+name = "listed_auction_id"
+reason = "The server numbers auctions as it makes them. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 604
+path = ["auctions", "0", "auction"]
+
+[[rules.identities]]
+name = "owned_auction_id"
+reason = "The server numbers auctions as it makes them. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 605
+path = ["auctions", "0", "auction"]
+
+[[rules.identities]]
+name = "bid_auction_id"
+reason = "The server numbers auctions as it makes them. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 613
+path = ["auctions", "0", "auction"]
+
+[[rules.identities]]
+name = "notified_auction_id"
+reason = "The server numbers auctions as it makes them. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 607
+path = ["auction"]
+
+[[rules.identities]]
+name = "removed_auction_id"
+reason = "The server numbers auctions as it makes them. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 653
+path = ["auction"]
+
+[[rules.tolerances]]
+name = "listed_time_left"
+reason = "The time left counts down in whole seconds, so it depends on when the list was read."
+opcode = 604
+path = ["auctions", "0", "time_left"]
+tolerance = 1000
+
+[[rules.tolerances]]
+name = "owned_time_left"
+reason = "The time left counts down in whole seconds, so it depends on when the list was read."
+opcode = 605
+path = ["auctions", "0", "time_left"]
+tolerance = 1000
+
+[[rules.tolerances]]
+name = "bid_time_left"
+reason = "The time left counts down in whole seconds, so it depends on when the list was read."
+opcode = 613
+path = ["auctions", "0", "time_left"]
+tolerance = 1000
+
+[[rules.identities]]
+name = "sold_item_word"
+reason = "The sold stack carries GUID words that the server assigns per recording. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "sold_item_owner_word"
+reason = "The sold stack repeats its owner GUID word, which the server assigns per recording. Where a Character sees it once, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
+
+[[characters]]
+id = "seller"
+fixtures = [
+    { verb = "character", name = "Auctionsell", race = "human", class = "warrior", level = 1, at = { map = 1, x = 14900.0, y = 11000.0, z = 500.0, orientation = 0.0 } },
+    { verb = "money", copper = 1000 },
+    { verb = "item", id = "linen", entry = 2589, count = 1 },
+    { verb = "creature", id = "chilton", entry = 8670, offset = -2.0 },
+]
+
+[[characters]]
+id = "buyer"
+fixtures = [
+    { verb = "character", name = "Auctionbuy", race = "human", class = "warrior", level = 1, at = { map = 1, x = 14902.0, y = 11000.0, z = 500.0, orientation = 0.0 } },
+    { verb = "money", copper = 500 },
+    { verb = "creature", id = "fitch", entry = 8719, offset = 2.0 },
+]
+
+[[steps]]
+id = "seller_hello"
+character = "seller"
+send = { opcode = "MSG_AUCTION_HELLO", target = { fixture = "chilton" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "seller"
+replies = [597]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "buyer"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "buyer_hello"
+character = "buyer"
+send = { opcode = "MSG_AUCTION_HELLO", target = { fixture = "fitch" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "seller"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "buyer"
+replies = [597]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "nothing_listed"
+character = "seller"
+send = { opcode = "CMSG_AUCTION_LIST_OWNER_ITEMS", target = { fixture = "chilton" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "seller"
+replies = [605]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 605
+path = ["auction_count"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 605
+path = ["total"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "buyer"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "sell"
+character = "seller"
+send = { opcode = "CMSG_AUCTION_SELL_ITEM", target = { fixture = "chilton" }, item = "linen", bid = 100, buyout = 500, minutes = 120 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "seller"
+replies = [603]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 170, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 603
+path = ["action"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 603
+path = ["error"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "buyer"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "own_listing"
+character = "seller"
+send = { opcode = "CMSG_AUCTION_LIST_OWNER_ITEMS", target = { fixture = "chilton" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "seller"
+replies = [605]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 605
+path = ["auction_count"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 605
+path = ["total"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "buyer"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+# Refusal: a seller cannot bid on its own auction.
+[[steps]]
+id = "bid_own"
+character = "seller"
+send = { opcode = "CMSG_AUCTION_PLACE_BID", target = { fixture = "chilton" }, price = 120 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "seller"
+replies = [603]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 603
+path = ["action"]
+value = { type = "unsigned", value = 2 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 603
+path = ["error"]
+value = { type = "unsigned", value = 10 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "buyer"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "browse"
+character = "buyer"
+send = { opcode = "CMSG_AUCTION_LIST_ITEMS", target = { fixture = "fitch" }, name = "Linen Cloth" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "seller"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "buyer"
+replies = [604]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 604
+path = ["auction_count"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 604
+path = ["total"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+# The online seller is told of the bid.
+[[steps]]
+id = "bid"
+character = "buyer"
+send = { opcode = "CMSG_AUCTION_PLACE_BID", target = { fixture = "fitch" }, price = 100 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "seller"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 607, stream = "owner_notice" }]
+
+[[steps.checkpoint.characters]]
+character = "buyer"
+replies = [603]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 603
+path = ["action"]
+value = { type = "unsigned", value = 2 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 603
+path = ["error"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps]]
+id = "buyer_bids"
+character = "buyer"
+send = { opcode = "CMSG_AUCTION_LIST_BIDDER_ITEMS", target = { fixture = "fitch" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "seller"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "buyer"
+replies = [613]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 613
+path = ["auction_count"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 613
+path = ["total"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+# A cancel charges the seller the cut of the bid, returns the money and the item by mail and
+# tells the online bidder.
+[[steps]]
+id = "cancel"
+character = "seller"
+send = { opcode = "CMSG_AUCTION_REMOVE_ITEM", target = { fixture = "chilton" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "seller"
+replies = [603]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 645, stream = "arrival" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 603
+path = ["action"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 603
+path = ["error"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "buyer"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 653, stream = "cancel_notice" }, { opcode = 645, stream = "arrival" }]
+
+[[steps]]
+id = "listing_gone"
+character = "seller"
+send = { opcode = "CMSG_AUCTION_LIST_OWNER_ITEMS", target = { fixture = "chilton" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "seller"
+replies = [605]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 605
+path = ["auction_count"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 605
+path = ["total"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "buyer"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "bid_gone"
+character = "buyer"
+send = { opcode = "CMSG_AUCTION_LIST_BIDDER_ITEMS", target = { fixture = "fitch" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "seller"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "buyer"
+replies = [613]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 613
+path = ["auction_count"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 613
+path = ["total"]
+value = { type = "unsigned", value = 0 }
+count = 1
