@@ -1256,7 +1256,9 @@ pub(crate) fn is_transport(guid: u64) -> bool {
 /// vmangos announces boats and zeppelins to every player on their map whenever they arrive or
 /// leave, on the world's clock and whatever the scenario does. So an object update loses its
 /// transport blocks and the transport GUIDs of its out-of-range lists, on both sides and in every
-/// checkpoint and stream. Returns false when nothing else is left, so the packet is dropped.
+/// checkpoint and stream. Returns false when nothing else is left, so the packet is dropped. A packet
+/// that lost a transport no longer carries one, so its `has_transport` flag becomes 0; a packet that
+/// had none keeps its own flag.
 pub(crate) fn strip_transports(packet: &mut RecordedPacket) -> bool {
     if packet.opcode != 0x00a9 {
         return true;
@@ -1267,11 +1269,13 @@ pub(crate) fn strip_transports(packet: &mut RecordedPacket) -> bool {
     if objects.is_empty() {
         return true;
     }
+    let mut removed = false;
     objects.retain_mut(|object| {
         let Field::Object(fields) = object else {
             return true;
         };
         if let Some(Field::Guid(guid)) = fields.get("guid") {
+            removed |= is_transport(*guid);
             return !is_transport(*guid);
         }
         let Some(Field::List(guids)) = fields.get_mut("guids") else {
@@ -1280,10 +1284,20 @@ pub(crate) fn strip_transports(packet: &mut RecordedPacket) -> bool {
         if guids.is_empty() {
             return true;
         }
+        let before = guids.len();
         guids.retain(|guid| !matches!(guid, Field::Guid(guid) if is_transport(*guid)));
+        removed |= guids.len() != before;
         !guids.is_empty()
     });
-    !objects.is_empty()
+    if objects.is_empty() {
+        return false;
+    }
+    if removed {
+        if let Some(flag) = packet.fields.get_mut("has_transport") {
+            *flag = Field::Unsigned(0);
+        }
+    }
+    true
 }
 
 fn without_transports(trace: &Trace) -> Trace {
