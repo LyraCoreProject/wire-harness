@@ -27,6 +27,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/bank_slot_purchase__spawn_beside_viewer.json"),
     },
     Entry {
+        id: "cast_and_interrupt",
+        scenario: include_str!("../scenarios/cast_and_interrupt.toml"),
+        trace: include_str!("../traces/cast_and_interrupt.json"),
+    },
+    Entry {
         id: "connection_identity",
         scenario: include_str!("../scenarios/connection_identity.toml"),
         trace: include_str!("../traces/connection_identity.json"),
@@ -45,6 +50,16 @@ pub const ENTRIES: &[Entry] = &[
         id: "gameobject_interaction",
         scenario: include_str!("../scenarios/gameobject_interaction.toml"),
         trace: include_str!("../traces/gameobject_interaction.json"),
+    },
+    Entry {
+        id: "gossip_conditions",
+        scenario: include_str!("../scenarios/gossip_conditions.toml"),
+        trace: include_str!("../traces/gossip_conditions.json"),
+    },
+    Entry {
+        id: "gossip_menu",
+        scenario: include_str!("../scenarios/gossip_menu.toml"),
+        trace: include_str!("../traces/gossip_menu.json"),
     },
     Entry {
         id: "legacy_macro_request",
@@ -67,6 +82,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/pet_debug_controls.json"),
     },
     Entry {
+        id: "quest_completion",
+        scenario: include_str!("../scenarios/quest_completion.toml"),
+        trace: include_str!("../traces/quest_completion.json"),
+    },
+    Entry {
         id: "quest_log",
         scenario: include_str!("../scenarios/quest_log.toml"),
         trace: include_str!("../traces/quest_log.json"),
@@ -75,6 +95,26 @@ pub const ENTRIES: &[Entry] = &[
         id: "quest_offers",
         scenario: include_str!("../scenarios/quest_offers.toml"),
         trace: include_str!("../traces/quest_offers.json"),
+    },
+    Entry {
+        id: "quest_reward",
+        scenario: include_str!("../scenarios/quest_reward.toml"),
+        trace: include_str!("../traces/quest_reward.json"),
+    },
+    Entry {
+        id: "spell_cast_channel",
+        scenario: include_str!("../scenarios/spell_cast_channel.toml"),
+        trace: include_str!("../traces/spell_cast_channel.json"),
+    },
+    Entry {
+        id: "spell_cast_kinds",
+        scenario: include_str!("../scenarios/spell_cast_kinds.toml"),
+        trace: include_str!("../traces/spell_cast_kinds.json"),
+    },
+    Entry {
+        id: "spell_direct_damage_outcomes",
+        scenario: include_str!("../scenarios/spell_direct_damage_outcomes.toml"),
+        trace: include_str!("../traces/spell_direct_damage_outcomes.json"),
     },
     Entry {
         id: "taxi_single_hop",
@@ -119,44 +159,14 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/two_character_visibility__opposite_faction.json"),
     },
     Entry {
-        id: "vendor_transactions",
-        scenario: include_str!("../scenarios/vendor_transactions.toml"),
-        trace: include_str!("../traces/vendor_transactions.json"),
-    },
-    Entry {
         id: "vendor_offers",
         scenario: include_str!("../scenarios/vendor_offers.toml"),
         trace: include_str!("../traces/vendor_offers.json"),
     },
     Entry {
-        id: "quest_completion",
-        scenario: include_str!("../scenarios/quest_completion.toml"),
-        trace: include_str!("../traces/quest_completion.json"),
-    },
-    Entry {
-        id: "quest_reward",
-        scenario: include_str!("../scenarios/quest_reward.toml"),
-        trace: include_str!("../traces/quest_reward.json"),
-    },
-    Entry {
-        id: "cast_and_interrupt",
-        scenario: include_str!("../scenarios/cast_and_interrupt.toml"),
-        trace: include_str!("../traces/cast_and_interrupt.json"),
-    },
-    Entry {
-        id: "spell_cast_channel",
-        scenario: include_str!("../scenarios/spell_cast_channel.toml"),
-        trace: include_str!("../traces/spell_cast_channel.json"),
-    },
-    Entry {
-        id: "spell_cast_kinds",
-        scenario: include_str!("../scenarios/spell_cast_kinds.toml"),
-        trace: include_str!("../traces/spell_cast_kinds.json"),
-    },
-    Entry {
-        id: "spell_direct_damage_outcomes",
-        scenario: include_str!("../scenarios/spell_direct_damage_outcomes.toml"),
-        trace: include_str!("../traces/spell_direct_damage_outcomes.json"),
+        id: "vendor_transactions",
+        scenario: include_str!("../scenarios/vendor_transactions.toml"),
+        trace: include_str!("../traces/vendor_transactions.json"),
     },
     Entry {
         id: "white_melee_outcomes",

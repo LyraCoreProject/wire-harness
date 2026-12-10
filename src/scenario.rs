@@ -200,6 +200,12 @@ pub enum ClientPacket {
     },
     #[serde(rename = "CMSG_BANKER_ACTIVATE")]
     BankerActivate { target: Target },
+    #[serde(rename = "CMSG_GOSSIP_HELLO")]
+    GossipHello { target: Target },
+    #[serde(rename = "CMSG_GOSSIP_SELECT_OPTION")]
+    GossipSelectOption { target: Target, index: u32 },
+    #[serde(rename = "CMSG_NPC_TEXT_QUERY")]
+    NpcTextQuery { target: Target, text_id: u32 },
     #[serde(rename = "CMSG_QUESTGIVER_STATUS_QUERY")]
     QuestgiverStatus { target: Target },
     #[serde(rename = "CMSG_QUESTGIVER_HELLO")]
@@ -492,8 +498,12 @@ impl Scenario {
             send.validate_gameobject_target(&self.fixtures)?;
             send.validate_unhandled()?;
             ensure!(
-                checkpoint.silent == matches!(send, ClientPacket::Unhandled { .. }),
-                "a silent checkpoint needs an unhandled request, and an unhandled request needs a silent checkpoint"
+                !checkpoint.silent || send.may_be_silent(),
+                "a silent checkpoint needs a request that is ordered with the barrier"
+            );
+            ensure!(
+                checkpoint.silent || !matches!(send, ClientPacket::Unhandled { .. }),
+                "an unhandled request needs a silent checkpoint"
             );
             let expected = send.reply_opcode();
             if checkpoint.silent {
@@ -1159,6 +1169,29 @@ impl ClientPacket {
         (0x0050, character_guid.to_le_bytes().to_vec())
     }
 
+    /// The requests that may take a silent checkpoint. The Reference Server must finish them
+    /// before it reads the barrier, or the barrier reply could overtake an answer to them.
+    ///
+    /// vmangos d9173eca3 queues the barrier, `CMSG_NAME_QUERY`, as `PACKET_PROCESS_MAP`
+    /// (`Opcodes.cpp:161`) and drains each queue in arrival order (`WorldSession.cpp:331,
+    /// 548-552`, `LockedQueue.h:82-95`).
+    ///
+    /// - An `unhandled` request is discarded before it reaches a queue.
+    /// - `CMSG_GOSSIP_HELLO` and `CMSG_GOSSIP_SELECT_OPTION` are `PACKET_PROCESS_MAP` too
+    ///   (`Opcodes.cpp:464-465`).
+    ///
+    /// `CMSG_NPC_TEXT_QUERY` is not here: it is `PACKET_PROCESS_DB_QUERY` (`Opcodes.cpp:468`),
+    /// another queue, so the barrier reply proves nothing about it. The queue alone is not enough:
+    /// `CMSG_GAMEOBJ_USE` is map-queued too, but vmangos sends its object changes at the end of the
+    /// map tick, after the barrier reply, so a request belongs here only if its refused path sends
+    /// nothing later.
+    fn may_be_silent(&self) -> bool {
+        matches!(
+            self,
+            Self::Unhandled { .. } | Self::GossipHello { .. } | Self::GossipSelectOption { .. }
+        )
+    }
+
     fn validate_unhandled(&self) -> Result<()> {
         if let Self::Unhandled { name, body } = self {
             ensure!(
@@ -1211,9 +1244,12 @@ impl ClientPacket {
             | Self::QuestgiverChooseReward { .. }
             | Self::CastSpell { .. }
             | Self::CancelCast { .. }
+            | Self::GossipHello { .. }
+            | Self::GossipSelectOption { .. }
             | Self::QuestgiverHello { .. }
             | Self::QuestgiverQuery { .. } => None,
             Self::BankerActivate { .. } => Some(0x01b8),
+            Self::NpcTextQuery { .. } => Some(0x0180),
             Self::BuyBankSlot { .. } | Self::QuestLogSwap { .. } | Self::QuestLogRemove { .. } => {
                 None
             }
@@ -1254,6 +1290,9 @@ impl ClientPacket {
             | Self::QuestgiverChooseReward { target, .. }
             | Self::BankerActivate { target }
             | Self::BuyBankSlot { target }
+            | Self::GossipHello { target }
+            | Self::GossipSelectOption { target, .. }
+            | Self::NpcTextQuery { target, .. }
             | Self::ActivateTaxi { target, .. } => Some(target),
         }
     }
@@ -1385,6 +1424,17 @@ impl ClientPacket {
                 (0x01b2, body)
             }
             Self::BankerActivate { .. } => (0x01b7, guid.to_le_bytes().to_vec()),
+            Self::GossipHello { .. } => (0x017b, guid.to_le_bytes().to_vec()),
+            Self::GossipSelectOption { index, .. } => {
+                let mut body = guid.to_le_bytes().to_vec();
+                body.extend(index.to_le_bytes());
+                (0x017c, body)
+            }
+            Self::NpcTextQuery { text_id, .. } => {
+                let mut body = text_id.to_le_bytes().to_vec();
+                body.extend(guid.to_le_bytes());
+                (0x017f, body)
+            }
             Self::BuyBankSlot { .. } => (0x01b9, guid.to_le_bytes().to_vec()),
             Self::ActivateTaxi {
                 source,
