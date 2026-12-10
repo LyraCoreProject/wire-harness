@@ -711,7 +711,7 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             fields.insert("victim".into(), body.packed_guid()?);
             fields.insert("dead".into(), Field::Unsigned(body.u32()?.into()));
         }
-        0x0301 => {
+        0x02fe..=0x0301 => {
             fields.insert("guid".into(), body.packed_guid()?);
             fields.insert("speed".into(), body.float()?);
         }
@@ -765,6 +765,50 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                     fields.insert("hit_needed".into(), body.float()?);
                 }
             }
+        }
+        0x0137 => {
+            fields.insert("slot".into(), Field::Unsigned(body.u8()?.into()));
+            fields.insert("duration".into(), Field::TimeMs(body.u32()?.into()));
+        }
+        0x0139 => {
+            fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
+            fields.insert("duration".into(), Field::TimeMs(body.u32()?.into()));
+        }
+        0x024e => {
+            fields.insert("target".into(), body.packed_guid()?);
+            fields.insert("caster".into(), body.packed_guid()?);
+            fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
+            ensure!(body.u32()? == 1, "periodic aura log needs one record");
+            let aura = body.u32()?;
+            ensure!(aura == 3, "unsupported periodic aura");
+            fields.insert("aura".into(), Field::Unsigned(aura.into()));
+            for name in ["damage", "school", "absorbed"] {
+                fields.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+            }
+            fields.insert(
+                "resisted".into(),
+                Field::Signed(i32::from_le_bytes(body.bytes()?).into()),
+            );
+        }
+        0x0330 => {
+            fields.insert(
+                "caster".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+            fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
+            let count = body.u32()?;
+            ensure!(
+                count as usize <= body.0.len() / 8,
+                "invalid chain target count"
+            );
+            fields.insert(
+                "targets".into(),
+                Field::List(
+                    (0..count)
+                        .map(|_| Ok(Field::Guid(u64::from_le_bytes(body.bytes()?))))
+                        .collect::<Result<_>>()?,
+                ),
+            );
         }
         0x016e | 0x016f => {
             fields.insert("result".into(), Field::Unsigned(body.u32()?.into()));
