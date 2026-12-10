@@ -1,0 +1,163 @@
+# A Character asks whether tickets are open, files one, is refused a second (Refusal), rewrites
+# it, reads it back and deletes it. A ticket request is answered with the server time first. The
+# Character stands on map 449, which has no transports for vmangos to announce.
+schema_version = 3
+id = "gm_tickets"
+behavior = "gm_tickets"
+
+[opening]
+window_ms = 3000
+
+[rules]
+time_tolerance_ms = 100
+# A ticket read answers with the server time, which the rule holds near the start of the
+# recording; the last read is about ten seconds in.
+wall_clock_tolerance_ms = 15000
+
+[[rules.tolerances]]
+name = "ticket_age_days"
+reason = "The ages count in days from the server clock, so they depend on the second the ticket was read."
+opcode = 530
+path = ["age_days"]
+tolerance = 0.00005
+
+[[rules.tolerances]]
+name = "ticket_oldest_age_days"
+reason = "The ages count in days from the server clock, so they depend on the second the ticket was read."
+opcode = 530
+path = ["oldest_age_days"]
+tolerance = 0.00005
+
+[[rules.tolerances]]
+name = "ticket_change_age_days"
+reason = "The ages count in days from the server clock, so they depend on the second the ticket was read."
+opcode = 530
+path = ["change_age_days"]
+tolerance = 0.00005
+
+[[fixtures]]
+verb = "character"
+name = "Ticketer"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 449, x = 15800.0, y = 11000.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "system_status"
+send = { opcode = "CMSG_GMTICKET_SYSTEMSTATUS" }
+
+[steps.checkpoint]
+window_ms = 1000
+replies = [539]
+
+[[steps.checkpoint.expect]]
+opcode = 539
+path = ["result"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps]]
+id = "no_ticket"
+send = { opcode = "CMSG_GMTICKET_GETTICKET" }
+
+[steps.checkpoint]
+window_ms = 1000
+replies = [463, 530]
+
+[[steps.checkpoint.expect]]
+opcode = 530
+path = ["status"]
+value = { type = "unsigned", value = 10 }
+count = 1
+
+[[steps]]
+id = "create"
+send = { opcode = "CMSG_GMTICKET_CREATE", category = 1, map = 449, x = 15800.0, y = 11000.0, z = 500.0, text = "Stuck in a conformance rock" }
+
+[steps.checkpoint]
+window_ms = 1000
+replies = [518]
+
+[[steps.checkpoint.expect]]
+opcode = 518
+path = ["result"]
+value = { type = "unsigned", value = 2 }
+count = 1
+
+# Refusal: one open ticket for each Character.
+[[steps]]
+id = "create_again"
+send = { opcode = "CMSG_GMTICKET_CREATE", category = 1, map = 449, x = 15800.0, y = 11000.0, z = 500.0, text = "Stuck in a conformance rock" }
+
+[steps.checkpoint]
+window_ms = 1000
+replies = [518]
+
+[[steps.checkpoint.expect]]
+opcode = 518
+path = ["result"]
+value = { type = "unsigned", value = 3 }
+count = 1
+
+[[steps]]
+id = "update"
+send = { opcode = "CMSG_GMTICKET_UPDATETEXT", category = 1, text = "Still stuck in the rock" }
+
+[steps.checkpoint]
+window_ms = 1000
+replies = [520]
+
+[[steps.checkpoint.expect]]
+opcode = 520
+path = ["result"]
+value = { type = "unsigned", value = 4 }
+count = 1
+
+[[steps]]
+id = "read_ticket"
+send = { opcode = "CMSG_GMTICKET_GETTICKET" }
+
+[steps.checkpoint]
+window_ms = 1000
+replies = [463, 530]
+
+[[steps.checkpoint.expect]]
+opcode = 530
+path = ["status"]
+value = { type = "unsigned", value = 6 }
+count = 1
+
+[[steps]]
+id = "delete"
+send = { opcode = "CMSG_GMTICKET_DELETETICKET" }
+
+[steps.checkpoint]
+window_ms = 1000
+replies = [536, 530]
+
+[[steps.checkpoint.expect]]
+opcode = 536
+path = ["result"]
+value = { type = "unsigned", value = 9 }
+count = 1
+
+[[steps.checkpoint.expect]]
+opcode = 530
+path = ["status"]
+value = { type = "unsigned", value = 10 }
+count = 1
+
+[[steps]]
+id = "deleted"
+send = { opcode = "CMSG_GMTICKET_GETTICKET" }
+
+[steps.checkpoint]
+window_ms = 1000
+replies = [463, 530]
+
+[[steps.checkpoint.expect]]
+opcode = 530
+path = ["status"]
+value = { type = "unsigned", value = 10 }
+count = 1

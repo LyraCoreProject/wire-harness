@@ -99,6 +99,9 @@ fn reducer_calls(guid: u64, fixtures: &[FixtureVerb]) -> Vec<(&'static str, serd
             FixtureVerb::Spell { spell_id } => vec![("debug_learn_spell", json!([guid, spell_id]))],
             FixtureVerb::Quest { entry, .. } => vec![("debug_grant_quest", json!([guid, entry]))],
             FixtureVerb::Money { copper } => vec![("debug_set_money", json!([guid, copper]))],
+            // Core makes the pet in one transaction, as vmangos' instant tame does. This needs a
+            // core revision with the reducer.
+            FixtureVerb::Pet { entry } => vec![("debug_grant_pet", json!([guid, entry]))],
             FixtureVerb::KnownFlightNode { node_id } => {
                 vec![("debug_learn_taxi_node", json!([guid, node_id]))]
             }
@@ -171,6 +174,7 @@ impl FixtureAdapter for Adapter {
         super::verify_spell_fixtures(&mut prepared, fixtures)?;
         super::verify_corpse_fixtures(&mut prepared, fixtures, &bindings)?;
         super::verify_gameobject_fixtures(&mut prepared, fixtures, &bindings)?;
+        super::verify_pet_fixture(&mut prepared, fixtures)?;
         prepared.fixtures = bindings;
         Ok(prepared)
     }
@@ -213,6 +217,14 @@ mod tests {
                 "debug_spawn_corpse_at_feet",
                 serde_json::json!([17, 3569, 2.0])
             )]
+        );
+    }
+
+    #[test]
+    fn pet_fixture_grants_a_hunter_pet_of_the_entry() {
+        assert_eq!(
+            reducer_calls(17, &[FixtureVerb::Pet { entry: 299 }]),
+            vec![("debug_grant_pet", serde_json::json!([17, 299]))]
         );
     }
 

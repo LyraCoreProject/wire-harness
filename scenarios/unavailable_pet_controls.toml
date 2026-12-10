@@ -1,0 +1,59 @@
+schema_version = 3
+id = "unavailable_pet_controls"
+behavior = "unavailable_pet_controls"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Petbarrer"
+race = "dwarf"
+class = "hunter"
+level = 60
+at = { map = 1, x = 15900.0, y = 14400.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "pet"
+entry = 299
+
+[[steps]]
+id = "swap_buttons"
+send = { opcode = "CMSG_PET_SET_ACTION", buttons = [{ position = 0, data = 117440513 }, { position = 1, data = 117440514 }] }
+[steps.checkpoint]
+window_ms = 400
+silent = true
+replies = [81]
+
+[[steps]]
+id = "swapped_bar"
+send = { opcode = "CMSG_REQUEST_PET_INFO" }
+[steps.checkpoint]
+window_ms = 500
+replies = [377]
+expect = [
+  { opcode = 377, path = ["buttons", "0"], value = { type = "unsigned", value = 117440513 }, count = 1 },
+  { opcode = 377, path = ["buttons", "1"], value = { type = "unsigned", value = 117440514 }, count = 1 },
+]
+
+[[steps]]
+id = "lone_command"
+send = { opcode = "CMSG_PET_SET_ACTION", buttons = [{ position = 3, data = 117440514 }] }
+[steps.checkpoint]
+window_ms = 400
+silent = true
+replies = [81]
+
+[[steps]]
+id = "unchanged_bar"
+send = { opcode = "CMSG_REQUEST_PET_INFO" }
+[steps.checkpoint]
+window_ms = 500
+replies = [377]
+expect = [
+  { opcode = 377, path = ["buttons", "0"], value = { type = "unsigned", value = 117440513 }, count = 1 },
+]

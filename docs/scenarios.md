@@ -57,7 +57,7 @@ adapter reads the GM password after those peer passwords. Accounts and passwords
 
 Each step names its acting `character` and has exactly one `send` packet or `action`. A packet may
 target the actor with `target = "character"`, another Character with
-`target = { named_character = "watcher" }`, or one of the actor's creature fixtures. Session actions
+`target = { named_character = "watcher" }`, or one of the actor's fixtures. Session actions
 are `connect`, `disconnect` and `reconnect`. `initially_connected = false` on a Character delays its
 World Session until a `connect` step. Every checkpoint lists each Character once under
 `[[steps.checkpoint.characters]]`. Each entry has its own ordered `replies`, named `broadcasts`,
@@ -244,6 +244,7 @@ remain separate per recipient; GUID mapping remains shared across all recipients
 | `spell` | `spell_id` | Learn a spell from 1 through 65535; no duplicates. Both adapters require it in the final login spell list. |
 | `money` | `copper` | Set the exact balance, from 0 through 2,147,483,647; at most once. |
 | `quest` | `entry`, `state = "incomplete"` or `"complete"` | Add a quest to the next log slot, with no objective progress or timer. The normal grant path must produce the declared state. Entries are nonzero and unique; at most 20. |
+| `pet` | `entry` | Give a Hunter a pet tamed from a creature of `entry`, nonzero; at most once. Both adapters require the pet bar and the pet's CREATE in the final login. |
 | `known_flight_node` | `node_id` | Learn one node, from 1 through 256; no duplicates. |
 | `creature` | `id`, `entry`, `offset` | Spawn a creature at a signed forward offset in yards, at most 100 from the Character. |
 | `creature_corpse` | `id`, `entry`, `offset` | Spawn a creature like `creature`, then leave it dead and tapped by the Character so the Character has loot rights. Both adapters require health 0 and the tapped-by-player dynamic flag in the final login CREATE. |
@@ -280,6 +281,19 @@ Set `WIRE_ADAPTER=lyracore`, `WIRE_REALM_URL=http://127.0.0.1:PORT`, `WIRE_SHARD
 `WIRE_OPERATOR_TOKEN_FILE`. The Module needs `debug_reducers`; curl receives the token on stdin.
 The known-node reducer is the agreed T2d interface; its live verification is pending that slice.
 See [the adapter](../adapters/lyracore/README.md).
+
+For `pet` the LyraCore adapter calls `debug_grant_pet(character_guid: u64, creature_entry: u32)`, which
+needs a core revision that has it. The vmangos adapter spawns a creature of `entry` 3 yards ahead,
+teaches the Character spell 13481 (the instant tame Tame Beast ends with), casts it on the creature,
+then deletes the spawn and unlearns the spell.
+
+Pet and stable requests are `CMSG_PET_ACTION` (`data`, the packed button, and an optional `target`),
+`CMSG_PET_SET_ACTION` (one or two `buttons` of `position` and `data`),
+`CMSG_PET_RENAME` (`name`), `CMSG_PET_NAME_QUERY`, `CMSG_REQUEST_PET_INFO`,
+`MSG_LIST_STABLED_PETS`, `CMSG_STABLE_PET`, `CMSG_UNSTABLE_PET`, `CMSG_BUY_STABLE_SLOT` and
+`CMSG_UNLEARN_SKILL` (`skill`). The stable requests name a stable master as `target`. A pet request
+addresses the unit on the last pet bar the Character received; the
+pet number comes from that unit's CREATE. Only schema 3 scenarios can use them.
 
 The vmangos adapter checks that the gameplay Account's global and realm security levels are zero.
 A separate GM World Session uses `WIRE_GM_ACCOUNT`, `WIRE_GM_CHARACTER` and the last stdin password line.
@@ -342,6 +356,34 @@ map queue and sends a gameobject's field changes at the end of the map tick, so 
 use catches a late update from a Refusal. `gameobject_interaction` opens an Iron Gate 4.75 yards
 away, refuses a gate 5.25 yards away and a second use of the open gate, which has no auto-close
 time, then opens a third gate as that barrier. The offsets pin reach to [4.75, 5.25) yards.
+
+### Trade, mail, auction, raid, meeting stone and support requests
+
+The trade requests are typed, and `CMSG_SET_TRADE_ITEM` takes `trade_slot`, `bag` and `slot`. The
+mail requests name a mailbox gameobject `target`; `CMSG_GET_MAIL_LIST` may name `"character"`
+instead, for the Refusal of a request without a mailbox. A mail request with no `mail_id` uses the
+first mail of the list the actor last received, and `CMSG_ITEM_TEXT_QUERY` takes that mail's text
+id. `MSG_AUCTION_HELLO` and the other auction requests name an auctioneer creature, `item` names an
+item fixture, and a bid or removal names the auction of the last accepted sale. Give each Character
+its own entry of auctioneer or mailbox, because a fixture is bound by its entry.
+
+The raid requests, `CMSG_MEETINGSTONE_JOIN` (on a meeting stone gameobject), leave and info, and the
+GM ticket requests are typed. `CMSG_BUG` is `STATUS_NEVER` in vmangos, so it takes a silent
+checkpoint.
+
+Two of these scenarios leave world state behind if a recording stops early. Deleting the fixture
+Characters does not remove it, and the next run fails loudly until it is cleaned up.
+
+- `auction_house` leaves its Linen Cloth (2589) auction in the house, so the next `browse` lists
+  two. vmangos has no GM command that removes an auction, and it keeps auctions in memory. Stop the
+  Reference Server, then in its characters database run
+  `DELETE FROM item_instance WHERE guid IN (SELECT item_guid FROM auction WHERE item_id = 2589);`
+  and `DELETE FROM auction WHERE item_id = 2589;`, then start it again.
+- `gm_tickets` can leave an open ticket, which changes the server-wide ticket ages. As a GM, find it
+  with `.ticket list`, then run `.ticket close <id>` and `.ticket delete <id>`. vmangos deletes only
+  closed tickets.
+
+A tier 1 Realm must start without other Linen Cloth auctions or open tickets.
 
 ### Inventory, action and query requests
 
@@ -437,6 +479,10 @@ use this form, so it still needs a typed packet. The `unhandled` form requires `
 | `CMSG_GOSSIP_HELLO` | Queued for the map thread ([`Opcodes.cpp:464`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L464)), as the barrier is. |
 | `CMSG_GOSSIP_SELECT_OPTION` | The same queue ([`Opcodes.cpp:465`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L465)). |
 | `CMSG_STANDSTATECHANGE` | The same queue ([`Opcodes.cpp:338`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L338)). A refused state returns before it changes anything. |
+| `CMSG_PET_SET_ACTION` | The same queue ([`Opcodes.cpp:455`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L455)). It never answers. |
+| `CMSG_PET_RENAME` | The same queue ([`Opcodes.cpp:458`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L458)). Silent for a pet that was already renamed. |
+| `CMSG_UNLEARN_SKILL` | The same queue ([`Opcodes.cpp:605`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L605)). A refused unlearn reports only to Game Masters. |
+| `CMSG_BUG` | Marked `STATUS_NEVER` ([`Opcodes.cpp:543`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L543)), so the session drops it unhandled. |
 
 `CMSG_NPC_TEXT_QUERY` is queued for the database query thread
 ([`Opcodes.cpp:468`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L468)), so it cannot be silent. Add a
