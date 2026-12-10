@@ -1,0 +1,70 @@
+schema_version = 3
+id = "talent_learning"
+behavior = "talent_learning"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# A level 10 warrior has one talent point. Talent 124 is Improved Heroic Strike and talent 158 is
+# Booming Voice. The first reset costs one gold.
+[[fixtures]]
+verb = "character"
+name = "Talented"
+race = "human"
+class = "warrior"
+level = 10
+at = { map = 1, x = 16700.0, y = 13500.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "money"
+copper = 20000
+
+[[fixtures]]
+verb = "creature"
+id = "trainer"
+entry = 911
+offset = 2.0
+
+[[steps]]
+id = "reset_nothing_spent"
+send = { opcode = "MSG_TALENT_WIPE_CONFIRM", target = { fixture = "trainer" } }
+[steps.checkpoint]
+window_ms = 1000
+replies = [682]
+expect = [
+  { opcode = 682, path = ["cost"], value = { type = "unsigned", value = 10000 }, count = 1 },
+]
+
+[[steps]]
+id = "learn"
+send = { opcode = "CMSG_LEARN_TALENT", talent_id = 124, rank = 0 }
+[steps.checkpoint]
+window_ms = 2000
+replies = [614, 299]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 12282 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_1102"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps]]
+id = "no_point_left"
+send = { opcode = "CMSG_LEARN_TALENT", talent_id = 158, rank = 0 }
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps]]
+id = "reset"
+send = { opcode = "MSG_TALENT_WIPE_CONFIRM", target = { fixture = "trainer" } }
+[steps.checkpoint]
+window_ms = 2000
+replies = [614, 515, 306]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 515, path = ["spell"], value = { type = "unsigned", value = 12282 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_1176"], value = { type = "unsigned", value = 10000 }, count = 1 },
+]

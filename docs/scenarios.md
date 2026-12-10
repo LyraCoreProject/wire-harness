@@ -85,7 +85,9 @@ ignore requests, the Chat Channel requests, `CMSG_INSPECT` and the duel answers 
 strings hold 1 through 64 bytes on one line, and chat text cannot start with `.` or `!`, which the
 Reference Server reads as a command. `CMSG_DUEL_ACCEPTED` and `CMSG_DUEL_CANCELLED` take no
 argument: the runner names the flag of the last `SMSG_DUEL_REQUESTED` the acting Character received.
-The same string limit holds for `CMSG_TELEPORT_TO_UNIT` and the party, guild and petition requests.
+The same string limit holds for `CMSG_TELEPORT_TO_UNIT`, the party, guild and petition requests,
+and the names in `CMSG_CHAR_CREATE` and `CMSG_CHAR_RENAME`. `CMSG_UPDATE_ACCOUNT_DATA` text may span
+lines or be empty, up to 4,096 bytes with no NUL.
 
 Several of these requests answer with different packets, or with none, so they need no `expect`
 assertion: the checkpoint's exact reply list and its broadcasts state the outcome. A Refusal that
@@ -348,6 +350,45 @@ the first granted `item` fixture in slot 25 or later, after its own starting ite
 sends an empty target mask. The stand state, action button, ammunition, display toggle, page text
 and entry queries are typed too. `CMSG_SET_ACTION_BUTTON` and a refused
 `CMSG_ITEM_NAME_QUERY` have no reply, so their checkpoints may declare nothing.
+
+### World, preference and connection requests
+
+World and Character requests are `CMSG_PLAYED_TIME`, `CMSG_AREATRIGGER` (`trigger_id`),
+`CMSG_ZONEUPDATE` (`zone_id`), `CMSG_BINDER_ACTIVATE` (`target`), `CMSG_LEARN_TALENT`
+(`talent_id`, zero-based `rank`) and `MSG_TALENT_WIPE_CONFIRM` (`target`). Preference requests are
+`CMSG_SET_FACTION_ATWAR` and `CMSG_SET_FACTION_INACTIVE` (`rep_list_id` with `at_war` or
+`inactive`), `CMSG_SET_WATCHED_FACTION` (`rep_list_id`, -1 for none), `CMSG_UPDATE_ACCOUNT_DATA`
+(`data_type`, `text`, sent compressed), `CMSG_REQUEST_ACCOUNT_DATA` (`data_type`),
+`CMSG_TUTORIAL_FLAG` (`flag`), `CMSG_TUTORIAL_RESET` and `CMSG_SET_ACTIONBAR_TOGGLES` (`bars`).
+Connection requests are `CMSG_LOGOUT_REQUEST`, `CMSG_LOGOUT_CANCEL`, `CMSG_CHAR_ENUM`,
+`CMSG_CHAR_CREATE` (`name`, `race`, `class`), `CMSG_CHAR_DELETE` (`target`) and `CMSG_CHAR_RENAME`
+(`target`, `name`). An accepted bind's `SMSG_PLAYERBOUND` must name the step's innkeeper fixture
+from opening.
+
+vmangos refuses an area trigger, bind, talent or faction request without a reply, and stores a zone
+update, account data or a tutorial flag without one. Such a step may declare no reply and no
+broadcast: `CMSG_AREATRIGGER`, `CMSG_ZONEUPDATE`, `CMSG_BINDER_ACTIVATE`, `CMSG_LEARN_TALENT`,
+`CMSG_SET_FACTION_ATWAR`, `CMSG_SET_FACTION_INACTIVE`, `CMSG_UPDATE_ACCOUNT_DATA`,
+`CMSG_TUTORIAL_FLAG` and `CMSG_TUTORIAL_RESET`. As for a refused use, its window must be at least
+1,000 ms and no unexpected-packet rule may name it. A later reply or a new World Session shows what
+was stored. vmangos reads tutorial flags when the Account authenticates, so log out before that new
+World Session.
+
+vmangos announces a transport to every player of its map when the transport arrives or leaves,
+which breaks a long quiet window on map 0 or 1. `world_entry`, `character_management` and
+`account_preferences` wait out the 20-second logout in Champions' Hall (map 449), which has none.
+
+### Movement requests
+
+Movement, area trigger and reset requests leave their sender without a reply, so their steps may
+declare none. A `movement` table gives `x`, `y`, `z`, `orientation` and an optional `transport`
+(`guid` and its own offset); the runner fills in the client time. `MSG_MOVE_HEARTBEAT`,
+`CMSG_MOVE_NOT_ACTIVE_MOVER` (`target` is the old mover) and `CMSG_FORCE_RUN_SPEED_CHANGE_ACK` take
+one. The acknowledgement echoes the counter and speed of the actor's last
+`SMSG_FORCE_RUN_SPEED_CHANGE`. The others are `CMSG_SET_ACTIVE_MOVER` (`target`),
+`CMSG_MOUNTSPECIAL_ANIM` and `CMSG_RESET_INSTANCES`; `CMSG_AREATRIGGER` is above, and an area
+trigger step that declares no packet keeps the empty-checkpoint limits. A `reconnect` after a map
+transfer finishes it: the Reference Server completes a pending transfer at logout.
 
 ## Opening and checkpoints
 
