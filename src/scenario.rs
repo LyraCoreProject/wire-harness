@@ -1528,6 +1528,23 @@ impl ClientPacket {
                 text(channel)?;
                 text(name)?;
             }
+            Self::TeleportToUnit { name }
+            | Self::GroupInvite { name }
+            | Self::GroupUninvite { name }
+            | Self::GuildInvite { name }
+            | Self::GuildPromote { name }
+            | Self::GuildDemote { name }
+            | Self::GuildRemove { name }
+            | Self::GuildLeader { name }
+            | Self::GuildRank { name, .. }
+            | Self::GuildAddRank { name }
+            | Self::PetitionBuy { name, .. }
+            | Self::PetitionRename { name } => text(name)?,
+            Self::GuildMotd { text: value } | Self::GuildInfoText { text: value } => text(value)?,
+            Self::GuildSetPublicNote { name, note } | Self::GuildSetOfficerNote { name, note } => {
+                text(name)?;
+                text(note)?;
+            }
             _ => (),
         }
         Ok(())
