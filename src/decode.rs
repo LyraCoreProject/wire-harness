@@ -42,6 +42,46 @@ impl Body<'_> {
         Ok(self.bytes::<1>()?[0])
     }
 
+    fn uint8(&mut self) -> Result<Field> {
+        Ok(Field::Unsigned(self.u8()?.into()))
+    }
+
+    fn uint16(&mut self) -> Result<Field> {
+        Ok(Field::Unsigned(u16::from_le_bytes(self.bytes()?).into()))
+    }
+
+    fn uint32(&mut self) -> Result<Field> {
+        Ok(Field::Unsigned(self.u32()?.into()))
+    }
+
+    fn int32(&mut self) -> Result<Field> {
+        Ok(Field::Signed(i32::from_le_bytes(self.bytes()?).into()))
+    }
+
+    fn guid(&mut self) -> Result<Field> {
+        Ok(Field::Guid(u64::from_le_bytes(self.bytes()?)))
+    }
+
+    fn string(&mut self) -> Result<Field> {
+        Ok(Field::Text(self.text()?))
+    }
+
+    /// An aura slot mask of `width` bits, then one spell id for each set bit.
+    fn auras(&mut self, width: u32) -> Result<Field> {
+        let mask = if width == 16 {
+            u32::from(u16::from_le_bytes(self.bytes()?))
+        } else {
+            self.u32()?
+        };
+        let mut fields = BTreeMap::new();
+        for slot in 0..width {
+            if mask & (1 << slot) != 0 {
+                fields.insert(format!("slot_{slot}"), self.uint16()?);
+            }
+        }
+        Ok(Field::Object(fields))
+    }
+
     fn records(&mut self, count: u32, names: &[&str]) -> Result<Field> {
         ensure!(
             count <= 256 && count as usize <= self.0.len() / (names.len() * 4),
@@ -255,6 +295,284 @@ impl Body<'_> {
         }
         Ok(())
     }
+}
+
+/// Group, guild and petition replies. Returns false for any other opcode.
+fn party_and_guild(
+    opcode: u16,
+    body: &mut Body<'_>,
+    fields: &mut BTreeMap<String, Field>,
+) -> Result<bool> {
+    let mut set = |name: &str, value: Field| {
+        fields.insert(name.into(), value);
+    };
+    match opcode {
+        0x0055 => {
+            set("guild", body.uint32()?);
+            set("name", body.string()?);
+            set(
+                "rank_names",
+                Field::List((0..10).map(|_| body.string()).collect::<Result<_>>()?),
+            );
+            for name in [
+                "emblem_style",
+                "emblem_color",
+                "border_style",
+                "border_color",
+                "background_color",
+            ] {
+                set(name, body.int32()?);
+            }
+        }
+        0x006f | 0x0074 | 0x0079 | 0x0086 => set("name", body.string()?),
+        0x0077 | 0x007c => (),
+        0x007d => {
+            set("group_type", body.uint8()?);
+            set("own_flags", body.uint8()?);
+            let count = body.u32()?;
+            ensure!(count <= 40, "invalid group member count");
+            let mut members = Vec::new();
+            for _ in 0..count {
+                members.push(Field::Object(BTreeMap::from([
+                    ("name".into(), body.string()?),
+                    ("guid".into(), body.guid()?),
+                    ("online".into(), body.uint8()?),
+                    ("flags".into(), body.uint8()?),
+                ])));
+            }
+            set("member_count", Field::Unsigned(count.into()));
+            set("members", Field::List(members));
+            set("leader", body.guid()?);
+            if count > 0 {
+                set("loot_method", body.uint8()?);
+                set("looter", body.guid()?);
+                set("loot_threshold", body.uint8()?);
+                set("dungeon_difficulty", body.uint8()?);
+            }
+        }
+        0x007e | 0x02f2 => member_stats(body, &mut set)?,
+        0x007f => {
+            set("operation", body.uint32()?);
+            set("name", body.string()?);
+            set("result", body.uint32()?);
+        }
+        0x0083 => {
+            set("inviter", body.string()?);
+            set("guild_name", body.string()?);
+        }
+        0x0088 => {
+            set("name", body.string()?);
+            for name in [
+                "created_day",
+                "created_month",
+                "created_year",
+                "members",
+                "accounts",
+            ] {
+                set(name, body.uint32()?);
+            }
+        }
+        0x008a => {
+            let count = body.u32()?;
+            ensure!(count <= 256, "invalid roster member count");
+            set("motd", body.string()?);
+            set("info", body.string()?);
+            let ranks = body.u32()?;
+            ensure!(ranks <= 10, "invalid guild rank count");
+            set(
+                "rank_rights",
+                Field::List((0..ranks).map(|_| body.uint32()).collect::<Result<_>>()?),
+            );
+            let mut members = Vec::new();
+            for _ in 0..count {
+                let guid = body.guid()?;
+                let presence = body.u8()?;
+                let mut member = BTreeMap::from([
+                    ("guid".into(), guid),
+                    ("presence".into(), Field::Unsigned(presence.into())),
+                    ("name".into(), body.string()?),
+                    ("rank".into(), body.uint32()?),
+                    ("level".into(), body.uint8()?),
+                    ("class".into(), body.uint8()?),
+                    ("zone".into(), body.uint32()?),
+                ]);
+                if presence == 0 {
+                    member.insert("days_offline".into(), body.float()?);
+                }
+                member.insert("public_note".into(), body.string()?);
+                member.insert("officer_note".into(), body.string()?);
+                members.push(Field::Object(member));
+            }
+            set("member_count", Field::Unsigned(count.into()));
+            set("members", Field::List(members));
+        }
+        0x0092 => {
+            set("event", body.uint8()?);
+            let count = body.u8()?;
+            ensure!(count <= 3, "invalid guild event parameter count");
+            set(
+                "params",
+                Field::List((0..count).map(|_| body.string()).collect::<Result<_>>()?),
+            );
+            if !body.0.is_empty() {
+                set("guid", body.guid()?);
+            }
+        }
+        0x0093 => {
+            set("command", body.uint32()?);
+            set("name", body.string()?);
+            set("result", body.uint32()?);
+        }
+        0x01bc => {
+            set("guid", body.guid()?);
+            let count = body.u8()?;
+            ensure!(count <= 4, "invalid charter offer count");
+            let mut offers = Vec::new();
+            for _ in 0..count {
+                let mut offer = BTreeMap::new();
+                for name in ["index", "entry", "display", "cost", "flags"] {
+                    offer.insert(name.into(), body.uint32()?);
+                }
+                offers.push(Field::Object(offer));
+            }
+            set("offers", Field::List(offers));
+        }
+        0x01bf => {
+            set("item", body.guid()?);
+            set("owner", body.guid()?);
+            set("petition", body.uint32()?);
+            let count = body.u8()?;
+            ensure!(count <= 9, "invalid signature count");
+            let mut signatures = Vec::new();
+            for _ in 0..count {
+                signatures.push(Field::Object(BTreeMap::from([
+                    ("guid".into(), body.guid()?),
+                    ("unknown".into(), body.uint32()?),
+                ])));
+            }
+            set("signature_count", Field::Unsigned(count.into()));
+            set("signatures", Field::List(signatures));
+        }
+        0x01c1 => {
+            set("item", body.guid()?);
+            set("guid", body.guid()?);
+            set("result", body.uint32()?);
+        }
+        0x01c2 | 0x01f2 => set("guid", body.guid()?),
+        0x01c5 | 0x01f1 => set("result", body.uint32()?),
+        0x01c7 => {
+            set("petition", body.uint32()?);
+            set("owner", body.guid()?);
+            set("name", body.string()?);
+            set("body", body.string()?);
+            for name in [
+                "flags",
+                "min_signatures",
+                "max_signatures",
+                "deadline",
+                "created",
+                "guild",
+                "classes",
+                "races",
+            ] {
+                set(name, body.uint32()?);
+            }
+            set(
+                "gender",
+                Field::Unsigned(u16::from_le_bytes(body.bytes()?).into()),
+            );
+            for name in ["min_level", "max_level"] {
+                set(name, body.uint32()?);
+            }
+            let count = body.u32()?;
+            ensure!(count <= 10, "invalid petition choice count");
+            set(
+                "choices",
+                Field::List((0..count).map(|_| body.string()).collect::<Result<_>>()?),
+            );
+            set("default_choice", body.uint32()?);
+        }
+        0x01d5 => {
+            set("guid", body.guid()?);
+            set("x", body.float()?);
+            set("y", body.float()?);
+        }
+        0x02c1 => {
+            set("item", body.guid()?);
+            set("name", body.string()?);
+        }
+        _ => return Ok(false),
+    }
+    Ok(true)
+}
+
+/// `SMSG_PARTY_MEMBER_STATS`: a mask, then one field for each set bit in bit order.
+fn member_stats(body: &mut Body<'_>, set: &mut impl FnMut(&str, Field)) -> Result<()> {
+    set("guid", body.packed_guid()?);
+    let mask = body.u32()?;
+    ensure!(mask < 1 << 21, "unknown member stats flag");
+    set("mask", Field::Unsigned(mask.into()));
+    let has = |bit: u32| mask & (1 << bit) != 0;
+    if has(0) {
+        set("status", body.uint8()?);
+    }
+    for (bit, name) in [(1, "health"), (2, "max_health")] {
+        if has(bit) {
+            set(name, body.uint16()?);
+        }
+    }
+    if has(3) {
+        set("power_type", body.uint8()?);
+    }
+    for (bit, name) in [(4, "power"), (5, "max_power"), (6, "level"), (7, "zone")] {
+        if has(bit) {
+            set(name, body.uint16()?);
+        }
+    }
+    if has(8) {
+        for name in ["x", "y"] {
+            set(
+                name,
+                Field::Signed(i16::from_le_bytes(body.bytes()?).into()),
+            );
+        }
+    }
+    if has(9) {
+        set("auras", body.auras(32)?);
+    }
+    if has(10) {
+        set("negative_auras", body.auras(16)?);
+    }
+    if has(11) {
+        set("pet_guid", body.guid()?);
+    }
+    if has(12) {
+        set("pet_name", body.string()?);
+    }
+    for (bit, name) in [
+        (13, "pet_model"),
+        (14, "pet_health"),
+        (15, "pet_max_health"),
+    ] {
+        if has(bit) {
+            set(name, body.uint16()?);
+        }
+    }
+    if has(16) {
+        set("pet_power_type", body.uint8()?);
+    }
+    for (bit, name) in [(17, "pet_power"), (18, "pet_max_power")] {
+        if has(bit) {
+            set(name, body.uint16()?);
+        }
+    }
+    if has(19) {
+        set("pet_auras", body.auras(32)?);
+    }
+    if has(20) {
+        set("pet_negative_auras", body.auras(16)?);
+    }
+    Ok(())
 }
 
 /// Decodes a plaintext body. Unknown opcodes and trailing bytes fail instead of becoming opaque data.
@@ -1337,6 +1655,7 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                 fields.insert(name.into(), Field::Unsigned(body.u32()?.into()));
             }
         }
+        _ if party_and_guild(opcode, &mut body, &mut fields)? => (),
         _ => bail!("unsupported conformance opcode {opcode:#06x}"),
     }
     if !body.0.is_empty() {

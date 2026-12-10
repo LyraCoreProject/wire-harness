@@ -443,15 +443,16 @@ fn scope_intends(golden: &GoldenTrace, packet: &RecordedPacket, change: &Change)
             .as_ref()
             .is_some_and(|id| scope.exclude_self_for.contains(id));
     let in_scope = |guid| {
-        scope.all_objects
-            || guid == character_guid
-            || (scope.all_characters
-                && golden
-                    .trace()
-                    .header
-                    .characters
-                    .values()
-                    .any(|value| *value == guid))
+        !scope.excludes(guid)
+            && (scope.all_objects
+                || guid == character_guid
+                || (scope.all_characters
+                    && golden
+                        .trace()
+                        .header
+                        .characters
+                        .values()
+                        .any(|value| *value == guid)))
     };
     let ignored_object = |object: &Field| {
         let Field::Object(fields) = object else {
@@ -761,11 +762,14 @@ fn rule_intents(golden: &GoldenTrace) -> BTreeMap<String, String> {
                 ),
             );
         }
-        let kept = if scope.all_objects {
-            "; every object is kept and its updates are split per field"
+        let mut kept = if scope.all_objects {
+            "; every object is kept and its updates are split per field".to_owned()
         } else {
-            ""
+            String::new()
         };
+        if scope.exclude_transports {
+            kept.push_str("; moving transports are left out");
+        }
         let subjects = scope
             .packets
             .iter()
