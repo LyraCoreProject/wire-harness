@@ -305,6 +305,30 @@ pub enum ClientPacket {
     DuelCancelled,
     #[serde(rename = "CMSG_CHAT_IGNORED")]
     ChatIgnored { target: Target },
+    // PvP flag, honor and battleground requests.
+    #[serde(rename = "CMSG_TOGGLE_PVP")]
+    TogglePvp,
+    #[serde(rename = "MSG_INSPECT_HONOR_STATS")]
+    InspectHonorStats { target: Target },
+    #[serde(rename = "CMSG_BATTLEMASTER_HELLO")]
+    BattlemasterHello { target: Target },
+    /// Joins the queue alone: instance 0 (first available) and no Group.
+    #[serde(rename = "CMSG_BATTLEMASTER_JOIN")]
+    BattlemasterJoin { target: Target, map_id: u32 },
+    #[serde(rename = "CMSG_BATTLEFIELD_STATUS")]
+    BattlefieldStatus,
+    /// `accept` enters the invited battleground; otherwise the Character leaves the queue.
+    #[serde(rename = "CMSG_BATTLEFIELD_PORT")]
+    BattlefieldPort { map_id: u32, accept: bool },
+    #[serde(rename = "CMSG_LEAVE_BATTLEFIELD")]
+    LeaveBattlefield { map_id: u32 },
+    #[serde(rename = "MSG_PVP_LOG_DATA")]
+    PvpLogData,
+    #[serde(rename = "MSG_BATTLEGROUND_PLAYER_POSITIONS")]
+    BattlegroundPlayerPositions,
+    /// Finishes the actor's pending map transfer.
+    #[serde(rename = "MSG_MOVE_WORLDPORT_ACK")]
+    WorldportAck,
     // World, connection and account preference requests.
     #[serde(rename = "CMSG_PLAYED_TIME")]
     PlayedTime,
@@ -1684,6 +1708,10 @@ fn empty_checkpoint(send: &ClientPacket, replies: &[u16], broadcasts: &[Broadcas
             | ClientPacket::TutorialFlag { .. }
             | ClientPacket::TutorialReset
             | ClientPacket::UpdateAccountData { .. }
+            | ClientPacket::InspectHonorStats { .. }
+            | ClientPacket::BattlefieldStatus
+            | ClientPacket::PvpLogData
+            | ClientPacket::BattlegroundPlayerPositions
     ) && replies.is_empty()
         && broadcasts.is_empty()
 }
@@ -1837,6 +1865,14 @@ impl ClientPacket {
                 | Self::MeetingStoneJoin { .. }
                 | Self::MeetingStoneLeave
                 | Self::MeetingStoneInfo
+                | Self::InspectHonorStats { .. }
+                | Self::BattlemasterHello { .. }
+                | Self::BattlemasterJoin { .. }
+                | Self::BattlefieldStatus
+                | Self::LeaveBattlefield { .. }
+                | Self::PvpLogData
+                | Self::BattlegroundPlayerPositions
+                | Self::WorldportAck
         )
     }
 
@@ -2089,6 +2125,17 @@ impl ClientPacket {
             | Self::ToggleHelm
             | Self::ToggleCloak => None,
             Self::GameobjUse { .. } => None,
+            // Success and Refusal answers differ, or the request has no single reply.
+            Self::TogglePvp
+            | Self::InspectHonorStats { .. }
+            | Self::BattlemasterHello { .. }
+            | Self::BattlemasterJoin { .. }
+            | Self::BattlefieldStatus
+            | Self::LeaveBattlefield { .. }
+            | Self::PvpLogData
+            | Self::BattlegroundPlayerPositions
+            | Self::WorldportAck => None,
+            Self::BattlefieldPort { .. } => Some(0x02d4),
             Self::PlayedTime => Some(0x01cd),
             Self::RequestAccountData { .. } => Some(0x020c),
             Self::LogoutRequest => Some(0x004c),
@@ -2293,6 +2340,13 @@ impl ClientPacket {
             | Self::CreatureQuery { .. }
             | Self::GameobjectQuery { .. }
             | Self::QueryTime
+            | Self::TogglePvp
+            | Self::BattlefieldStatus
+            | Self::BattlefieldPort { .. }
+            | Self::LeaveBattlefield { .. }
+            | Self::PvpLogData
+            | Self::BattlegroundPlayerPositions
+            | Self::WorldportAck
             | Self::PlayedTime
             | Self::AreaTrigger { .. }
             | Self::ZoneUpdate { .. }
@@ -2412,7 +2466,10 @@ impl ClientPacket {
             | Self::AuctionPlaceBid { target, .. }
             | Self::AuctionListBidderItems { target }
             | Self::GroupAssistantLeader { target, .. }
-            | Self::MeetingStoneJoin { target } => Some(target),
+            | Self::MeetingStoneJoin { target }
+            | Self::InspectHonorStats { target }
+            | Self::BattlemasterHello { target }
+            | Self::BattlemasterJoin { target, .. } => Some(target),
         }
     }
 
@@ -2937,6 +2994,26 @@ impl ClientPacket {
                 (opcode, flag.to_le_bytes().to_vec())
             }
             Self::ChatIgnored { .. } => (0x0225, guid.to_le_bytes().to_vec()),
+            Self::TogglePvp => (0x0253, vec![]),
+            Self::InspectHonorStats { .. } => (0x02d6, guid.to_le_bytes().to_vec()),
+            Self::BattlemasterHello { .. } => (0x02d7, guid.to_le_bytes().to_vec()),
+            Self::BattlemasterJoin { map_id, .. } => {
+                let mut body = guid.to_le_bytes().to_vec();
+                body.extend(map_id.to_le_bytes());
+                body.extend(0u32.to_le_bytes());
+                body.push(0);
+                (0x02ee, body)
+            }
+            Self::BattlefieldStatus => (0x02d3, vec![]),
+            Self::BattlefieldPort { map_id, accept } => {
+                let mut body = map_id.to_le_bytes().to_vec();
+                body.push(u8::from(*accept));
+                (0x02d5, body)
+            }
+            Self::LeaveBattlefield { map_id } => (0x02e1, map_id.to_le_bytes().to_vec()),
+            Self::PvpLogData => (0x02e0, vec![]),
+            Self::BattlegroundPlayerPositions => (0x02e9, vec![]),
+            Self::WorldportAck => (0x00dc, vec![]),
             Self::PlayedTime => (0x01cc, vec![]),
             Self::AreaTrigger { trigger_id } => (0x00b4, trigger_id.to_le_bytes().to_vec()),
             Self::ZoneUpdate { zone_id } => (0x01f4, zone_id.to_le_bytes().to_vec()),
