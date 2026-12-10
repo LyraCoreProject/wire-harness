@@ -4,7 +4,9 @@ use std::time::{Duration, Instant};
 
 use anyhow::{ensure, Context, Result};
 
-use crate::scenario::{ClientPacket, FixtureVerb, Observation, Position, Scenario, SessionAction};
+use crate::scenario::{
+    ClientPacket, FixtureVerb, Observation, Position, Scenario, SessionAction, PET_GUID, PET_NUMBER,
+};
 use crate::{is_read_timeout, WireClient};
 
 pub trait FixtureAdapter {
@@ -131,8 +133,9 @@ pub fn run_on(scenario: &Scenario, transport: &mut impl Transport) -> Result<Vec
         );
         observations.push(Observation::opening(opcode, &body));
     }
-    let fixtures = transport.fixture_guids();
+    let mut fixtures = transport.fixture_guids();
     for step in &scenario.steps {
+        bind_pet(&observations, &mut fixtures);
         let (opcode, body) = step
             .send
             .as_ref()
@@ -199,6 +202,48 @@ pub fn run_on(scenario: &Scenario, transport: &mut impl Transport) -> Result<Vec
         }
     }
     Ok(observations)
+}
+
+/// Binds the pet or charm named by the last pet bar the Character received, and the pet number
+/// from that unit's CREATE. An empty bar names no unit and keeps the earlier binding, so a later
+/// request can address a pet that has left.
+fn bind_pet(observations: &[Observation], bindings: &mut BTreeMap<String, u64>) {
+    use crate::decode::Field;
+    let Some(pet) = observations.iter().rev().find_map(|observation| {
+        match (
+            observation.packet.opcode,
+            observation.packet.fields.get("guid"),
+        ) {
+            (0x0179, Some(Field::Guid(guid))) if *guid != 0 => Some(*guid),
+            _ => None,
+        }
+    }) else {
+        return;
+    };
+    bindings.insert(PET_GUID.into(), pet);
+    let number = observations.iter().rev().find_map(|observation| {
+        let Some(Field::List(objects)) = observation.packet.fields.get("objects") else {
+            return None;
+        };
+        objects.iter().find_map(|object| {
+            let Field::Object(object) = object else {
+                return None;
+            };
+            match (object.get("guid"), object.get("values")) {
+                (Some(Field::Guid(guid)), Some(Field::Object(values))) if *guid == pet => {
+                    // UNIT_FIELD_PETNUMBER.
+                    match values.get("field_139") {
+                        Some(Field::Unsigned(number)) if *number != 0 => Some(*number),
+                        _ => None,
+                    }
+                }
+                _ => None,
+            }
+        })
+    });
+    if let Some(number) = number {
+        bindings.insert(PET_NUMBER.into(), number);
+    }
 }
 
 pub trait MultiTransport {
