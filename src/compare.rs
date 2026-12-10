@@ -1962,6 +1962,12 @@ pub(crate) fn compare_with_rules(
             Some(ClientPacket::BankerActivate {
                 target: Target::Fixture(id),
             }) => (id, 440),
+            Some(ClientPacket::Loot {
+                target: Target::Fixture(id),
+            }) => (id, 352),
+            Some(ClientPacket::LootRelease {
+                target: Target::Fixture(id),
+            }) => (id, 353),
             Some(ClientPacket::QuestgiverStatus {
                 target: Target::Fixture(id),
             }) => (id, 387),
@@ -2090,6 +2096,11 @@ pub(crate) fn compare_with_rules(
                 .iter()
                 .find_map(|fixture| match fixture {
                     FixtureVerb::Creature {
+                        id: fixture_id,
+                        entry,
+                        ..
+                    }
+                    | FixtureVerb::CreatureCorpse {
                         id: fixture_id,
                         entry,
                         ..
