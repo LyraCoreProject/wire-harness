@@ -271,6 +271,11 @@ The commands were checked at vmangos source `d9173eca3ea08dd985c52dabbcc826898d1
 and [TeleportCommands.cpp](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Commands/TeleportCommands.cpp).
 Setup and recording instructions are in [adapters/vmangos/](../adapters/vmangos/README.md).
 
+`CMSG_TELEPORT_TO_UNIT` takes `name`, the Character to move to. vmangos runs it as `.goname NAME`,
+so an ordinary Account gets the command Refusal as `SMSG_MESSAGECHAT` and the step declares reply 150.
+The command runs on the world thread, so the checkpoint cannot be silent. `world_controls` pairs it
+with the unhandled world requests.
+
 Gossip requests are `CMSG_GOSSIP_HELLO`, `CMSG_GOSSIP_SELECT_OPTION` (`index`, the option's
 position in the last menu) and `CMSG_NPC_TEXT_QUERY` (`text_id`), each naming a `target`. vmangos
 answers nothing when it refuses a hello out of range or an option the menu does not offer, so write

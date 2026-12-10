@@ -1,0 +1,55 @@
+# Except for the teleport, vmangos discards these requests on receipt and sends nothing
+# (docs/scenarios.md, "Silent checkpoints"). Reply 81 is the barrier's SMSG_NAME_QUERY_RESPONSE,
+# not a reply to the request.
+# No build-5875 layout source was found. Each non-empty body is a plausible argument a handler
+# would take, so a server that acts on the request for an ordinary Account differs. Cell zone 1/1,
+# weather speed f32 2.0, event 1 and a 3600 s spawn advance.
+schema_version = 3
+id = "world_controls"
+behavior = "world_controls"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Each silent scenario has its own point, 500 yd above open sea and at least 100 yd from any other
+# scenario point, so no creature or other scenario fixture is in view.
+[[fixtures]]
+verb = "character"
+name = "Conformant"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 15600.0, y = 15300.0, z = 500.0, orientation = 0.0 }
+
+# CMSG_TELEPORT_TO_UNIT is the one handled request here. vmangos turns it into `.goname NAME`
+# (MiscHandler.cpp:1038-1045 at d9173eca3), and an ordinary Account gets the command Refusal as a
+# system message. The command runs on the world thread, so no barrier orders it; the reply is
+# awaited.
+[[steps]]
+id = "teleport_to_unit"
+send = { opcode = "CMSG_TELEPORT_TO_UNIT", name = "Conformant" }
+checkpoint = { window_ms = 2000, replies = [150] }
+
+[[steps]]
+id = "debug_changecellzone"
+send = { opcode = "unhandled", name = "CMSG_DEBUG_CHANGECELLZONE", body = [1, 0, 0, 0, 1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "weather_speed_cheat"
+send = { opcode = "unhandled", name = "CMSG_WEATHER_SPEED_CHEAT", body = [0, 0, 0, 64] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "send_event"
+send = { opcode = "unhandled", name = "CMSG_SEND_EVENT", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "advance_spawn_time"
+send = { opcode = "unhandled", name = "CMSG_ADVANCE_SPAWN_TIME", body = [16, 14, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
