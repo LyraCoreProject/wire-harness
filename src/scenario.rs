@@ -170,6 +170,68 @@ pub enum ClientPacket {
     Ping { sequence: u32, latency_ms: u32 },
     #[serde(rename = "CMSG_NAME_QUERY")]
     NameQuery { target: Target },
+    #[serde(rename = "CMSG_WHO")]
+    Who { name: String },
+    #[serde(rename = "CMSG_FRIEND_LIST")]
+    FriendList,
+    #[serde(rename = "CMSG_ADD_FRIEND")]
+    AddFriend { name: String },
+    #[serde(rename = "CMSG_DEL_FRIEND")]
+    DelFriend { target: Target },
+    #[serde(rename = "CMSG_ADD_IGNORE")]
+    AddIgnore { name: String },
+    #[serde(rename = "CMSG_DEL_IGNORE")]
+    DelIgnore { target: Target },
+    /// `to` is the whisper's target or the channel; only those two chat types carry it.
+    #[serde(rename = "CMSG_MESSAGECHAT")]
+    MessageChat {
+        chat_type: u32,
+        language: u32,
+        #[serde(default)]
+        to: Option<String>,
+        message: String,
+    },
+    #[serde(rename = "CMSG_JOIN_CHANNEL")]
+    JoinChannel {
+        channel: String,
+        #[serde(default)]
+        password: String,
+    },
+    #[serde(rename = "CMSG_LEAVE_CHANNEL")]
+    LeaveChannel { channel: String },
+    #[serde(rename = "CMSG_CHANNEL_LIST")]
+    ChannelList { channel: String },
+    #[serde(rename = "CMSG_CHANNEL_PASSWORD")]
+    ChannelPassword { channel: String, password: String },
+    #[serde(rename = "CMSG_CHANNEL_SET_OWNER")]
+    ChannelSetOwner { channel: String, name: String },
+    #[serde(rename = "CMSG_CHANNEL_OWNER")]
+    ChannelOwner { channel: String },
+    #[serde(rename = "CMSG_CHANNEL_INVITE")]
+    ChannelInvite { channel: String, name: String },
+    #[serde(rename = "CMSG_CHANNEL_KICK")]
+    ChannelKick { channel: String, name: String },
+    #[serde(rename = "CMSG_CHANNEL_ANNOUNCEMENTS")]
+    ChannelAnnouncements { channel: String },
+    #[serde(rename = "CMSG_EMOTE")]
+    Emote { emote: u32 },
+    #[serde(rename = "CMSG_TEXT_EMOTE")]
+    TextEmote {
+        text_emote: u32,
+        emote_num: u32,
+        #[serde(default)]
+        target: Option<Target>,
+    },
+    #[serde(rename = "CMSG_INSPECT")]
+    Inspect { target: Target },
+    /// Accept and cancel name the flag of the last `SMSG_DUEL_REQUESTED` the acting Character
+    /// received.
+    #[serde(rename = "CMSG_DUEL_ACCEPTED")]
+    DuelAccepted,
+    #[serde(rename = "CMSG_DUEL_CANCELLED")]
+    DuelCancelled,
+    #[serde(rename = "CMSG_CHAT_IGNORED")]
+    ChatIgnored { target: Target },
     #[serde(rename = "CMSG_GAMEOBJ_USE")]
     GameobjUse { target: Target },
     #[serde(rename = "CMSG_LOOT")]
@@ -374,6 +436,16 @@ pub struct Observation {
     pub packet: Packet,
 }
 
+/// The key under which the runner hands `encode_with` the last duel flag the acting Character saw.
+pub const DUEL_FLAG: &str = "duel_flag";
+
+fn cstrings(values: &[&str]) -> Vec<u8> {
+    values
+        .iter()
+        .flat_map(|value| value.bytes().chain([0]))
+        .collect()
+}
+
 pub fn identifier(value: &str) -> bool {
     !value.is_empty()
         && value.len() <= 96
@@ -496,6 +568,7 @@ impl Scenario {
             }
             send.validate_items(&self.fixtures)?;
             send.validate_gameobject_target(&self.fixtures)?;
+            send.validate_text()?;
             send.validate_unhandled()?;
             ensure!(
                 !checkpoint.silent || send.may_be_silent(),
@@ -529,6 +602,7 @@ impl Scenario {
                                 | ClientPacket::QuestgiverRequestReward { .. }
                                 | ClientPacket::QuestgiverChooseReward { .. }
                         )
+                        || send.replies_vary()
                         || refused_use(send, &checkpoint.replies, &checkpoint.broadcasts),
                     "request without a success reply needs a checkpoint assertion"
                 );
@@ -825,6 +899,7 @@ impl Scenario {
                     .fixtures;
                 send.validate_items(actor_fixtures)?;
                 send.validate_gameobject_target(actor_fixtures)?;
+                send.validate_text()?;
                 if let Some(reply) = send.reply_opcode() {
                     ensure!(
                         step.checkpoint
@@ -846,6 +921,7 @@ impl Scenario {
                                     | ClientPacket::QuestgiverRequestReward { .. }
                                     | ClientPacket::QuestgiverChooseReward { .. }
                             )
+                            || send.replies_vary()
                             || refused_use(send, &capture.replies, &capture.broadcasts),
                         "request without a success reply needs a checkpoint assertion"
                     );
@@ -1192,6 +1268,84 @@ impl ClientPacket {
         )
     }
 
+    /// These requests answer with different packets, or with none, so no one reply stands for
+    /// success. The checkpoint's exact reply list and its broadcasts are the assertion.
+    fn replies_vary(&self) -> bool {
+        matches!(
+            self,
+            Self::AddFriend { .. }
+                | Self::AddIgnore { .. }
+                | Self::MessageChat { .. }
+                | Self::ChannelList { .. }
+                | Self::Emote { .. }
+                | Self::TextEmote { .. }
+                | Self::Inspect { .. }
+                | Self::DuelAccepted
+                | Self::DuelCancelled
+                | Self::ChatIgnored { .. }
+        )
+    }
+
+    /// Request strings are short single-line text without NUL, so every body stays small.
+    fn validate_text(&self) -> Result<()> {
+        let text = |value: &str| -> Result<()> {
+            ensure!(
+                !value.is_empty() && value.len() <= 64 && !value.contains(['\0', '\n']),
+                "request text needs 1 through 64 bytes on one line"
+            );
+            Ok(())
+        };
+        match self {
+            Self::Who { name } | Self::AddFriend { name } | Self::AddIgnore { name } => text(name)?,
+            Self::MessageChat {
+                chat_type,
+                to,
+                message,
+                ..
+            } => {
+                // SAY, YELL, WHISPER, EMOTE and CHANNEL.
+                ensure!(
+                    matches!(chat_type, 0 | 5 | 6 | 8 | 14),
+                    "unsupported chat type"
+                );
+                ensure!(
+                    to.is_some() == matches!(chat_type, 6 | 14),
+                    "only a whisper or channel line names a recipient"
+                );
+                if let Some(to) = to {
+                    text(to)?;
+                }
+                text(message)?;
+                ensure!(
+                    !message.starts_with(['.', '!']),
+                    "chat text cannot be a server command"
+                );
+            }
+            Self::JoinChannel { channel, password } => {
+                text(channel)?;
+                if !password.is_empty() {
+                    text(password)?;
+                }
+            }
+            Self::LeaveChannel { channel }
+            | Self::ChannelList { channel }
+            | Self::ChannelOwner { channel }
+            | Self::ChannelAnnouncements { channel } => text(channel)?,
+            Self::ChannelPassword { channel, password } => {
+                text(channel)?;
+                text(password)?;
+            }
+            Self::ChannelSetOwner { channel, name }
+            | Self::ChannelInvite { channel, name }
+            | Self::ChannelKick { channel, name } => {
+                text(channel)?;
+                text(name)?;
+            }
+            _ => (),
+        }
+        Ok(())
+    }
+
     fn validate_unhandled(&self) -> Result<()> {
         if let Self::Unhandled { name, body } = self {
             ensure!(
@@ -1221,6 +1375,27 @@ impl ClientPacket {
             Self::AttackStop => Some(0x0144),
             Self::Ping { .. } => Some(0x01dd),
             Self::NameQuery { .. } => Some(0x0051),
+            Self::Who { .. } => Some(0x0063),
+            Self::FriendList => Some(0x0067),
+            Self::DelFriend { .. } | Self::DelIgnore { .. } => Some(0x0068),
+            Self::JoinChannel { .. }
+            | Self::LeaveChannel { .. }
+            | Self::ChannelPassword { .. }
+            | Self::ChannelSetOwner { .. }
+            | Self::ChannelOwner { .. }
+            | Self::ChannelInvite { .. }
+            | Self::ChannelKick { .. }
+            | Self::ChannelAnnouncements { .. } => Some(0x0099),
+            Self::AddFriend { .. }
+            | Self::AddIgnore { .. }
+            | Self::MessageChat { .. }
+            | Self::ChannelList { .. }
+            | Self::Emote { .. }
+            | Self::TextEmote { .. }
+            | Self::Inspect { .. }
+            | Self::DuelAccepted
+            | Self::DuelCancelled
+            | Self::ChatIgnored { .. } => None,
             Self::GameobjUse { .. } => None,
             Self::LootMoney => Some(0x0165),
             Self::LootRelease { .. } => Some(0x0161),
@@ -1265,10 +1440,31 @@ impl ClientPacket {
             | Self::QuestLogRemove { .. }
             | Self::LootMoney
             | Self::AutostoreLootItem { .. }
-            | Self::CancelCast { .. } => None,
-            Self::CastSpell { target, .. } => target.as_ref(),
+            | Self::CancelCast { .. }
+            | Self::Who { .. }
+            | Self::FriendList
+            | Self::AddFriend { .. }
+            | Self::AddIgnore { .. }
+            | Self::MessageChat { .. }
+            | Self::JoinChannel { .. }
+            | Self::LeaveChannel { .. }
+            | Self::ChannelList { .. }
+            | Self::ChannelPassword { .. }
+            | Self::ChannelSetOwner { .. }
+            | Self::ChannelOwner { .. }
+            | Self::ChannelInvite { .. }
+            | Self::ChannelKick { .. }
+            | Self::ChannelAnnouncements { .. }
+            | Self::Emote { .. }
+            | Self::DuelAccepted
+            | Self::DuelCancelled => None,
+            Self::CastSpell { target, .. } | Self::TextEmote { target, .. } => target.as_ref(),
             Self::AttackSwing { target }
             | Self::NameQuery { target }
+            | Self::DelFriend { target }
+            | Self::DelIgnore { target }
+            | Self::Inspect { target }
+            | Self::ChatIgnored { target }
             | Self::GameobjUse { target }
             | Self::Loot { target }
             | Self::LootRelease { target }
@@ -1334,6 +1530,63 @@ impl ClientPacket {
                 (0x01dc, body)
             }
             Self::NameQuery { .. } => (0x0050, guid.to_le_bytes().to_vec()),
+            Self::Who { name } => {
+                // Any level, race and class, with no guild, zone or search-string filter.
+                let mut body = [0u32, 100].map(u32::to_le_bytes).concat();
+                body.extend(cstrings(&[name, ""]));
+                body.extend([u32::MAX, u32::MAX, 0, 0].map(u32::to_le_bytes).concat());
+                (0x0062, body)
+            }
+            Self::FriendList => (0x0066, vec![]),
+            Self::AddFriend { name } => (0x0069, cstrings(&[name])),
+            Self::DelFriend { .. } => (0x006a, guid.to_le_bytes().to_vec()),
+            Self::AddIgnore { name } => (0x006c, cstrings(&[name])),
+            Self::DelIgnore { .. } => (0x006d, guid.to_le_bytes().to_vec()),
+            Self::MessageChat {
+                chat_type,
+                language,
+                to,
+                message,
+            } => {
+                let mut body = [*chat_type, *language].map(u32::to_le_bytes).concat();
+                if let Some(to) = to {
+                    body.extend(cstrings(&[to]));
+                }
+                body.extend(cstrings(&[message]));
+                (0x0095, body)
+            }
+            Self::JoinChannel { channel, password } => (0x0097, cstrings(&[channel, password])),
+            Self::LeaveChannel { channel } => (0x0098, cstrings(&[channel])),
+            Self::ChannelList { channel } => (0x009a, cstrings(&[channel])),
+            Self::ChannelPassword { channel, password } => (0x009c, cstrings(&[channel, password])),
+            Self::ChannelSetOwner { channel, name } => (0x009d, cstrings(&[channel, name])),
+            Self::ChannelOwner { channel } => (0x009e, cstrings(&[channel])),
+            Self::ChannelInvite { channel, name } => (0x00a3, cstrings(&[channel, name])),
+            Self::ChannelKick { channel, name } => (0x00a4, cstrings(&[channel, name])),
+            Self::ChannelAnnouncements { channel } => (0x00a7, cstrings(&[channel])),
+            Self::Emote { emote } => (0x0102, emote.to_le_bytes().to_vec()),
+            Self::TextEmote {
+                text_emote,
+                emote_num,
+                ..
+            } => {
+                let mut body = [*text_emote, *emote_num].map(u32::to_le_bytes).concat();
+                body.extend(guid.to_le_bytes());
+                (0x0104, body)
+            }
+            Self::Inspect { .. } => (0x0114, guid.to_le_bytes().to_vec()),
+            Self::DuelAccepted | Self::DuelCancelled => {
+                let flag = fixtures
+                    .get(DUEL_FLAG)
+                    .context("no duel challenge was received")?;
+                let opcode = if matches!(self, Self::DuelAccepted) {
+                    0x016c
+                } else {
+                    0x016d
+                };
+                (opcode, flag.to_le_bytes().to_vec())
+            }
+            Self::ChatIgnored { .. } => (0x0225, guid.to_le_bytes().to_vec()),
             Self::GameobjUse { .. } => (0x00b1, guid.to_le_bytes().to_vec()),
             Self::Loot { .. } => (0x015d, guid.to_le_bytes().to_vec()),
             Self::LootMoney => (0x015e, vec![]),

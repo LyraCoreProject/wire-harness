@@ -1,0 +1,80 @@
+schema_version = 4
+id = "item_inspection"
+behavior = "item_inspection"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "inspector_target_updates"
+reason = "Compare every update field of the three Characters, each field in its own order. vmangos puts their updates in one packet or in several."
+all_characters = true
+all_objects = true
+packets = []
+
+[[rules.identities]]
+name = "target_guid_word"
+reason = "The inspector's target field repeats the server-assigned Character GUID word; require a 32-bit bijection."
+opcode = 169
+path = ["objects", "0", "values", "field_16"]
+
+# Inspect a Character five yards away, then one beyond the ten yard inspect distance. The starting
+# gear is already visible from the CREATE updates, so no item is equipped.
+[[characters]]
+id = "inspector"
+fixtures = [{ verb = "character", name = "Inspector", race = "human", class = "warrior", level = 1, at = { map = 1, x = 16200.0, y = 14700.0, z = 500.0, orientation = 0.0 } }]
+
+[[characters]]
+id = "near"
+fixtures = [{ verb = "character", name = "Subject", race = "human", class = "warrior", level = 1, at = { map = 1, x = 16205.0, y = 14700.0, z = 500.0, orientation = 0.0 } }]
+
+[[characters]]
+id = "far"
+fixtures = [{ verb = "character", name = "Distant", race = "human", class = "warrior", level = 1, at = { map = 1, x = 16220.0, y = 14700.0, z = 500.0, orientation = 0.0 } }]
+
+# vmangos also makes the inspected Character the inspector's target, for every viewer.
+[[steps]]
+id = "inspect"
+character = "inspector"
+send = { opcode = "CMSG_INSPECT", target = { named_character = "near" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "inspector"
+replies = [277]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "near"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "far"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+# Refusal: out of reach, so no SMSG_INSPECT. vmangos still changes the target.
+[[steps]]
+id = "too_far"
+character = "inspector"
+send = { opcode = "CMSG_INSPECT", target = { named_character = "far" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "inspector"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "near"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "far"
+broadcasts = [{ opcode = 169, stream = "objects" }]
