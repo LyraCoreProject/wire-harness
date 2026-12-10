@@ -417,8 +417,9 @@ was stored. vmangos reads tutorial flags when the Account authenticates, so log 
 World Session.
 
 vmangos announces a transport to every player of its map when the transport arrives or leaves,
-which breaks a long quiet window on map 0 or 1. `world_entry`, `character_management` and
-`account_preferences` wait out the 20-second logout in Champions' Hall (map 449), which has none.
+at any time in any window on map 0 or 1. The comparison leaves these updates out everywhere, silent
+checkpoints included (see [Comparison](traces.md#comparison)), so a quiet window on a continent needs no
+exception for them. Any other object update in a quiet window is still a difference.
 
 ### Movement requests
 
@@ -520,7 +521,8 @@ before the name query behind it. In both cases a reply to the request would prec
 reply. A request on another queue has no ordering with this barrier.
 
 Every received opcode is recorded. Undeclared packets normally retain no body and become `unexpected_packet`
-differences unless a named scenario rule excuses them. Undecodable declared packets become
+differences unless a named scenario rule excuses them. Undeclared object updates keep their body,
+so that the comparison can leave out their moving transports. Undecodable declared packets become
 `packet_decode` differences. Compressed object updates decode to the same opcode and fields as
 uncompressed updates. Missing, extra and reordered replies are reported after capture. Transport
 failures and resource limits fail the run. The runner records each packet's elapsed milliseconds

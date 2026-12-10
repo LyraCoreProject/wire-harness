@@ -3229,13 +3229,16 @@ impl Observation {
                         .map_or(true, |id| Some(id) == character)
             });
         let (stream, packet) = if stream == Stream::Unexpected && !decode_unexpected {
-            (
-                stream,
-                Packet {
-                    opcode,
-                    fields: Default::default(),
-                },
-            )
+            // An undeclared object update keeps its body so that the comparison can leave out the
+            // moving transports in it. One that does not decode stays an undecoded packet.
+            let fields = if opcode == 0x00a9 {
+                decode(wire_opcode, body)
+                    .map(|packet| packet.fields)
+                    .unwrap_or_default()
+            } else {
+                Default::default()
+            };
+            (stream, Packet { opcode, fields })
         } else if stream == Stream::Opening {
             (
                 stream,
