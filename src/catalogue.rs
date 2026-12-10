@@ -107,6 +107,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/chat_messages.json"),
     },
     Entry {
+        id: "cinematics",
+        scenario: include_str!("../scenarios/cinematics.toml"),
+        trace: include_str!("../traces/cinematics.json"),
+    },
+    Entry {
         id: "client_telemetry",
         scenario: include_str!("../scenarios/client_telemetry.toml"),
         trace: include_str!("../traces/client_telemetry.json"),
@@ -130,6 +135,16 @@ pub const ENTRIES: &[Entry] = &[
         id: "creature_controls",
         scenario: include_str!("../scenarios/creature_controls.toml"),
         trace: include_str!("../traces/creature_controls.json"),
+    },
+    Entry {
+        id: "creature_script_behavior",
+        scenario: include_str!("../scenarios/creature_script_behavior.toml"),
+        trace: include_str!("../traces/creature_script_behavior.json"),
+    },
+    Entry {
+        id: "creature_world_behavior",
+        scenario: include_str!("../scenarios/creature_world_behavior.toml"),
+        trace: include_str!("../traces/creature_world_behavior.json"),
     },
     Entry {
         id: "debug_motion_controls",
@@ -165,6 +180,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "gameobject_interaction",
         scenario: include_str!("../scenarios/gameobject_interaction.toml"),
         trace: include_str!("../traces/gameobject_interaction.json"),
+    },
+    Entry {
+        id: "gameobject_world",
+        scenario: include_str!("../scenarios/gameobject_world.toml"),
+        trace: include_str!("../traces/gameobject_world.json"),
     },
     Entry {
         id: "gossip_conditions",

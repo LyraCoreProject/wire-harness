@@ -344,6 +344,10 @@ pub enum ClientPacket {
     TalentWipeConfirm { target: Target },
     #[serde(rename = "CMSG_GAMEOBJ_USE")]
     GameobjUse { target: Target },
+    #[serde(rename = "CMSG_NEXT_CINEMATIC_CAMERA")]
+    NextCinematicCamera,
+    #[serde(rename = "CMSG_COMPLETE_CINEMATIC")]
+    CompleteCinematic,
     #[serde(rename = "CMSG_LOOT")]
     Loot { target: Target },
     #[serde(rename = "CMSG_LOOT_MONEY")]
@@ -1466,6 +1470,8 @@ fn empty_checkpoint(send: &ClientPacket, replies: &[u16], broadcasts: &[Broadcas
     matches!(
         send,
         ClientPacket::GameobjUse { .. }
+            | ClientPacket::NextCinematicCamera
+            | ClientPacket::CompleteCinematic
             | ClientPacket::AreaTrigger { .. }
             | ClientPacket::ZoneUpdate { .. }
             | ClientPacket::BinderActivate { .. }
@@ -1738,7 +1744,7 @@ impl ClientPacket {
             | Self::StandStateChange { .. }
             | Self::ToggleHelm
             | Self::ToggleCloak => None,
-            Self::GameobjUse { .. } => None,
+            Self::GameobjUse { .. } | Self::NextCinematicCamera | Self::CompleteCinematic => None,
             Self::PlayedTime => Some(0x01cd),
             Self::RequestAccountData { .. } => Some(0x020c),
             Self::LogoutRequest => Some(0x004c),
@@ -1927,6 +1933,8 @@ impl ClientPacket {
             | Self::StandStateChange { .. }
             | Self::ToggleHelm
             | Self::ToggleCloak
+            | Self::NextCinematicCamera
+            | Self::CompleteCinematic
             | Self::PageTextQuery { .. }
             | Self::ItemQuery { .. }
             | Self::ItemNameQuery { .. }
@@ -2399,6 +2407,8 @@ impl ClientPacket {
             }
             Self::TalentWipeConfirm { .. } => (0x02aa, guid.to_le_bytes().to_vec()),
             Self::GameobjUse { .. } => (0x00b1, guid.to_le_bytes().to_vec()),
+            Self::NextCinematicCamera => (0x00fb, vec![]),
+            Self::CompleteCinematic => (0x00fc, vec![]),
             Self::Loot { .. } => (0x015d, guid.to_le_bytes().to_vec()),
             Self::LootMoney => (0x015e, vec![]),
             Self::AutostoreLootItem { slot } => (0x0108, vec![*slot]),

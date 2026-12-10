@@ -343,6 +343,11 @@ use catches a late update from a Refusal. `gameobject_interaction` opens an Iron
 away, refuses a gate 5.25 yards away and a second use of the open gate, which has no auto-close
 time, then opens a third gate as that barrier. The offsets pin reach to [4.75, 5.25) yards.
 
+`CMSG_NEXT_CINEMATIC_CAMERA` and `CMSG_COMPLETE_CINEMATIC` take no field. vmangos answers
+neither, so the camera step declares nothing. Completing a cinematic also checks area
+exploration, so the first one on a new map sends `SMSG_EXPLORATION_EXPERIENCE` (`area`,
+`experience`) and the Character's explored bit. `SMSG_TRIGGER_CINEMATIC` decodes `sequence`.
+
 ### Inventory, action and query requests
 
 Item requests name bag and slot bytes (the backpack is bag 255). A level 1 starting Character holds

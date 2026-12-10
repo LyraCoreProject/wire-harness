@@ -1,0 +1,66 @@
+schema_version = 3
+id = "cinematics"
+behavior = "cinematics"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Its own point 500 yd above open ground in map 449, which no transport announces. The camera
+# Eye of Azora (type 13, cinematic 1, no lock, no event) stands 2 yd ahead.
+[[fixtures]]
+verb = "character"
+name = "Filmgoer"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 449, x = 16200.0, y = 14300.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "gameobject"
+id = "camera"
+entry = 19548
+offset = 2.0
+
+# Using the camera starts cinematic sequence 1 for its user.
+[[steps]]
+id = "start"
+send = { opcode = "CMSG_GAMEOBJ_USE", target = { fixture = "camera" } }
+[steps.checkpoint]
+window_ms = 1000
+replies = [250]
+expect = [
+  { opcode = 250, path = ["sequence"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
+
+# vmangos handles the camera step and answers nothing.
+[[steps]]
+id = "next_camera"
+send = { opcode = "CMSG_NEXT_CINEMATIC_CAMERA" }
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps]]
+id = "complete"
+send = { opcode = "CMSG_COMPLETE_CINEMATIC" }
+[steps.checkpoint]
+window_ms = 1000
+replies = [504]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 504, path = ["area"], value = { type = "unsigned", value = 2918 }, count = 1 },
+]
+
+# Refusals: vmangos discards the opening-cinematic and trigger-cheat requests on receipt.
+[[steps]]
+id = "opening_refused"
+send = { opcode = "unhandled", name = "CMSG_OPENING_CINEMATIC" }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "trigger_cheat_refused"
+send = { opcode = "unhandled", name = "CMSG_TRIGGER_CINEMATIC_CHEAT" }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
