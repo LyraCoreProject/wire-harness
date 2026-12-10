@@ -1,0 +1,67 @@
+schema_version = 3
+id = "creature_script_behavior"
+behavior = "creature_script_behavior"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Its own point 500 yd above open ground in map 449, which no transport announces. General
+# Marcus Jonathan 466 answers a wave from an Alliance Character with its EventAI script
+# (EVENT_T_RECEIVE_EMOTE, chance 100, condition: Alliance), which says a line. The Ironforge
+# Mountaineer carries a like script, but vmangos runs a guard's AI there and answers nothing.
+[[fixtures]]
+verb = "character"
+name = "Saluter"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 449, x = 16600.0, y = 14300.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "general"
+entry = 466
+offset = 4.0
+
+# Refusal: the script does not listen for a flex, so no line follows.
+[[steps]]
+id = "flex_ignored"
+send = { opcode = "CMSG_TEXT_EMOTE", text_emote = 41, emote_num = 0, target = { fixture = "general" } }
+[steps.checkpoint]
+window_ms = 2000
+broadcasts = [{ opcode = 259, stream = "emote" }, { opcode = 261, stream = "emote" }]
+expect = [
+  { opcode = 261, path = ["text_emote"], value = { type = "unsigned", value = 41 }, count = 1 },
+]
+
+# A wave starts the script: the creature says its line (CHAT_MSG_MONSTER_SAY).
+[[steps]]
+id = "wave"
+send = { opcode = "CMSG_TEXT_EMOTE", text_emote = 101, emote_num = 0, target = { fixture = "general" } }
+[steps.checkpoint]
+window_ms = 2000
+broadcasts = [
+  { opcode = 259, stream = "emote" },
+  { opcode = 261, stream = "emote" },
+  { opcode = 150, stream = "say" },
+]
+expect = [
+  { opcode = 261, path = ["text_emote"], value = { type = "unsigned", value = 101 }, count = 1 },
+  { opcode = 150, path = ["kind"], value = { type = "unsigned", value = 11 }, count = 1 },
+]
+
+[[rules.data_fields]]
+name = "creature_say_name"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 150
+path = ["name"]
+
+[[rules.data_fields]]
+name = "creature_say_text"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 150
+path = ["text"]
