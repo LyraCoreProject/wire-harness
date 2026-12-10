@@ -1,0 +1,85 @@
+# vmangos discards these requests on receipt and sends nothing (docs/scenarios.md, "Silent
+# checkpoints"). Reply 81 is the barrier's SMSG_NAME_QUERY_RESPONSE, not a reply to the request.
+# No build-5875 layout source was found. Each non-empty body is a plausible argument a handler
+# would take, so a server that acts on the request for an ordinary Account differs. Entry 6 is a
+# creature, entry 2843 a gameobject, u32 1 a mode; a fixed body cannot name a live GUID.
+schema_version = 3
+id = "creature_controls"
+behavior = "creature_controls"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Each silent scenario has its own point, 500 yd above open sea and at least 100 yd from any other
+# scenario point, so no creature or other scenario fixture is in view.
+[[fixtures]]
+verb = "character"
+name = "Conformant"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 15900.0, y = 15400.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "createmonster"
+send = { opcode = "unhandled", name = "CMSG_CREATEMONSTER", body = [6, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "destroymonster"
+send = { opcode = "unhandled", name = "CMSG_DESTROYMONSTER", body = [1, 0, 0, 0, 0, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "creategameobject"
+send = { opcode = "unhandled", name = "CMSG_CREATEGAMEOBJECT", body = [27, 11, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "makemonsterattackguid"
+send = { opcode = "unhandled", name = "CMSG_MAKEMONSTERATTACKGUID", body = [1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "forceaction"
+send = { opcode = "unhandled", name = "CMSG_FORCEACTION", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "forceactiononother"
+send = { opcode = "unhandled", name = "CMSG_FORCEACTIONONOTHER", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "forceactionshow"
+send = { opcode = "unhandled", name = "CMSG_FORCEACTIONSHOW", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "beastmaster"
+send = { opcode = "unhandled", name = "CMSG_BEASTMASTER", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "godmode"
+send = { opcode = "unhandled", name = "CMSG_GODMODE", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "debug_aistate"
+send = { opcode = "unhandled", name = "CMSG_DEBUG_AISTATE", body = [1, 0, 0, 0, 0, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "gm_summonmob"
+send = { opcode = "unhandled", name = "CMSG_GM_SUMMONMOB", body = [6, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "player_ai_cheat"
+send = { opcode = "unhandled", name = "CMSG_PLAYER_AI_CHEAT", body = [1, 0, 0, 0] }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
