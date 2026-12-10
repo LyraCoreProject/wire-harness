@@ -332,6 +332,14 @@ use catches a late update from a Refusal. `gameobject_interaction` opens an Iron
 away, refuses a gate 5.25 yards away and a second use of the open gate, which has no auto-close
 time, then opens a third gate as that barrier. The offsets pin reach to [4.75, 5.25) yards.
 
+### Inventory, action and query requests
+
+Item requests name bag and slot bytes (the backpack is bag 255). A level 1 starting Character holds
+the first granted `item` fixture in slot 25 or later, after its own starting items. `CMSG_USE_ITEM`
+sends an empty target mask. The stand state, action button, ammunition, display toggle, page text
+and entry queries are typed too. `CMSG_SET_ACTION_BUTTON` and a refused
+`CMSG_ITEM_NAME_QUERY` have no reply, so their checkpoints may declare nothing.
+
 ## Opening and checkpoints
 
 `[opening].window_ms` is 1 through 30,000 ms. The adapter retains frames from final player login
@@ -378,6 +386,7 @@ use this form, so it still needs a typed packet. The `unhandled` form requires `
 | `unhandled` | Discarded before it reaches a queue. |
 | `CMSG_GOSSIP_HELLO` | Queued for the map thread ([`Opcodes.cpp:464`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L464)), as the barrier is. |
 | `CMSG_GOSSIP_SELECT_OPTION` | The same queue ([`Opcodes.cpp:465`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L465)). |
+| `CMSG_STANDSTATECHANGE` | The same queue ([`Opcodes.cpp:338`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L338)). A refused state returns before it changes anything. |
 
 `CMSG_NPC_TEXT_QUERY` is queued for the database query thread
 ([`Opcodes.cpp:468`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L468)), so it cannot be silent. Add a
