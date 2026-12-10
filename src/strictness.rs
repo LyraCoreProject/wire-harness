@@ -943,19 +943,19 @@ fn replacements(value: &Field, known: &[u64]) -> Vec<(&'static str, Field)> {
                 )
             })
             .collect(),
-        Field::WallClockMs(value) => unsigned(*value)
-            .into_iter()
-            .map(|(name, value)| {
-                (
-                    name,
-                    if let Field::Unsigned(value) = value {
-                        Field::WallClockMs(value)
-                    } else {
-                        unreachable!()
-                    },
-                )
-            })
-            .collect(),
+        // A wall clock is compared only with its own recording time, within a tolerance of
+        // seconds, so a one-millisecond change can never be detected. Move it by a day instead.
+        Field::WallClockMs(value) => {
+            const DAY_MS: u64 = 86_400_000;
+            let mut result = vec![("zero", Field::WallClockMs(0))];
+            if let Some(next) = value.checked_add(DAY_MS) {
+                result.push(("plus_one_day", Field::WallClockMs(next)));
+            }
+            if let Some(next) = value.checked_sub(DAY_MS) {
+                result.push(("minus_one_day", Field::WallClockMs(next)));
+            }
+            result
+        }
         Field::Guid(value) => {
             let mut result = vec![("unknown_subject", Field::Guid(u64::MAX))];
             if let Some(other) = known.iter().find(|known| **known != *value) {
