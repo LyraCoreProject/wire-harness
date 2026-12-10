@@ -37,6 +37,31 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/corpse_loot.json"),
     },
     Entry {
+        id: "faction_debug_controls",
+        scenario: include_str!("../scenarios/faction_debug_controls.toml"),
+        trace: include_str!("../traces/faction_debug_controls.json"),
+    },
+    Entry {
+        id: "legacy_macro_request",
+        scenario: include_str!("../scenarios/legacy_macro_request.toml"),
+        trace: include_str!("../traces/legacy_macro_request.json"),
+    },
+    Entry {
+        id: "lottery_requests",
+        scenario: include_str!("../scenarios/lottery_requests.toml"),
+        trace: include_str!("../traces/lottery_requests.json"),
+    },
+    Entry {
+        id: "minigame_requests",
+        scenario: include_str!("../scenarios/minigame_requests.toml"),
+        trace: include_str!("../traces/minigame_requests.json"),
+    },
+    Entry {
+        id: "pet_debug_controls",
+        scenario: include_str!("../scenarios/pet_debug_controls.toml"),
+        trace: include_str!("../traces/pet_debug_controls.json"),
+    },
+    Entry {
         id: "quest_log",
         scenario: include_str!("../scenarios/quest_log.toml"),
         trace: include_str!("../traces/quest_log.json"),
@@ -60,6 +85,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "taxi_single_hop__reconnect",
         scenario: include_str!("../scenarios/generated/taxi_single_hop__reconnect.toml"),
         trace: include_str!("../traces/taxi_single_hop__reconnect.json"),
+    },
+    Entry {
+        id: "time_controls",
+        scenario: include_str!("../scenarios/time_controls.toml"),
+        trace: include_str!("../traces/time_controls.json"),
     },
     Entry {
         id: "trainer_offers",
