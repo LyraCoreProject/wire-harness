@@ -4,13 +4,15 @@ use std::process::{Command, Stdio};
 use anyhow::{ensure, Context, Result};
 use wire_client::cli::Invocation;
 use wire_client::runner::{FixtureAdapter, PreparedClient};
-use wire_client::scenario::FixtureVerb;
+use wire_client::scenario::{EventState, FixtureVerb};
 
 pub struct Adapter {
     invocation: Invocation,
     endpoint: String,
     token: String,
     shard: String,
+    /// Game Events the fixtures hold, to hand back to their calendar.
+    events: Vec<u32>,
 }
 
 impl Adapter {
@@ -45,6 +47,7 @@ impl Adapter {
             endpoint,
             token,
             shard,
+            events: Vec::new(),
         })
     }
 
@@ -93,6 +96,13 @@ fn reducer_calls(guid: u64, fixtures: &[FixtureVerb]) -> Vec<(&'static str, serd
                     json!([guid, at.map, at.x, at.y, at.z, at.orientation]),
                 ),
             ],
+            FixtureVerb::GameEvent { event, state } => {
+                let reducer = match state {
+                    EventState::Start => "debug_event_start",
+                    EventState::Stop => "debug_event_stop",
+                };
+                vec![(reducer, json!([event]))]
+            }
             FixtureVerb::Item { entry, count, .. } => {
                 vec![("debug_grant_item", json!([guid, entry, count]))]
             }
@@ -141,6 +151,9 @@ impl FixtureAdapter for Adapter {
             for (reducer, args) in reducer_calls(guid, std::slice::from_ref(verb)) {
                 self.call(reducer, args)?;
             }
+            if let FixtureVerb::GameEvent { event, .. } = verb {
+                self.events.push(*event);
+            }
         }
         drop(client);
         let mut client = super::connect(&self.invocation)?;
@@ -178,6 +191,21 @@ impl FixtureAdapter for Adapter {
     fn reconnect(&mut self, fixture: &FixtureVerb) -> Result<PreparedClient> {
         super::reconnect_existing(&self.invocation, fixture)
     }
+
+    fn cleanup(&mut self) -> Result<()> {
+        while let Some(event) = self.events.pop() {
+            self.call("debug_event_clear", serde_json::json!([event]))?;
+        }
+        Ok(())
+    }
+}
+
+impl Drop for Adapter {
+    fn drop(&mut self) {
+        if let Err(error) = self.cleanup() {
+            eprintln!("LyraCore fixture cleanup failed: {error}");
+        }
+    }
 }
 
 #[cfg(test)]
@@ -213,6 +241,27 @@ mod tests {
                 "debug_spawn_corpse_at_feet",
                 serde_json::json!([17, 3569, 2.0])
             )]
+        );
+    }
+
+    #[test]
+    fn game_event_fixtures_hold_the_event_through_the_debug_reducers() {
+        let fixtures = [
+            FixtureVerb::GameEvent {
+                event: 10,
+                state: EventState::Start,
+            },
+            FixtureVerb::GameEvent {
+                event: 12,
+                state: EventState::Stop,
+            },
+        ];
+        assert_eq!(
+            reducer_calls(17, &fixtures),
+            vec![
+                ("debug_event_start", serde_json::json!([10])),
+                ("debug_event_stop", serde_json::json!([12])),
+            ]
         );
     }
 

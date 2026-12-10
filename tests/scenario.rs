@@ -437,6 +437,20 @@ fn multiple_fixtures_require_unique_bindings_and_valid_arguments() {
 }
 
 #[test]
+fn game_event_fixtures_require_one_valid_event_each() {
+    use wire_client::scenario::{EventState, FixtureVerb};
+    let scenario = Scenario::parse(include_str!("../scenarios/game_events.toml")).unwrap();
+    for event in [0, 10, 65536] {
+        let mut invalid = scenario.clone();
+        invalid.fixtures.push(FixtureVerb::GameEvent {
+            event,
+            state: EventState::Stop,
+        });
+        assert!(invalid.validate().is_err());
+    }
+}
+
+#[test]
 fn landing_acknowledges_only_the_passengers_full_guid_and_counter() {
     let mut scenario = Scenario::parse(SCENARIO).unwrap();
     scenario.steps.truncate(1);
