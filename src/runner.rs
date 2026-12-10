@@ -137,12 +137,14 @@ pub fn run_on(scenario: &Scenario, transport: &mut impl Transport) -> Result<Vec
     }
     let fixtures = transport.fixture_guids();
     for step in &scenario.steps {
-        let (opcode, body) = step
-            .send
-            .as_ref()
-            .context("step needs a packet")?
-            .encode(transport.character_guid(), &fixtures)?;
+        let send = step.send.as_ref().context("step needs a packet")?;
+        let (opcode, mut body) = send.encode(transport.character_guid(), &fixtures)?;
         let sent_at = transport.now();
+        send.finish(
+            &mut body,
+            sent_at.as_millis() as u32,
+            pending_run_speed(&observations, None, transport.character_guid()),
+        )?;
         transport.send(opcode, &body)?;
         if step.checkpoint.silent {
             let (opcode, body) = ClientPacket::silence_barrier(transport.character_guid());
@@ -294,7 +296,12 @@ pub fn run_multi_on(
             if let Some(flag) = duel_flag(&observations, actor) {
                 fixtures.insert(DUEL_FLAG.into(), flag);
             }
-            let (opcode, body) = send.encode_with(guid, &fixtures, &characters)?;
+            let (opcode, mut body) = send.encode_with(guid, &fixtures, &characters)?;
+            send.finish(
+                &mut body,
+                started.as_millis() as u32,
+                pending_run_speed(&observations, Some(actor), guid),
+            )?;
             transport.send(actor, opcode, &body)?;
         } else if let Some(action) = &step.action {
             match action {
@@ -453,6 +460,29 @@ fn reply_handles(observations: &[Observation], guid: u64, handles: &mut BTreeMap
             }
         }
     }
+}
+
+/// The counter and speed of the last run speed change `character` was told to apply to itself.
+fn pending_run_speed(
+    observations: &[Observation],
+    character: Option<&str>,
+    guid: u64,
+) -> Option<(u32, f32)> {
+    observations.iter().rev().find_map(|observation| {
+        let fields = &observation.packet.fields;
+        if observation.packet.opcode != 0x00e2
+            || observation.character.as_deref() != character
+            || fields.get("guid") != Some(&Field::Guid(guid))
+        {
+            return None;
+        }
+        let (Some(Field::Unsigned(counter)), Some(Field::Float(speed))) =
+            (fields.get("counter"), fields.get("speed"))
+        else {
+            return None;
+        };
+        Some((u32::try_from(*counter).ok()?, *speed as f32))
+    })
 }
 
 fn take_step_opening(

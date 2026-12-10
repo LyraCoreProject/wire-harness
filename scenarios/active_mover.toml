@@ -1,0 +1,164 @@
+# The Characters stand 500 yd above open sea, at a point no other scenario uses.
+# The Reference Server drops movement until the client selects its mover. Releasing the mover
+# relays a stop and drops movement again. Selecting a unit that is not the mover is refused and
+# keeps the Character as the mover, which the last heartbeat shows.
+schema_version = 4
+id = "active_mover"
+behavior = "active_mover"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "Each recipient's own login and object updates are outside this check."
+all_characters = true
+creates_only = true
+packets = []
+
+[[rules.clocks]]
+name = "heartbeat_clock"
+reason = "The relayed movement timestamp is the Reference Server's monotonic clock."
+opcode = 238
+path = ["timestamp"]
+tolerance_ms = 100
+
+[[rules.clocks]]
+name = "release_stop_clock"
+reason = "The relayed movement timestamp is the Reference Server's monotonic clock. Clock consistency is unchecked: single sample."
+opcode = 183
+path = ["timestamp"]
+tolerance_ms = 100
+
+[[characters]]
+id = "mover"
+fixtures = [{ verb = "character", name = "Moverer", race = "human", class = "warrior", level = 1, at = { map = 1, x = 14600.0, y = 14500.0, z = 500.0, orientation = 0.0 } }]
+
+[[characters]]
+id = "watcher"
+fixtures = [{ verb = "character", name = "Moverwatch", race = "human", class = "warrior", level = 1, at = { map = 1, x = 14604.0, y = 14500.0, z = 500.0, orientation = 0.0 } }]
+
+[[steps]]
+id = "unselected"
+character = "mover"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = 14600.0, y = 14500.5, z = 500.0, orientation = 0.0 } }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "mover"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "select"
+character = "mover"
+send = { opcode = "CMSG_SET_ACTIVE_MOVER", target = "character" }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "mover"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "before"
+character = "mover"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = 14600.0, y = 14501.0, z = 500.0, orientation = 0.0 } }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "mover"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 238, stream = "movement" }, { opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 238, path = ["position", "y"], value = { type = "float", value = 14501.0 }, count = 1 },
+]
+
+[[steps]]
+id = "release"
+character = "mover"
+send = { opcode = "CMSG_MOVE_NOT_ACTIVE_MOVER", target = "character", movement = { x = 14600.0, y = 14502.0, z = 500.0, orientation = 0.0 } }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "mover"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 183, stream = "movement" }, { opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 183, path = ["position", "y"], value = { type = "float", value = 14502.0 }, count = 1 },
+]
+
+[[steps]]
+id = "dropped"
+character = "mover"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = 14600.0, y = 14503.0, z = 500.0, orientation = 0.0 } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "mover"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "select_other"
+character = "mover"
+send = { opcode = "CMSG_SET_ACTIVE_MOVER", target = { named_character = "watcher" } }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "mover"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "after"
+character = "mover"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = 14600.0, y = 14504.0, z = 500.0, orientation = 0.0 } }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "mover"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 238, stream = "movement" }, { opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 238, path = ["position", "y"], value = { type = "float", value = 14504.0 }, count = 1 },
+]

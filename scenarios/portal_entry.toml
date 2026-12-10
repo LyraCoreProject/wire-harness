@@ -1,0 +1,75 @@
+# Ragefire Chasm's entrance in Orgrimmar requires level 8. The level 5 Character is refused with
+# the portal's message; the level 10 Character is transferred.
+schema_version = 4
+id = "portal_entry"
+behavior = "portal_entry"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "Each recipient's own login and object updates are outside this check."
+all_characters = true
+creates_only = true
+packets = []
+
+[[characters]]
+id = "short"
+fixtures = [{ verb = "character", name = "Portalshort", race = "orc", class = "warrior", level = 5, at = { map = 1, x = 1818.4, y = -4427.26, z = -10.4478, orientation = 0.0 } }]
+
+[[characters]]
+id = "ready"
+fixtures = [{ verb = "character", name = "Portalready", race = "orc", class = "warrior", level = 10, at = { map = 1, x = 1818.4, y = -4425.26, z = -10.4478, orientation = 0.0 } }]
+
+[[steps]]
+id = "below_level"
+character = "short"
+send = { opcode = "CMSG_AREATRIGGER", trigger_id = 2230 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "short"
+replies = [696]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "ready"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "enter"
+character = "ready"
+send = { opcode = "CMSG_AREATRIGGER", trigger_id = 2230 }
+
+[steps.checkpoint]
+window_ms = 3000
+
+[[steps.checkpoint.characters]]
+character = "short"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }]
+
+[[steps.checkpoint.characters]]
+character = "ready"
+replies = [334, 63, 62, 811]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[rules.unexpected_packets]]
+name = "ambient_creature_movement_below_level"
+reason = "Nearby creature movement varies between recordings."
+checkpoint = "below_level"
+opcode = 221
+subject_guid_high = 61744
+
+[[rules.unexpected_packets]]
+name = "ambient_creature_movement_enter"
+reason = "Nearby creature movement varies between recordings."
+checkpoint = "enter"
+opcode = 221
+subject_guid_high = 61744
