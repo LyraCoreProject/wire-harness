@@ -289,6 +289,47 @@ state update. An empty quest-log checkpoint compares the absence of updates. A q
 assert its fieldless gossip-close reply when the giver has no relation to the requested quest. vmangos sends a Character VALUES update, without `SMSG_BUY_BANK_SLOT_RESULT`,
 when it sells a bank bag slot. It sends that result opcode for refusals.
 
+### Silent checkpoints
+
+A request that the server must ignore uses the `unhandled` form and a silent checkpoint:
+
+```toml
+[[steps]]
+id = "macro"
+send = { opcode = "unhandled", name = "CMSG_PLAYER_MACRO_OBSOLETE" }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+```
+
+`name` must be one of the 159 build-5875 client requests in `src/unhandled_requests.rs`. These
+are the requests the pinned vmangos dispatch table marks unhandled or invalid. `body` is an
+optional fixed byte array of at most 64 bytes; it defaults to empty. A handled request cannot
+use this form, so it still needs a typed packet. The `unhandled` form requires `silent = true`,
+and `silent = true` accepts only that form. Silent checkpoints are schema 3 only.
+
+After sending the request, the runner sends a `CMSG_NAME_QUERY` for the acting Character. The
+checkpoint must declare exactly `replies = [81]`, the barrier's `SMSG_NAME_QUERY_RESPONSE`, and no
+broadcasts. No unexpected-packet rule may name it. Any other packet in the window, before or after
+the barrier reply, is an `unexpected_packet` difference. A missing barrier reply is a
+`checkpoint_replies` difference.
+
+The barrier is ordered at the pinned vmangos commit. A Ping would not work as a barrier:
+
+- [`WorldSocket.cpp:126-129, 146-148`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/WorldSocket.cpp#L126-L148)
+  reads the next packet only after the current one is handled.
+- [`WorldSocket.cpp:167`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/WorldSocket.cpp#L167) answers `CMSG_PING` on the socket
+  without queueing it, so a Ping can overtake queued requests.
+- [`WorldSession.cpp:344-356`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/WorldSession.cpp#L344-L356) discards a request
+  with no handler before it reads the body or queues the request.
+- [`Opcodes.cpp:161`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Protocol/Opcodes.cpp#L161) queues `CMSG_NAME_QUERY` for the map
+  thread.
+- [`QueryHandler.cpp:97-105`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Handlers/QueryHandler.cpp#L97-L105) answers it at once for an
+  online Character.
+
+The request is therefore gone before the barrier is read. A reply to it would precede the barrier
+reply. vmangos keeps a separate receive queue for each processing type
+([`WorldSession.cpp:331`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/WorldSession.cpp#L331)). A handled request on another queue
+has no ordering with this barrier, which is why only the `unhandled` form accepts it.
+
 Every received opcode is recorded. Undeclared packets normally retain no body and become `unexpected_packet`
 differences unless a named scenario rule excuses them. Undecodable declared packets become
 `packet_decode` differences. Compressed object updates decode to the same opcode and fields as

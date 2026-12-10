@@ -160,6 +160,14 @@ pub enum ClientPacket {
     Ping { sequence: u32, latency_ms: u32 },
     #[serde(rename = "CMSG_NAME_QUERY")]
     NameQuery { target: Target },
+    /// A build-5875 request that the Reference Server discards on receipt, sent by name with a
+    /// fixed body. Only a `silent` checkpoint accepts it.
+    #[serde(rename = "unhandled")]
+    Unhandled {
+        name: String,
+        #[serde(default)]
+        body: Vec<u8>,
+    },
     #[serde(rename = "CMSG_TAXINODE_STATUS_QUERY")]
     TaxiNodeStatusQuery { target: Target },
     #[serde(rename = "CMSG_TAXIQUERYAVAILABLENODES")]
@@ -245,6 +253,10 @@ pub struct Checkpoint {
     #[serde(default)]
     pub expect: Vec<Expectation>,
     pub window_ms: u64,
+    /// The request has no reply: the runner follows it with a `CMSG_NAME_QUERY` barrier for the
+    /// Character, whose reply must be the only packet in the checkpoint.
+    #[serde(default)]
+    pub silent: bool,
     #[serde(default)]
     pub replies: Vec<u16>,
     #[serde(default)]
@@ -453,8 +465,19 @@ impl Scenario {
                 );
             }
             send.validate_items(&self.fixtures)?;
+            send.validate_unhandled()?;
+            ensure!(
+                checkpoint.silent == matches!(send, ClientPacket::Unhandled { .. }),
+                "a silent checkpoint needs an unhandled request, and an unhandled request needs a silent checkpoint"
+            );
             let expected = send.reply_opcode();
-            if let Some(expected) = expected {
+            if checkpoint.silent {
+                ensure!(
+                    checkpoint.replies == [SILENCE_BARRIER_REPLY]
+                        && checkpoint.broadcasts.is_empty(),
+                    "a silent checkpoint declares only the barrier reply"
+                );
+            } else if let Some(expected) = expected {
                 ensure!(
                     checkpoint.replies.contains(&expected),
                     "checkpoint omits its request's reply opcode"
@@ -503,6 +526,10 @@ impl Scenario {
             ensure!(
                 step.checkpoint.stream(&step.id, rule.opcode) == Stream::Unexpected,
                 "unexpected packet rule cannot excuse a declared reply or broadcast"
+            );
+            ensure!(
+                !step.checkpoint.silent,
+                "a silent checkpoint excuses no packet"
             );
         }
         Ok(())
@@ -670,7 +697,8 @@ impl Scenario {
             ensure!(
                 step.checkpoint.replies.is_empty()
                     && step.checkpoint.broadcasts.is_empty()
-                    && step.checkpoint.expect.is_empty(),
+                    && step.checkpoint.expect.is_empty()
+                    && !step.checkpoint.silent,
                 "schema 4 uses per-Character checkpoints"
             );
             ensure!(
@@ -724,6 +752,10 @@ impl Scenario {
                 }
             }
             if let Some(send) = &step.send {
+                ensure!(
+                    !matches!(send, ClientPacket::Unhandled { .. }),
+                    "an unhandled request needs a schema 3 silent checkpoint"
+                );
                 if let Some(Target::NamedCharacter(id)) = send.target() {
                     ensure!(ids.contains(id), "request names an unknown Character");
                 }
@@ -1017,7 +1049,26 @@ fn validate_fixtures(fixtures: &[FixtureVerb]) -> Result<(BTreeSet<String>, BTre
     Ok((fixture_ids, nodes))
 }
 
+/// `SMSG_NAME_QUERY_RESPONSE`, the reply to the silence barrier.
+pub const SILENCE_BARRIER_REPLY: u16 = 0x0051;
+
 impl ClientPacket {
+    /// The barrier that follows a silent request: a name query for the acting Character.
+    pub fn silence_barrier(character_guid: u64) -> (u32, Vec<u8>) {
+        (0x0050, character_guid.to_le_bytes().to_vec())
+    }
+
+    fn validate_unhandled(&self) -> Result<()> {
+        if let Self::Unhandled { name, body } = self {
+            ensure!(
+                crate::unhandled_requests::opcode(name).is_some(),
+                "unhandled request names no build-5875 request the Reference Server discards"
+            );
+            ensure!(body.len() <= 64, "unhandled request body exceeds 64 bytes");
+        }
+        Ok(())
+    }
+
     fn validate_items(&self, fixtures: &[FixtureVerb]) -> Result<()> {
         if let Self::SellItem { item, .. } = self {
             ensure!(
@@ -1036,6 +1087,7 @@ impl ClientPacket {
             Self::AttackStop => Some(0x0144),
             Self::Ping { .. } => Some(0x01dd),
             Self::NameQuery { .. } => Some(0x0051),
+            Self::Unhandled { .. } => None,
             Self::TaxiNodeStatusQuery { .. } => Some(0x01ab),
             Self::TaxiQueryAvailableNodes { .. } => Some(0x01a9),
             Self::ActivateTaxi { .. } => Some(0x01ae),
@@ -1064,6 +1116,7 @@ impl ClientPacket {
         match self {
             Self::AttackStop
             | Self::Ping { .. }
+            | Self::Unhandled { .. }
             | Self::QuestQuery { .. }
             | Self::QuestLogSwap { .. }
             | Self::QuestLogRemove { .. }
@@ -1128,6 +1181,12 @@ impl ClientPacket {
                 (0x01dc, body)
             }
             Self::NameQuery { .. } => (0x0050, guid.to_le_bytes().to_vec()),
+            Self::Unhandled { name, body } => (
+                u32::from(
+                    crate::unhandled_requests::opcode(name).context("unknown unhandled request")?,
+                ),
+                body.clone(),
+            ),
             Self::TaxiNodeStatusQuery { .. } => (0x01aa, guid.to_le_bytes().to_vec()),
             Self::TaxiQueryAvailableNodes { .. } => (0x01ac, guid.to_le_bytes().to_vec()),
             Self::QuestgiverStatus { .. } => (0x0182, guid.to_le_bytes().to_vec()),

@@ -1,0 +1,31 @@
+# vmangos discards these requests on receipt and sends nothing (docs/scenarios.md, "Silent
+# checkpoints"). Each body is empty: the Reference Server never reads it, and no build-5875 layout
+# is documented. Reply 81 is the barrier's SMSG_NAME_QUERY_RESPONSE, not a reply to the request.
+schema_version = 3
+id = "lottery_requests"
+behavior = "lottery_requests"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Conformant"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 16222.1, y = 16252.1, z = 12.5872, orientation = 0.0 }
+
+[[steps]]
+id = "lottery_query"
+send = { opcode = "unhandled", name = "CMSG_LOTTERY_QUERY_OBSOLETE" }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
+
+[[steps]]
+id = "buy_lottery_ticket"
+send = { opcode = "unhandled", name = "CMSG_BUY_LOTTERY_TICKET_OBSOLETE" }
+checkpoint = { window_ms = 1000, silent = true, replies = [81] }
