@@ -14,6 +14,7 @@ pub mod spatial;
 pub mod spell_rolls;
 pub mod strictness;
 pub mod trace;
+pub mod unhandled_requests;
 pub mod values_mask;
 pub mod variants;
 

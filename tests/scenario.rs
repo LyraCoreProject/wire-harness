@@ -107,6 +107,100 @@ fn transport_failure_cannot_be_reported_as_a_quiet_checkpoint() {
     assert_eq!(error.to_string(), "connection closed");
 }
 
+const SILENT: &str = include_str!("../scenarios/legacy_macro_request.toml");
+
+fn name_reply() -> Option<(u16, Vec<u8>)> {
+    Some((
+        0x0051,
+        vec![
+            7, 0, 0, 0, 0, 0, 0, 0, b'A', 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
+        ],
+    ))
+}
+
+fn silent_rules(observed: &[wire_client::scenario::Observation]) -> Vec<String> {
+    check_observations(&Scenario::parse(SILENT).unwrap(), observed)
+        .unwrap()
+        .differences
+        .into_iter()
+        .map(|difference| difference.rule)
+        .collect()
+}
+
+#[test]
+fn silent_checkpoint_sends_the_request_then_the_name_query_barrier() {
+    let scenario = Scenario::parse(SILENT).unwrap();
+    let mut connection = connection();
+    connection.replies = [name_reply(), None].into();
+    let observed = run_on(&scenario, &mut connection).unwrap();
+    assert_eq!(
+        connection.sent,
+        [(0x01e3, vec![]), (0x0050, vec![7, 0, 0, 0, 0, 0, 0, 0])]
+    );
+    assert_eq!(observed[0].stream, Stream::Reply("macro".into()));
+    assert!(silent_rules(&observed).is_empty());
+}
+
+#[test]
+fn silent_checkpoint_fails_on_any_packet_or_a_missing_barrier() {
+    let scenario = Scenario::parse(SILENT).unwrap();
+    for (replies, rule) in [
+        (
+            vec![Some((0x00dd, vec![])), name_reply()],
+            "unexpected_packet",
+        ),
+        (
+            vec![name_reply(), Some((0x00dd, vec![]))],
+            "unexpected_packet",
+        ),
+        (vec![None], "checkpoint_replies"),
+    ] {
+        let mut connection = connection();
+        connection.replies = replies.into();
+        let observed = run_on(&scenario, &mut connection).unwrap();
+        assert!(silent_rules(&observed).iter().any(|found| found == rule));
+    }
+}
+
+#[test]
+fn silent_checkpoints_and_unhandled_requests_refuse_nonsense() {
+    let request = "send = { opcode = \"unhandled\", name = \"CMSG_PLAYER_MACRO_OBSOLETE\" }";
+    let checkpoint = "checkpoint = { window_ms = 1000, silent = true, replies = [81] }";
+    for invalid in [
+        SILENT.replace("CMSG_PLAYER_MACRO_OBSOLETE", "CMSG_NAME_QUERY"),
+        SILENT.replace("CMSG_PLAYER_MACRO_OBSOLETE", "CMSG_PING"),
+        SILENT.replace(
+            "CMSG_PLAYER_MACRO_OBSOLETE\" }",
+            &format!("CMSG_PLAYER_MACRO_OBSOLETE\", body = {:?} }}", [0u8; 65]),
+        ),
+        SILENT.replace("CMSG_PLAYER_MACRO_OBSOLETE\" }", "CMSG_PLAYER_MACRO_OBSOLETE\", body = [256] }"),
+        SILENT.replace("silent = true, ", ""),
+        SILENT.replace("silent = true", "silent = false"),
+        SILENT.replace("replies = [81]", "replies = []"),
+        SILENT.replace("replies = [81]", "replies = [81, 81]"),
+        SILENT.replace("replies = [81]", "replies = [81], broadcasts = [{ opcode = 169, stream = \"values\" }]"),
+        SILENT.replace(request, "send = { opcode = \"CMSG_NAME_QUERY\", target = \"character\" }"),
+        format!("{SILENT}\n[[rules.unexpected_packets]]\nname = \"ambient\"\nreason = \"none\"\ncheckpoint = \"macro\"\nopcode = 221\n"),
+        SCENARIO.replace("checkpoint = { window_ms = 250, replies = [81] }", checkpoint),
+    ] {
+        assert!(Scenario::parse(&invalid).is_err(), "{invalid}");
+    }
+    let body = SILENT.replace(
+        "CMSG_PLAYER_MACRO_OBSOLETE\" }",
+        &format!("CMSG_PLAYER_MACRO_OBSOLETE\", body = {:?} }}", [1u8; 64]),
+    );
+    let scenario = Scenario::parse(&body).unwrap();
+    assert_eq!(
+        scenario.steps[0]
+            .send
+            .as_ref()
+            .unwrap()
+            .encode(7, &Default::default())
+            .unwrap(),
+        (0x01e3, vec![1; 64])
+    );
+}
+
 #[test]
 fn broadcast_capture_does_not_change_reply_order() {
     let scenario = SCENARIO.replacen(
