@@ -1741,12 +1741,60 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             fields.insert("guid".into(), body.packed_guid()?);
             fields.extend(body.movement_info()?.1);
         }
+        // Forced root, unroot, water walking and land walking name the mover and a counter.
+        0x00de | 0x00df | 0x00e8 | 0x00ea => {
+            fields.insert("guid".into(), body.packed_guid()?);
+            fields.insert("counter".into(), Field::Unsigned(body.u32()?.into()));
+        }
+        0x018f => {
+            fields.insert("reason".into(), Field::Unsigned(body.u32()?.into()));
+        }
+        0x0198 => {
+            fields.insert("entry".into(), Field::Unsigned(body.u32()?.into()));
+        }
+        0x019a => {
+            for name in ["entry", "count"] {
+                fields.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+            }
+        }
+        0x01fc => {
+            fields.insert(
+                "guid".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+            fields.insert("kind".into(), Field::Unsigned(body.u8()?.into()));
+            for name in ["damage", "absorb"] {
+                fields.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+            }
+            fields.insert("resist".into(), body.i32()?);
+        }
+        0x0216 => {
+            let found = body.u8()?;
+            ensure!(found <= 1, "invalid corpse query result");
+            fields.insert("found".into(), Field::Unsigned(found.into()));
+            if found != 0 {
+                fields.insert("map".into(), body.i32()?);
+                fields.insert("position".into(), body.vector()?);
+                fields.insert("corpse_map".into(), Field::Unsigned(body.u32()?.into()));
+            }
+        }
+        0x0269 => {
+            fields.insert("delay".into(), Field::Unsigned(body.u32()?.into()));
+        }
+        0x0276 => {
+            fields.insert(
+                "guid".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+            fields.insert("message".into(), Field::Unsigned(body.u8()?.into()));
+        }
+        0x02bd => (),
         0x00cd => {
             fields.insert("guid".into(), body.packed_guid()?);
             fields.extend(body.movement_info()?.1);
             fields.insert("speed".into(), body.float()?);
         }
-        0x00e2 => {
+        0x00e2 | 0x00e6 => {
             fields.insert("guid".into(), body.packed_guid()?);
             fields.insert("counter".into(), Field::Unsigned(body.u32()?.into()));
             fields.insert("speed".into(), body.float()?);

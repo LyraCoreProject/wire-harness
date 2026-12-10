@@ -426,12 +426,18 @@ exception for them. Any other object update in a quiet window is still a differe
 Movement, area trigger and reset requests leave their sender without a reply, so their steps may
 declare none. A `movement` table gives `x`, `y`, `z`, `orientation` and an optional `transport`
 (`guid` and its own offset); the runner fills in the client time. `MSG_MOVE_HEARTBEAT`,
-`CMSG_MOVE_NOT_ACTIVE_MOVER` (`target` is the old mover) and `CMSG_FORCE_RUN_SPEED_CHANGE_ACK` take
-one. The acknowledgement echoes the counter and speed of the actor's last
-`SMSG_FORCE_RUN_SPEED_CHANGE`. The others are `CMSG_SET_ACTIVE_MOVER` (`target`),
+`MSG_MOVE_FALL_LAND`, `CMSG_MOVE_NOT_ACTIVE_MOVER` (`target` is the old mover) and
+`CMSG_FORCE_RUN_SPEED_CHANGE_ACK` take one. The acknowledgement echoes the counter and speed of the
+actor's last `SMSG_FORCE_RUN_SPEED_CHANGE`. The others are `CMSG_SET_ACTIVE_MOVER` (`target`),
 `CMSG_MOUNTSPECIAL_ANIM` and `CMSG_RESET_INSTANCES`; `CMSG_AREATRIGGER` is above, and an area
 trigger step that declares no packet keeps the empty-checkpoint limits. A `reconnect` after a map
 transfer finishes it: the Reference Server completes a pending transfer at logout.
+
+`falling = true` sets the falling flag and `fall_time` is how long the mover has fallen: vmangos
+measures a fall from the highest falling position to the `MSG_MOVE_FALL_LAND` one, and ignores both
+before `CMSG_SET_ACTIVE_MOVER`. A schema 3 `acknowledge_movement` table is where the Character
+stands while the runner answers each forced run speed, swim speed, root and water walking change, as
+a client does; unanswered, vmangos applies the change itself and sends more packets.
 
 ### PvP and battleground requests
 

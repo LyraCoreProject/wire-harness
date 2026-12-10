@@ -1,0 +1,153 @@
+# A Character stands on the Wetlands graveyard (489), falls 80 yards onto it and dies, releases to
+# the same graveyard, asks where the corpse is, is ignored when reclaiming it at once, and
+# reclaims it after the delay.
+schema_version = 3
+id = "death_and_resurrection"
+behavior = "death_and_resurrection"
+# The client acknowledges its speed, root and water walking changes from where the fall ends.
+acknowledge_movement = { x = -3347.72, y = -856.71, z = 1.06, orientation = 0.0 }
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "character_death_and_resurrection"
+reason = "Compare every Character field and movement mode through death; the corpse object, spirit healer and nearby creatures are separate objects."
+exclude_transports = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Gravefaller"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 0, x = -3347.72, y = -856.71, z = 1.06, orientation = 0.0 }
+
+[[steps]]
+id = "select"
+send = { opcode = "CMSG_SET_ACTIVE_MOVER", target = "character" }
+[steps.checkpoint]
+window_ms = 500
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+
+[[steps]]
+id = "fall_start"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = -3347.72, y = -856.71, z = 81.06, orientation = 0.0, falling = true } }
+[steps.checkpoint]
+window_ms = 500
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+
+[[steps]]
+id = "fall_land"
+send = { opcode = "MSG_MOVE_FALL_LAND", movement = { x = -3347.72, y = -856.71, z = 1.06, orientation = 0.0, fall_time = 4000 } }
+[steps.checkpoint]
+window_ms = 1500
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }, { opcode = 508, stream = "death" }, { opcode = 617, stream = "death" }, { opcode = 701, stream = "death" }, { opcode = 334, stream = "combat" }, { opcode = 222, stream = "movement_modes" }, { opcode = 223, stream = "movement_modes" }, { opcode = 226, stream = "movement_modes" }, { opcode = 232, stream = "movement_modes" }, { opcode = 234, stream = "movement_modes" }]
+expect = [
+  { opcode = 508, path = ["kind"], value = { type = "unsigned", value = 2 }, count = 1 },
+]
+
+[[steps]]
+id = "release"
+send = { opcode = "CMSG_REPOP_REQUEST" }
+[steps.checkpoint]
+window_ms = 2000
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }, { opcode = 199, stream = "movement" }, { opcode = 306, stream = "spells" }, { opcode = 230, stream = "movement_modes" }, { opcode = 617, stream = "death" }, { opcode = 334, stream = "combat" }, { opcode = 222, stream = "movement_modes" }, { opcode = 223, stream = "movement_modes" }, { opcode = 226, stream = "movement_modes" }, { opcode = 232, stream = "movement_modes" }, { opcode = 234, stream = "movement_modes" }]
+
+[[steps]]
+id = "corpse_query"
+send = { opcode = "MSG_CORPSE_QUERY" }
+[steps.checkpoint]
+window_ms = 500
+replies = [534]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 534, path = ["found"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
+
+[[steps]]
+id = "reclaim_early"
+send = { opcode = "CMSG_RECLAIM_CORPSE", target = "character" }
+[steps.checkpoint]
+window_ms = 31000
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+
+[[steps]]
+id = "reclaim"
+send = { opcode = "CMSG_RECLAIM_CORPSE", target = "character" }
+[steps.checkpoint]
+window_ms = 1000
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }, { opcode = 199, stream = "movement" }, { opcode = 230, stream = "movement_modes" }, { opcode = 170, stream = "entities" }, { opcode = 222, stream = "movement_modes" }, { opcode = 223, stream = "movement_modes" }, { opcode = 226, stream = "movement_modes" }, { opcode = 232, stream = "movement_modes" }, { opcode = 234, stream = "movement_modes" }]
+
+[[rules.unexpected_packets]]
+name = "ambient_movement_select"
+reason = "Nearby creature movement is independent of this Behavior."
+checkpoint = "select"
+opcode = 221
+subject_guid_high = 61744
+
+[[rules.unexpected_packets]]
+name = "ambient_movement_fall_start"
+reason = "Nearby creature movement is independent of this Behavior."
+checkpoint = "fall_start"
+opcode = 221
+subject_guid_high = 61744
+
+[[rules.unexpected_packets]]
+name = "ambient_movement_fall_land"
+reason = "Nearby creature movement is independent of this Behavior."
+checkpoint = "fall_land"
+opcode = 221
+subject_guid_high = 61744
+
+[[rules.unexpected_packets]]
+name = "ambient_movement_release"
+reason = "Nearby creature movement is independent of this Behavior."
+checkpoint = "release"
+opcode = 221
+subject_guid_high = 61744
+
+[[rules.unexpected_packets]]
+name = "ambient_movement_corpse_query"
+reason = "Nearby creature movement is independent of this Behavior."
+checkpoint = "corpse_query"
+opcode = 221
+subject_guid_high = 61744
+
+[[rules.unexpected_packets]]
+name = "ambient_movement_reclaim_early"
+reason = "Nearby creature movement is independent of this Behavior."
+checkpoint = "reclaim_early"
+opcode = 221
+subject_guid_high = 61744
+
+[[rules.unexpected_packets]]
+name = "ambient_movement_reclaim"
+reason = "Nearby creature movement is independent of this Behavior."
+checkpoint = "reclaim"
+opcode = 221
+subject_guid_high = 61744
+
+[[rules.clocks]]
+name = "teleport_clock_origin"
+reason = "Require an unsigned 32-bit timestamp. Process clock origins differ; elapsed-clock consistency is unchecked: single sample."
+opcode = 199
+path = ["timestamp"]
+tolerance_ms = 100
+
+[[rules.identities]]
+name = "teleport_counter"
+reason = "Require an unsigned 32-bit counter, including zero. Counters belong to each connection; identity consistency is unchecked: single sample. The runner echoes the received counter."
+opcode = 199
+path = ["counter"]
