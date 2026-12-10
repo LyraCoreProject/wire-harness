@@ -84,21 +84,30 @@ pub struct FieldRule {
 }
 
 impl FieldRule {
-    pub(crate) fn inventory_high_path(&self) -> Option<Vec<String>> {
+    /// The high word's path when this rule names the low word of an update field that holds a GUID.
+    pub(crate) fn guid_high_path(&self) -> Option<Vec<String>> {
         if self.opcode != 0x00a9
             || self.path.len() != 4
             || self.path[..3] != ["objects", "0", "values"]
         {
             return None;
         }
-        // Build 5875 inventory GUID pairs occupy update fields 486 through 711.
+        // Build 5875: UNIT_FIELD_TARGET is 16, UNIT_FIELD_CHANNEL_OBJECT is 20 and the inventory
+        // GUID pairs occupy update fields 486 through 711.
         let low: u16 = self.path[3].strip_prefix("field_")?.parse().ok()?;
-        if !(486..=710).contains(&low) || low % 2 != 0 {
+        let inventory = (486..=710).contains(&low) && low % 2 == 0;
+        if !inventory && !matches!(low, 16 | 20) {
             return None;
         }
         let mut path = self.path.clone();
         path[3] = format!("field_{}", low + 1);
         Some(path)
+    }
+
+    /// A target or channel object rule. Other object types reuse these field numbers, so it binds
+    /// only a unit's complete GUID and every other value stays exact.
+    fn is_unit_link(&self) -> bool {
+        self.guid_high_path().is_some() && matches!(self.path[3].as_str(), "field_16" | "field_20")
     }
 }
 
@@ -167,6 +176,10 @@ pub struct CharacterScope {
     pub reason: String,
     #[serde(default)]
     pub all_characters: bool,
+    /// Keeps every object's updates, split per field like the Character's, so that how the server
+    /// batches several objects into packets is not compared.
+    #[serde(default)]
+    pub all_objects: bool,
     #[serde(default)]
     pub creates_only: bool,
     #[serde(default)]
@@ -957,9 +970,11 @@ impl Comparator<'_> {
                     .character
                     .as_ref()
                     .map_or(true, |id| location.character.as_ref() == Some(id))
+                && (!rule.is_unit_link()
+                    || matches!((expected, actual), (Field::Guid(_), Field::Guid(_))))
         }) {
             self.used_identities.insert(index);
-            if rule.inventory_high_path().is_some()
+            if rule.guid_high_path().is_some()
                 && matches!((expected, actual), (Field::Guid(_), Field::Guid(_)))
             {
                 self.guid_field(location, expected, actual);
@@ -1201,7 +1216,8 @@ pub(crate) fn scoped_trace(
             .copied()
             .unwrap_or(trace.header.character_guid);
         let in_scope = |guid: u64| {
-            guid == character_guid
+            scope.all_objects
+                || guid == character_guid
                 || (scope.all_characters
                     && trace.header.characters.values().any(|value| *value == guid))
         };
@@ -1284,6 +1300,11 @@ pub(crate) fn scoped_trace(
                                 });
                             }
                         }
+                        // Players, creatures and pets.
+                        let unit = matches!(
+                            fields.get("guid"),
+                            Some(Field::Guid(guid)) if matches!(guid >> 48, 0 | 0xf130 | 0xf140)
+                        );
                         if let Some(Field::Object(values)) = fields.get_mut("values") {
                             for rule in &rules.identities {
                                 if rule
@@ -1293,9 +1314,12 @@ pub(crate) fn scoped_trace(
                                 {
                                     continue;
                                 }
-                                let Some(high_path) = rule.inventory_high_path() else {
+                                let Some(high_path) = rule.guid_high_path() else {
                                     continue;
                                 };
+                                if rule.is_unit_link() && !unit {
+                                    continue;
+                                }
                                 let low = &rule.path[3];
                                 let high = &high_path[3];
                                 if let (Some(Field::Unsigned(lo)), Some(Field::Unsigned(hi))) =
@@ -1997,6 +2021,7 @@ pub(crate) fn compare_with_rules(
         }
     }
     for step in &scenario.steps {
+        let mut further_replies = Vec::new();
         let (id, opcode) = match &step.send {
             Some(ClientPacket::BankerActivate {
                 target: Target::Fixture(id),
@@ -2077,6 +2102,36 @@ pub(crate) fn compare_with_rules(
                 };
                 (id, *opcode)
             }
+            Some(
+                ClientPacket::TrainerList {
+                    target: Target::Fixture(id),
+                }
+                | ClientPacket::TrainerBuySpell {
+                    target: Target::Fixture(id),
+                    ..
+                },
+            ) => {
+                let replies = if let Some(actor) = step.character.as_deref() {
+                    &step
+                        .checkpoint
+                        .for_character(actor)
+                        .context("trainer actor checkpoint")?
+                        .replies
+                } else {
+                    &step.checkpoint.replies
+                };
+                // A trainer that refuses the Character's class answers with gossip, and a refused
+                // purchase adds the failure reply, so one step can hold two of the trainer's replies.
+                let mut bound = replies
+                    .iter()
+                    .copied()
+                    .filter(|opcode| matches!(opcode, 381 | 433 | 435 | 436));
+                let Some(opcode) = bound.next() else {
+                    continue;
+                };
+                further_replies.extend(bound);
+                (id, opcode)
+            }
             Some(ClientPacket::ListInventory {
                 target: Target::Fixture(id),
             }) => (id, 415),
@@ -2129,6 +2184,11 @@ pub(crate) fn compare_with_rules(
             &scenario.fixtures
         };
         let mut bindings = vec![(id, opcode, "guid")];
+        bindings.extend(
+            further_replies
+                .into_iter()
+                .map(|opcode| (id, opcode, "guid")),
+        );
         if let Some(ClientPacket::SellItem { item, .. }) = &step.send {
             if opcode == 417 {
                 bindings.push((item, opcode, "item"));

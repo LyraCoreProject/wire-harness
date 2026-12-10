@@ -290,6 +290,17 @@ impl Analyzer<'_> {
                 self.excuse("stream_interleaving".into(), id);
                 return Ok(());
             }
+            // With every object kept, updates are compared per field, so two updates of different
+            // fields may arrive in either order.
+            if changed.len() == 2 && changed.iter().all(|packet| packet.opcode == 0x00a9) {
+                if let Some(scope) = &self.golden.scenario().rules.character_scope {
+                    if scope.all_objects {
+                        let name = scope.name.clone();
+                        self.excuse(name, id);
+                        return Ok(());
+                    }
+                }
+            }
         }
         self.report
             .unexplained_survivors
@@ -432,7 +443,8 @@ fn scope_intends(golden: &GoldenTrace, packet: &RecordedPacket, change: &Change)
             .as_ref()
             .is_some_and(|id| scope.exclude_self_for.contains(id));
     let in_scope = |guid| {
-        guid == character_guid
+        scope.all_objects
+            || guid == character_guid
             || (scope.all_characters
                 && golden
                     .trace()
@@ -548,7 +560,7 @@ fn candidate_rules(
             }
             for rule in &rules.identities {
                 if rule_character_applies(&rule.character, packet)
-                    && rule.inventory_high_path().as_ref() == Some(&path)
+                    && rule.guid_high_path().as_ref() == Some(&path)
                 {
                     names.push(rule.name.clone());
                 }
@@ -749,6 +761,11 @@ fn rule_intents(golden: &GoldenTrace) -> BTreeMap<String, String> {
                 ),
             );
         }
+        let kept = if scope.all_objects {
+            "; every object is kept and its updates are split per field"
+        } else {
+            ""
+        };
         let subjects = scope
             .packets
             .iter()
@@ -769,7 +786,7 @@ fn rule_intents(golden: &GoldenTrace) -> BTreeMap<String, String> {
         intents.insert(
             scope.name.clone(),
             format!(
-                "opcode 169 object GUIDs and subject paths {{{subjects}}}; outside recorded Character GUIDs; all Characters {}, CREATE only {}, excluded self recipients {:?}",
+                "opcode 169 object GUIDs and subject paths {{{subjects}}}; outside recorded Character GUIDs; all Characters {}, CREATE only {}, excluded self recipients {:?}{kept}",
                 scope.all_characters, scope.creates_only, scope.exclude_self_for
             ),
         );
