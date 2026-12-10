@@ -5,7 +5,8 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::compare::{
-    compare, compare_with_rules, scoped_trace, update_field, EquivalenceRules, PacketTimingRule,
+    compare, compare_with_rules, is_transport, scoped_trace, strip_transports, update_field,
+    EquivalenceRules, PacketTimingRule,
 };
 use crate::scenario::{Scenario, SessionAction, Stream};
 use crate::trace::{GoldenTrace, RecordedField as Field, RecordedPacket, Sha256Digest, Trace};
@@ -442,8 +443,9 @@ fn scope_intends(golden: &GoldenTrace, packet: &RecordedPacket, change: &Change)
             .character
             .as_ref()
             .is_some_and(|id| scope.exclude_self_for.contains(id));
+    // A transport block of a mixed packet is not compared either.
     let in_scope = |guid| {
-        !scope.excludes(guid)
+        !is_transport(guid)
             && (scope.all_objects
                 || guid == character_guid
                 || (scope.all_characters
@@ -762,14 +764,11 @@ fn rule_intents(golden: &GoldenTrace) -> BTreeMap<String, String> {
                 ),
             );
         }
-        let mut kept = if scope.all_objects {
-            "; every object is kept and its updates are split per field".to_owned()
+        let kept = if scope.all_objects {
+            "; every object is kept and its updates are split per field"
         } else {
-            String::new()
+            ""
         };
-        if scope.exclude_transports {
-            kept.push_str("; moving transports are left out");
-        }
         let subjects = scope
             .packets
             .iter()
@@ -893,13 +892,18 @@ fn guids(trace: &Trace) -> Vec<u64> {
     if trace.header.character_guid != 0 {
         values.insert(trace.header.character_guid);
     }
-    // Opening packets are not compared, so a GUID seen only there would make a mutation that
-    // cannot be caught: swapping in a GUID the comparison never pins down proves nothing.
-    for packet in trace
+    // Opening packets and transport blocks are not compared, so a GUID seen only there would make
+    // a mutation that cannot be caught: swapping in a GUID the comparison never pins down proves
+    // nothing.
+    for mut packet in trace
         .packets
         .iter()
         .filter(|packet| packet.stream != Stream::Opening)
+        .cloned()
     {
+        if !strip_transports(&mut packet) {
+            continue;
+        }
         packet
             .fields
             .values()
@@ -1006,6 +1010,37 @@ fn with_subject(packet: &RecordedPacket, guid: u64) -> Option<RecordedPacket> {
         return Some(packet);
     }
     None
+}
+
+/// Whether the comparison keeps any of the packet: an object update of transports only is left
+/// out, so a mutation of it proves nothing.
+fn compared(packet: &RecordedPacket) -> bool {
+    strip_transports(&mut packet.clone())
+}
+
+/// Whether a path lies in a transport block of an object update, or names a transport GUID in an
+/// out-of-range list. The comparison leaves both out.
+fn transport_path(packet: &RecordedPacket, path: &[String]) -> bool {
+    if packet.opcode != 0x00a9 || path.len() < 2 || path[0] != "objects" {
+        return false;
+    }
+    let Some(Field::Object(object)) = at(&packet.fields, &path[..2]) else {
+        return false;
+    };
+    if let Some(Field::Guid(guid)) = object.get("guid") {
+        return is_transport(*guid);
+    }
+    let Some(Field::List(guids)) = object.get("guids") else {
+        return false;
+    };
+    let transport = |guid: &Field| matches!(guid, Field::Guid(guid) if is_transport(*guid));
+    (!guids.is_empty() && guids.iter().all(transport))
+        || (path.get(2).map(String::as_str) == Some("guids")
+            && path
+                .get(3)
+                .and_then(|index| index.parse::<usize>().ok())
+                .and_then(|index| guids.get(index))
+                .is_some_and(transport))
 }
 
 fn fixture_create(object: &Field, entry: u32) -> bool {
@@ -1149,7 +1184,8 @@ pub fn analyze(golden: &GoldenTrace) -> Result<StrictnessReport> {
         if matches!(
             packet.stream,
             Stream::Opening | Stream::Unexpected | Stream::Malformed
-        ) {
+        ) || !compared(packet)
+        {
             continue;
         }
         let base = format!("packet_{index}");
@@ -1181,12 +1217,14 @@ pub fn analyze(golden: &GoldenTrace) -> Result<StrictnessReport> {
         )?;
         let neighbour = if index + 1 < trace.packets.len()
             && trace.packets[index + 1].stream != Stream::Opening
+            && compared(&trace.packets[index + 1])
         {
             Some(index + 1)
         } else {
-            index
-                .checked_sub(1)
-                .filter(|previous| trace.packets[*previous].stream != Stream::Opening)
+            index.checked_sub(1).filter(|previous| {
+                trace.packets[*previous].stream != Stream::Opening
+                    && compared(&trace.packets[*previous])
+            })
         };
         if let Some(neighbour) = neighbour {
             let mut candidate = trace.clone();
@@ -1293,6 +1331,9 @@ pub fn analyze(golden: &GoldenTrace) -> Result<StrictnessReport> {
             }
         }
         for path in paths(&packet.fields) {
+            if transport_path(packet, &path) {
+                continue;
+            }
             let label = path.join(".");
             let mut changed = packet.clone();
             remove(&mut changed.fields, &path);
@@ -1365,10 +1406,13 @@ pub fn analyze(golden: &GoldenTrace) -> Result<StrictnessReport> {
     let opcodes: BTreeSet<_> = trace.packets.iter().map(|packet| packet.opcode).collect();
     for step in &scenario.steps {
         for opcode in &opcodes {
+            // An injected transport block would be left out of the comparison.
             let Some(template) = trace
                 .packets
                 .iter()
                 .filter(|packet| packet.opcode == *opcode)
+                .cloned()
+                .filter_map(|mut packet| strip_transports(&mut packet).then_some(packet))
                 .max_by_key(|packet| paths(&packet.fields).len())
             else {
                 continue;
