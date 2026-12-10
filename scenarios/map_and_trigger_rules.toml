@@ -1,0 +1,52 @@
+# A tavern area trigger makes the Character rest. A trigger far from the Character is ignored
+# without a reply.
+schema_version = 3
+id = "map_and_trigger_rules"
+behavior = "map_and_trigger_rules"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "character_state"
+reason = "Retain every Character field; unrelated creatures and item object bodies are outside this check."
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Innguest"
+race = "human"
+class = "warrior"
+level = 5
+at = { map = 0, x = -9465.58, y = 16.8472, z = 65.921, orientation = 0.0 }
+
+[[steps]]
+id = "far_trigger"
+send = { opcode = "CMSG_AREATRIGGER", trigger_id = 710 }
+checkpoint = { window_ms = 1500, broadcasts = [{ opcode = 169, stream = "values" }] }
+
+[[steps]]
+id = "enter_inn"
+send = { opcode = "CMSG_AREATRIGGER", trigger_id = 562 }
+[steps.checkpoint]
+window_ms = 2000
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [{ opcode = 169, path = ["objects", "0", "values", "field_190"], value = { type = "unsigned", value = 32 }, count = 1 }]
+
+[[rules.unexpected_packets]]
+name = "ambient_creature_movement_far_trigger"
+reason = "The inn's creatures walk on their own."
+checkpoint = "far_trigger"
+opcode = 221
+subject_guid_high = 61744
+
+[[rules.unexpected_packets]]
+name = "ambient_creature_movement_enter_inn"
+reason = "The inn's creatures walk on their own."
+checkpoint = "enter_inn"
+opcode = 221
+subject_guid_high = 61744

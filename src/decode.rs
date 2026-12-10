@@ -1078,10 +1078,7 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             for _ in 0..count {
                 standings.push(Field::Object(BTreeMap::from([
                     ("index".into(), Field::Unsigned(body.u32()?.into())),
-                    (
-                        "standing".into(),
-                        Field::Signed(i32::from_le_bytes(body.bytes()?).into()),
-                    ),
+                    ("standing".into(), body.i32()?),
                 ])));
             }
             fields.insert("standings".into(), Field::List(standings));
@@ -1128,10 +1125,7 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                     );
                 }
                 for name in ["recovery", "category_recovery"] {
-                    cooldown.insert(
-                        name.into(),
-                        Field::Signed(i32::from_le_bytes(body.bytes()?).into()),
-                    );
+                    cooldown.insert(name.into(), body.i32()?);
                 }
                 cooldowns.push(Field::Object(cooldown));
             }
@@ -1457,10 +1451,7 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                 .map(|_| {
                     Ok(Field::Object(BTreeMap::from([
                         ("id".into(), Field::Unsigned(body.u32()?.into())),
-                        (
-                            "value".into(),
-                            Field::Signed(i32::from_le_bytes(body.bytes()?).into()),
-                        ),
+                        ("value".into(), body.i32()?),
                     ])))
                 })
                 .collect::<Result<Vec<_>>>()?;
@@ -1485,9 +1476,40 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             fields.insert("counter".into(), Field::Unsigned(body.u32()?.into()));
             fields.extend(body.movement_info()?.1);
         }
-        0x00c5 => {
+        0x00c5 | 0x00b5 | 0x00b7 | 0x00ee => {
             fields.insert("guid".into(), body.packed_guid()?);
             fields.extend(body.movement_info()?.1);
+        }
+        0x00cd => {
+            fields.insert("guid".into(), body.packed_guid()?);
+            fields.extend(body.movement_info()?.1);
+            fields.insert("speed".into(), body.float()?);
+        }
+        0x00e2 => {
+            fields.insert("guid".into(), body.packed_guid()?);
+            fields.insert("counter".into(), Field::Unsigned(body.u32()?.into()));
+            fields.insert("speed".into(), body.float()?);
+        }
+        0x003e => {
+            fields.insert("map".into(), Field::Unsigned(body.u32()?.into()));
+            for name in ["x", "y", "z", "orientation"] {
+                fields.insert(name.into(), body.float()?);
+            }
+        }
+        0x003f | 0x031e => {
+            fields.insert("map".into(), Field::Unsigned(body.u32()?.into()));
+        }
+        0x032b => {
+            fields.insert("has_saves".into(), Field::Unsigned(body.u32()?.into()));
+        }
+        0x0172 => {
+            fields.insert(
+                "guid".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+        }
+        0x02b8 => {
+            fields.insert("message".into(), body.counted_text()?);
         }
         0x013c => {
             fields.insert(
@@ -1543,10 +1565,7 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             fields.insert("damage".into(), Field::Unsigned(body.u32()?.into()));
             fields.insert("school".into(), Field::Unsigned(body.u8()?.into()));
             fields.insert("absorbed".into(), Field::Unsigned(body.u32()?.into()));
-            fields.insert(
-                "resisted".into(),
-                Field::Signed(i32::from_le_bytes(body.bytes()?).into()),
-            );
+            fields.insert("resisted".into(), body.i32()?);
             fields.insert("periodic".into(), Field::Unsigned(body.u8()?.into()));
             fields.insert("unused".into(), Field::Unsigned(body.u8()?.into()));
             fields.insert("blocked".into(), Field::Unsigned(body.u32()?.into()));
@@ -1588,10 +1607,7 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             for name in ["damage", "school", "absorbed"] {
                 fields.insert(name.into(), Field::Unsigned(body.u32()?.into()));
             }
-            fields.insert(
-                "resisted".into(),
-                Field::Signed(i32::from_le_bytes(body.bytes()?).into()),
-            );
+            fields.insert("resisted".into(), body.i32()?);
         }
         0x0330 => {
             fields.insert(
@@ -1863,6 +1879,147 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
 
         0x01dd => {
             fields.insert("sequence".into(), Field::Unsigned(body.u32()?.into()));
+        }
+        // Played time is whole seconds in the world, in total and at the current level.
+        0x01cd => {
+            for name in ["total", "level"] {
+                fields.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+            }
+        }
+        0x004c => {
+            fields.insert("reason".into(), Field::Unsigned(body.u32()?.into()));
+            fields.insert("instant".into(), Field::Unsigned(body.u8()?.into()));
+        }
+        0x004d | 0x004f => (),
+        0x0266 => {
+            for name in ["effect_bit", "operation"] {
+                fields.insert(name.into(), Field::Unsigned(body.u8()?.into()));
+            }
+            fields.insert("value".into(), body.i32()?);
+        }
+        0x0122 => {
+            let count = body.u32()?;
+            ensure!(count <= 64, "too many factions");
+            let factions = (0..count)
+                .map(|_| {
+                    Ok(Field::Object(BTreeMap::from([
+                        ("flags".into(), Field::Unsigned(body.u8()?.into())),
+                        ("standing".into(), body.i32()?),
+                    ])))
+                })
+                .collect::<Result<_>>()?;
+            fields.insert("factions".into(), Field::List(factions));
+        }
+        0x00fd => {
+            let flags = (0..8)
+                .map(|_| body.u32().map(|v| Field::Unsigned(v.into())))
+                .collect::<Result<_>>()?;
+            fields.insert("flags".into(), Field::List(flags));
+        }
+        // The stored text is compared after decompression: the compressed bytes depend on the
+        // server's zlib, not on the Account data.
+        0x020c => {
+            fields.insert("data_type".into(), Field::Unsigned(body.u32()?.into()));
+            let size = body.u32()? as usize;
+            ensure!(size <= 0xffff, "account data exceeds 65535 bytes");
+            fields.insert("size".into(), Field::Unsigned(size as u64));
+            let mut text = Vec::with_capacity(size + 1);
+            if size != 0 {
+                let mut decoder = flate2::Decompress::new(true);
+                let status =
+                    decoder.decompress_vec(body.0, &mut text, flate2::FlushDecompress::Finish)?;
+                ensure!(
+                    status == flate2::Status::StreamEnd
+                        && text.len() == size
+                        && decoder.total_in() as usize == body.0.len(),
+                    "invalid compressed account data"
+                );
+                body.0 = &[];
+            }
+            fields.insert("text".into(), Field::Text(String::from_utf8(text)?));
+        }
+        0x003a | 0x003c => {
+            fields.insert("result".into(), Field::Unsigned(body.u8()?.into()));
+        }
+        // A successful rename also names the Character; a refusal carries only the result.
+        0x02c8 => {
+            let result = body.u8()?;
+            fields.insert("result".into(), Field::Unsigned(result.into()));
+            if result == 0 {
+                fields.insert(
+                    "guid".into(),
+                    Field::Guid(u64::from_le_bytes(body.bytes()?)),
+                );
+                fields.insert("name".into(), Field::Text(body.text()?));
+            }
+        }
+        0x003b => {
+            let count = body.u8()?;
+            let mut characters = Vec::new();
+            for _ in 0..count {
+                let mut character = BTreeMap::from([
+                    (
+                        "guid".into(),
+                        Field::Guid(u64::from_le_bytes(body.bytes()?)),
+                    ),
+                    ("name".into(), Field::Text(body.text()?)),
+                ]);
+                for name in [
+                    "race",
+                    "class",
+                    "gender",
+                    "skin",
+                    "face",
+                    "hair_style",
+                    "hair_color",
+                    "facial_hair",
+                    "level",
+                ] {
+                    character.insert(name.into(), Field::Unsigned(body.u8()?.into()));
+                }
+                for name in ["zone", "map"] {
+                    character.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+                }
+                character.insert("position".into(), body.vector()?);
+                for name in ["guild", "flags"] {
+                    character.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+                }
+                character.insert("first_login".into(), Field::Unsigned(body.u8()?.into()));
+                for name in ["pet_display", "pet_level", "pet_family"] {
+                    character.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+                }
+                // The 19 equipment slots, then the first bag.
+                let equipment = (0..20)
+                    .map(|_| {
+                        Ok(Field::Object(BTreeMap::from([
+                            ("display".into(), Field::Unsigned(body.u32()?.into())),
+                            ("inventory_type".into(), Field::Unsigned(body.u8()?.into())),
+                        ])))
+                    })
+                    .collect::<Result<_>>()?;
+                character.insert("equipment".into(), Field::List(equipment));
+                characters.push(Field::Object(character));
+            }
+            fields.insert("characters".into(), Field::List(characters));
+        }
+        0x0155 => {
+            fields.insert("position".into(), body.vector()?);
+            for name in ["map", "area"] {
+                fields.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+            }
+        }
+        0x0158 => {
+            fields.insert(
+                "guid".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+            fields.insert("area".into(), Field::Unsigned(body.u32()?.into()));
+        }
+        0x0203 => {
+            fields.insert(
+                "spell".into(),
+                Field::Unsigned(u16::from_le_bytes(body.bytes()?).into()),
+            );
         }
         0x01cf => {
             fields.insert(

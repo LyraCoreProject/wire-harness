@@ -1,0 +1,128 @@
+schema_version = 4
+id = "account_preferences"
+behavior = "account_preferences"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Account data type 1 is the per-Character configuration, so deleting the fixture Character removes
+# it. Tutorial flags belong to the Account, so the scenario resets them before setting one. A flag
+# past the eighth word is the Refusal: it changes nothing. The Character logs out before the new
+# World Session so that the Reference Server has stored the flags it reads at the next login.
+#
+# Champions' Hall (map 449) has no transports. vmangos announces a transport to every player of
+# its map, which would break a long quiet window.
+[[characters]]
+id = "settler"
+fixtures = [{ verb = "character", name = "Settler", race = "human", class = "warrior", level = 1, at = { map = 449, x = 16100.0, y = 13500.0, z = 500.0, orientation = 0.0 } }]
+
+[[steps]]
+id = "read_empty"
+character = "settler"
+send = { opcode = "CMSG_REQUEST_ACCOUNT_DATA", data_type = 1 }
+[steps.checkpoint]
+window_ms = 1000
+[[steps.checkpoint.characters]]
+character = "settler"
+replies = [524]
+expect = [
+  { opcode = 524, path = ["size"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps]]
+id = "save"
+character = "settler"
+send = { opcode = "CMSG_UPDATE_ACCOUNT_DATA", data_type = 1, text = "SET autoLootDefault \"1\"\n" }
+[steps.checkpoint]
+window_ms = 1000
+[[steps.checkpoint.characters]]
+character = "settler"
+
+[[steps]]
+id = "read_back"
+character = "settler"
+send = { opcode = "CMSG_REQUEST_ACCOUNT_DATA", data_type = 1 }
+[steps.checkpoint]
+window_ms = 1000
+[[steps.checkpoint.characters]]
+character = "settler"
+replies = [524]
+
+[[steps]]
+id = "action_bars"
+character = "settler"
+send = { opcode = "CMSG_SET_ACTIONBAR_TOGGLES", bars = 3 }
+[steps.checkpoint]
+window_ms = 1000
+[[steps.checkpoint.characters]]
+character = "settler"
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_1222"], value = { type = "unsigned", value = 196608 }, count = 1 },
+]
+
+[[steps]]
+id = "reset_tutorials"
+character = "settler"
+send = { opcode = "CMSG_TUTORIAL_RESET" }
+[steps.checkpoint]
+window_ms = 1000
+[[steps.checkpoint.characters]]
+character = "settler"
+
+[[steps]]
+id = "dismiss_tutorial"
+character = "settler"
+send = { opcode = "CMSG_TUTORIAL_FLAG", flag = 5 }
+[steps.checkpoint]
+window_ms = 1000
+[[steps.checkpoint.characters]]
+character = "settler"
+
+[[steps]]
+id = "flag_out_of_range"
+character = "settler"
+send = { opcode = "CMSG_TUTORIAL_FLAG", flag = 300 }
+[steps.checkpoint]
+window_ms = 1000
+[[steps.checkpoint.characters]]
+character = "settler"
+
+[[steps]]
+id = "logout"
+character = "settler"
+send = { opcode = "CMSG_LOGOUT_REQUEST" }
+[steps.checkpoint]
+window_ms = 23000
+[[steps.checkpoint.characters]]
+character = "settler"
+replies = [669, 794, 76, 334, 334, 77]
+broadcasts = [{ opcode = 169, stream = "values" }]
+
+[[steps]]
+id = "relog"
+character = "settler"
+action = { kind = "reconnect" }
+[steps.checkpoint]
+window_ms = 3000
+[[steps.checkpoint.characters]]
+character = "settler"
+replies = [253]
+expect = [
+  { opcode = 253, path = ["flags", "0"], value = { type = "unsigned", value = 32 }, count = 1 },
+  { opcode = 253, path = ["flags", "1"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps]]
+id = "read_after_relog"
+character = "settler"
+send = { opcode = "CMSG_REQUEST_ACCOUNT_DATA", data_type = 1 }
+[steps.checkpoint]
+window_ms = 1000
+[[steps.checkpoint.characters]]
+character = "settler"
+replies = [524]

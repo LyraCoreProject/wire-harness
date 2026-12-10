@@ -1,0 +1,71 @@
+schema_version = 4
+id = "faction_preferences"
+behavior = "faction_preferences"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Reputation list ids from the 1.12 Faction data: 1 is Booty Bay, 19 is Stormwind. War on the
+# Character's own capital is refused because the faction is peace forced. Only the watched faction
+# changes an update field; war and inactive flags are read back from the next login.
+[[characters]]
+id = "diplomat"
+fixtures = [{ verb = "character", name = "Diplomat", race = "human", class = "warrior", level = 1, at = { map = 1, x = 15900.0, y = 13500.0, z = 500.0, orientation = 0.0 } }]
+
+[[steps]]
+id = "declare_war"
+character = "diplomat"
+send = { opcode = "CMSG_SET_FACTION_ATWAR", rep_list_id = 1, at_war = true }
+[steps.checkpoint]
+window_ms = 1000
+[[steps.checkpoint.characters]]
+character = "diplomat"
+
+[[steps]]
+id = "war_on_own_capital"
+character = "diplomat"
+send = { opcode = "CMSG_SET_FACTION_ATWAR", rep_list_id = 19, at_war = true }
+[steps.checkpoint]
+window_ms = 1000
+[[steps.checkpoint.characters]]
+character = "diplomat"
+
+[[steps]]
+id = "mark_inactive"
+character = "diplomat"
+send = { opcode = "CMSG_SET_FACTION_INACTIVE", rep_list_id = 19, inactive = true }
+[steps.checkpoint]
+window_ms = 1000
+[[steps.checkpoint.characters]]
+character = "diplomat"
+
+[[steps]]
+id = "watch"
+character = "diplomat"
+send = { opcode = "CMSG_SET_WATCHED_FACTION", rep_list_id = 19 }
+[steps.checkpoint]
+window_ms = 1000
+[[steps.checkpoint.characters]]
+character = "diplomat"
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_1261"], value = { type = "unsigned", value = 19 }, count = 1 },
+]
+
+[[steps]]
+id = "relog"
+character = "diplomat"
+action = { kind = "reconnect" }
+[steps.checkpoint]
+window_ms = 3000
+[[steps.checkpoint.characters]]
+character = "diplomat"
+replies = [290]
+expect = [
+  { opcode = 290, path = ["factions", "1", "flags"], value = { type = "unsigned", value = 2 }, count = 1 },
+  { opcode = 290, path = ["factions", "19", "flags"], value = { type = "unsigned", value = 49 }, count = 1 },
+]
