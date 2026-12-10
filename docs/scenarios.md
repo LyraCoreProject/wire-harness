@@ -287,11 +287,13 @@ either `error` when `loot_type` is 0 or `gold` and `items` (`slot`, `entry`, `co
 
 `CMSG_GAMEOBJ_USE` names a gameobject `target`. vmangos answers a use with the object's update
 and no reply opcode, so the step must assert an update field, or declare no reply and no broadcast
-when vmangos refuses it. Then any packet in the window is a difference. vmangos sends an object's
-field changes at the end of the map tick that handled the use, so a window of one second covers a
-refused use's absent update. The binding checks that every object update in the step names the
-used fixture from opening. `gameobject_interaction` opens an Iron Gate 2 yards away, and refuses a
-gate 6 yards away and a second use of the open gate, which has no auto-close time.
+when vmangos refuses it. A refused use needs a window of at least 1,000 ms, and no
+unexpected-packet rule may name it, so any packet in its window is a difference. Every object
+update in a use step must name the used fixture from opening. vmangos handles uses in order on the
+map queue and sends a gameobject's field changes at the end of the map tick, so a later successful
+use catches a late update from a Refusal. `gameobject_interaction` opens an Iron Gate 4.75 yards
+away, refuses a gate 5.25 yards away and a second use of the open gate, which has no auto-close
+time, then opens a third gate as that barrier. The offsets pin reach to [4.75, 5.25) yards.
 
 ## Opening and checkpoints
 

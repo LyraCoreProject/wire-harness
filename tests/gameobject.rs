@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 
+use wire_client::compare::UnexpectedPacketRule;
 use wire_client::scenario::{ClientPacket, FixtureVerb, Scenario, Target};
 
 const SCENARIO: &str = include_str!("../scenarios/gameobject_interaction.toml");
@@ -27,19 +28,19 @@ fn gameobject_fixtures_need_unique_ids_and_entries_and_bounded_offsets() {
         offset,
     };
     for fixture in [
-        gameobject("gate", 175613, 2.0),
-        gameobject("other", 175611, 2.0),
+        gameobject("gate", 175614, 2.0),
+        gameobject("other", 175613, 2.0),
         gameobject("other", 0, 2.0),
-        gameobject("other", 175613, 100.5),
-        gameobject("other", 175613, f32::NAN),
-        gameobject("Other", 175613, 2.0),
+        gameobject("other", 175614, 100.5),
+        gameobject("other", 175614, f32::NAN),
+        gameobject("Other", 175614, 2.0),
     ] {
         let mut invalid = scenario.clone();
         invalid.fixtures.push(fixture);
         assert!(invalid.validate().is_err());
     }
     let mut valid = scenario;
-    valid.fixtures.push(gameobject("other", 175613, -100.0));
+    valid.fixtures.push(gameobject("other", 175614, -100.0));
     assert!(valid.validate().is_ok());
 }
 
@@ -52,7 +53,7 @@ fn only_a_gameobject_use_targets_a_gameobject_fixture() {
             "target = \"character\"",
             1,
         ),
-        SCENARIO.replace("offset = 2.0", "offset = 2.0\ntypo = 1"),
+        SCENARIO.replace("offset = 4.75", "offset = 4.75\ntypo = 1"),
     ] {
         assert!(Scenario::parse(&invalid).is_err());
     }
@@ -96,6 +97,44 @@ fn a_refused_use_declares_nothing_and_a_successful_use_asserts_its_update() {
         let invalid = format!("{}{declared}{}", &SCENARIO[..window], &SCENARIO[window..]);
         assert!(Scenario::parse(&invalid).is_err());
     }
+}
+
+#[test]
+fn a_refused_use_needs_a_long_window_and_excuses_no_packet() {
+    let too_far = SCENARIO.find("id = \"too_far\"").unwrap();
+    let window = too_far + SCENARIO[too_far..].find("window_ms = 1000\n").unwrap();
+    for short in ["window_ms = 1\n", "window_ms = 999\n"] {
+        let invalid = format!("{}{short}{}", &SCENARIO[..window], &SCENARIO[window + 17..]);
+        assert!(Scenario::parse(&invalid).is_err());
+    }
+    let excused = format!(
+        "{SCENARIO}\n[[rules.unexpected_packets]]\nname = \"gate_update\"\n\
+         reason = \"test\"\ncheckpoint = \"too_far\"\nopcode = 169\n"
+    );
+    assert!(Scenario::parse(&excused).is_err());
+    let rule = |checkpoint: &str| UnexpectedPacketRule {
+        name: "gate_update".into(),
+        reason: "test".into(),
+        checkpoint: checkpoint.into(),
+        character: None,
+        opcode: 169,
+        subject_guid_high: None,
+    };
+    let scenario = Scenario::parse(SCENARIO).unwrap();
+    for refused in ["too_far", "already_open"] {
+        let mut invalid = scenario.clone();
+        invalid.rules.unexpected_packets.push(rule(refused));
+        assert!(invalid.validate().is_err());
+    }
+    // The rule is refused only because its checkpoint is a refused use.
+    let mut ping = scenario;
+    ping.steps[0].send = Some(ClientPacket::Ping {
+        sequence: 1,
+        latency_ms: 0,
+    });
+    ping.steps[0].checkpoint.replies = vec![0x01dd];
+    ping.rules.unexpected_packets.push(rule("too_far"));
+    assert!(ping.validate().is_ok());
 }
 
 #[test]
@@ -150,4 +189,37 @@ fn an_update_of_the_far_gate_instead_of_the_used_gate_is_a_difference() {
         .differences
         .iter()
         .any(|difference| difference.rule == "fixture_guid" && difference.checkpoint == "open"));
+}
+
+#[test]
+fn every_object_in_a_use_update_must_be_the_used_gate() {
+    use wire_client::trace::RecordedField;
+    let golden = wire_client::catalogue::get("gameobject_interaction").unwrap();
+    let mut candidate = golden.trace().clone();
+    let gate = candidate
+        .packets
+        .iter()
+        .filter(|packet| packet.checkpoint == "open" && packet.opcode == 169)
+        .find_map(|packet| match packet.fields.get("objects") {
+            Some(RecordedField::List(objects)) => objects.first().cloned(),
+            _ => None,
+        })
+        .unwrap();
+    let barrier = candidate
+        .packets
+        .iter_mut()
+        .filter(|packet| packet.checkpoint == "barrier" && packet.opcode == 169)
+        .find_map(|packet| match packet.fields.get_mut("objects") {
+            Some(RecordedField::List(objects)) => Some(objects),
+            _ => None,
+        })
+        .unwrap();
+    assert_eq!(barrier.len(), 1);
+    // A late close of the open gate, sent in the same tick as the barrier gate's update.
+    barrier.push(gate);
+    let comparison = wire_client::compare::compare(&golden, &candidate, &[]).unwrap();
+    assert!(comparison
+        .differences
+        .iter()
+        .any(|difference| difference.rule == "fixture_guid" && difference.checkpoint == "barrier"));
 }
