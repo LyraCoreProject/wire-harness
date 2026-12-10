@@ -1,0 +1,81 @@
+schema_version = 3
+id = "character_management"
+behavior = "character_management"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# The client manages Characters from the Character list, so the scenario first logs out. Every
+# request names the fixture Character, which is deleted and then created again under its own name,
+# so the usual fixture reset removes it.
+#
+# Champions' Hall (map 449) has no transports. vmangos announces a transport to every player of
+# its map, which would break a long quiet window.
+[[fixtures]]
+verb = "character"
+name = "Registrar"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 449, x = 16500.0, y = 13500.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "logout"
+send = { opcode = "CMSG_LOGOUT_REQUEST" }
+[steps.checkpoint]
+window_ms = 23000
+replies = [669, 794, 76, 334, 334, 77]
+broadcasts = [{ opcode = 169, stream = "values" }]
+
+[[steps]]
+id = "list"
+send = { opcode = "CMSG_CHAR_ENUM" }
+[steps.checkpoint]
+window_ms = 1000
+replies = [59]
+
+[[steps]]
+id = "name_in_use"
+send = { opcode = "CMSG_CHAR_CREATE", name = "Registrar", race = 1, class = 1 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [58]
+
+[[steps]]
+id = "rename_not_offered"
+send = { opcode = "CMSG_CHAR_RENAME", target = "character", name = "Renamed" }
+[steps.checkpoint]
+window_ms = 1000
+replies = [712]
+
+[[steps]]
+id = "delete"
+send = { opcode = "CMSG_CHAR_DELETE", target = "character" }
+[steps.checkpoint]
+window_ms = 2000
+replies = [60]
+
+[[steps]]
+id = "list_empty"
+send = { opcode = "CMSG_CHAR_ENUM" }
+[steps.checkpoint]
+window_ms = 1000
+replies = [59]
+
+[[steps]]
+id = "create"
+send = { opcode = "CMSG_CHAR_CREATE", name = "Registrar", race = 1, class = 1 }
+[steps.checkpoint]
+window_ms = 2000
+replies = [58]
+
+[[steps]]
+id = "list_created"
+send = { opcode = "CMSG_CHAR_ENUM" }
+[steps.checkpoint]
+window_ms = 1000
+replies = [59]
