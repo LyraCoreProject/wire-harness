@@ -1962,6 +1962,29 @@ pub(crate) fn compare_with_rules(
             Some(ClientPacket::BankerActivate {
                 target: Target::Fixture(id),
             }) => (id, 440),
+            Some(
+                ClientPacket::GossipHello {
+                    target: Target::Fixture(id),
+                }
+                | ClientPacket::GossipSelectOption {
+                    target: Target::Fixture(id),
+                    ..
+                },
+            ) => {
+                let replies = if let Some(actor) = step.character.as_deref() {
+                    &step
+                        .checkpoint
+                        .for_character(actor)
+                        .context("gossip actor checkpoint")?
+                        .replies
+                } else {
+                    &step.checkpoint.replies
+                };
+                let Some(opcode) = replies.iter().find(|opcode| matches!(opcode, 381 | 682)) else {
+                    continue;
+                };
+                (id, *opcode)
+            }
             Some(ClientPacket::QuestgiverStatus {
                 target: Target::Fixture(id),
             }) => (id, 387),

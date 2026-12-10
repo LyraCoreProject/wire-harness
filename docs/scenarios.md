@@ -260,6 +260,15 @@ The commands were checked at vmangos source `d9173eca3ea08dd985c52dabbcc826898d1
 and [TeleportCommands.cpp](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Commands/TeleportCommands.cpp).
 Setup and recording instructions are in [adapters/vmangos/](../adapters/vmangos/README.md).
 
+Gossip requests are `CMSG_GOSSIP_HELLO`, `CMSG_GOSSIP_SELECT_OPTION` (`index`, the option's
+position in the last menu) and `CMSG_NPC_TEXT_QUERY` (`text_id`), each naming a `target`. vmangos
+answers nothing when it refuses a hello out of range or an option the menu does not offer, so these
+two may assert an empty checkpoint. Reply GUIDs must name their fixtures from opening.
+`gossip_menu` walks a condition-free menu and its submenus. `gossip_conditions` has a level 10
+warrior meet a warrior trainer's class and level conditions and miss a priest trainer's. Option
+text and the first NPC text slot are world data. Menu ids, icons, language, emotes and the server's
+filler text in the other seven slots stay strict.
+
 Vendor requests include `CMSG_LIST_INVENTORY`, `CMSG_BUY_ITEM` (`entry`, byte-sized `count`),
 `CMSG_BUY_ITEM_IN_SLOT` (`entry`, backpack `slot`, byte-sized `count`), `CMSG_SELL_ITEM` (`item`,
 byte-sized `count`, where zero sells the entire stack), and `CMSG_BUYBACK_ITEM` (`slot`). Each

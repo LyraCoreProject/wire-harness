@@ -551,7 +551,61 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             );
             fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
         }
+        0x017d => {
+            fields.insert(
+                "guid".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+            fields.insert("text_id".into(), Field::Unsigned(body.u32()?.into()));
+            let count = body.u32()?;
+            ensure!(count <= 32, "invalid gossip option count");
+            let mut options = Vec::new();
+            for _ in 0..count {
+                let mut option = BTreeMap::new();
+                option.insert("index".into(), Field::Unsigned(body.u32()?.into()));
+                for name in ["icon", "coded"] {
+                    option.insert(name.into(), Field::Unsigned(body.u8()?.into()));
+                }
+                option.insert("text".into(), Field::Text(body.text()?));
+                options.push(Field::Object(option));
+            }
+            fields.insert("options".into(), Field::List(options));
+            let count = body.u32()?;
+            ensure!(count <= 32, "invalid gossip quest count");
+            let mut quests = Vec::new();
+            for _ in 0..count {
+                let mut quest = BTreeMap::new();
+                for name in ["entry", "icon", "level"] {
+                    quest.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+                }
+                quest.insert("title".into(), Field::Text(body.text()?));
+                quests.push(Field::Object(quest));
+            }
+            fields.insert("quests".into(), Field::List(quests));
+        }
         0x017e => (),
+        0x0180 => {
+            fields.insert("text_id".into(), Field::Unsigned(body.u32()?.into()));
+            let mut texts = Vec::new();
+            for _ in 0..8 {
+                let mut text = BTreeMap::new();
+                text.insert("probability".into(), body.float()?);
+                for name in ["male_text", "female_text"] {
+                    text.insert(name.into(), Field::Text(body.text()?));
+                }
+                text.insert("language".into(), Field::Unsigned(body.u32()?.into()));
+                text.insert("emotes".into(), body.records(3, &["delay", "emote"])?);
+                texts.push(Field::Object(text));
+            }
+            fields.insert("texts".into(), Field::List(texts));
+        }
+        0x02aa => {
+            fields.insert(
+                "guid".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+            fields.insert("cost".into(), Field::Unsigned(body.u32()?.into()));
+        }
         0x0183 => {
             fields.insert(
                 "guid".into(),

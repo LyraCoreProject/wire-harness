@@ -172,6 +172,12 @@ pub enum ClientPacket {
     },
     #[serde(rename = "CMSG_BANKER_ACTIVATE")]
     BankerActivate { target: Target },
+    #[serde(rename = "CMSG_GOSSIP_HELLO")]
+    GossipHello { target: Target },
+    #[serde(rename = "CMSG_GOSSIP_SELECT_OPTION")]
+    GossipSelectOption { target: Target, index: u32 },
+    #[serde(rename = "CMSG_NPC_TEXT_QUERY")]
+    NpcTextQuery { target: Target, text_id: u32 },
     #[serde(rename = "CMSG_QUESTGIVER_STATUS_QUERY")]
     QuestgiverStatus { target: Target },
     #[serde(rename = "CMSG_QUESTGIVER_HELLO")]
@@ -464,7 +470,9 @@ impl Scenario {
                     !checkpoint.expect.is_empty()
                         || matches!(
                             send,
-                            ClientPacket::QuestLogSwap { .. }
+                            ClientPacket::GossipHello { .. }
+                                | ClientPacket::GossipSelectOption { .. }
+                                | ClientPacket::QuestLogSwap { .. }
                                 | ClientPacket::QuestLogRemove { .. }
                                 | ClientPacket::QuestgiverQuery { .. }
                                 | ClientPacket::QuestgiverRequestReward { .. }
@@ -768,7 +776,9 @@ impl Scenario {
                             .is_empty()
                             || matches!(
                                 send,
-                                ClientPacket::QuestLogSwap { .. }
+                                ClientPacket::GossipHello { .. }
+                                    | ClientPacket::GossipSelectOption { .. }
+                                    | ClientPacket::QuestLogSwap { .. }
                                     | ClientPacket::QuestLogRemove { .. }
                                     | ClientPacket::QuestgiverQuery { .. }
                                     | ClientPacket::QuestgiverRequestReward { .. }
@@ -1052,9 +1062,12 @@ impl ClientPacket {
             | Self::QuestgiverChooseReward { .. }
             | Self::CastSpell { .. }
             | Self::CancelCast { .. }
+            | Self::GossipHello { .. }
+            | Self::GossipSelectOption { .. }
             | Self::QuestgiverHello { .. }
             | Self::QuestgiverQuery { .. } => None,
             Self::BankerActivate { .. } => Some(0x01b8),
+            Self::NpcTextQuery { .. } => Some(0x0180),
             Self::BuyBankSlot { .. } | Self::QuestLogSwap { .. } | Self::QuestLogRemove { .. } => {
                 None
             }
@@ -1087,6 +1100,9 @@ impl ClientPacket {
             | Self::QuestgiverChooseReward { target, .. }
             | Self::BankerActivate { target }
             | Self::BuyBankSlot { target }
+            | Self::GossipHello { target }
+            | Self::GossipSelectOption { target, .. }
+            | Self::NpcTextQuery { target, .. }
             | Self::ActivateTaxi { target, .. } => Some(target),
         }
     }
@@ -1201,6 +1217,17 @@ impl ClientPacket {
                 (0x0290, body)
             }
             Self::BankerActivate { .. } => (0x01b7, guid.to_le_bytes().to_vec()),
+            Self::GossipHello { .. } => (0x017b, guid.to_le_bytes().to_vec()),
+            Self::GossipSelectOption { index, .. } => {
+                let mut body = guid.to_le_bytes().to_vec();
+                body.extend(index.to_le_bytes());
+                (0x017c, body)
+            }
+            Self::NpcTextQuery { text_id, .. } => {
+                let mut body = text_id.to_le_bytes().to_vec();
+                body.extend(guid.to_le_bytes());
+                (0x017f, body)
+            }
             Self::BuyBankSlot { .. } => (0x01b9, guid.to_le_bytes().to_vec()),
             Self::ActivateTaxi {
                 source,
