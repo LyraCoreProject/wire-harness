@@ -5,13 +5,15 @@ repo=$(cd -- "$adapter/../.." && pwd)
 # REFERENCE_INSTANCE picks one of several Reference Servers; instance 1 is the original one. Every
 # instance shares instance 1's archives, binaries, imports and client extracts, and has its own
 # runtime directory (database, config, credentials, logs, recordings), ports and compose project.
+# Instance 1 keeps a caller's COMPOSE_PROJECT_NAME (the Conformance audit sets its own), else
+# compose.yml's name.
 instance=${REFERENCE_INSTANCE:-1}
 [[ $instance =~ ^[1-9]$ ]] || { echo "REFERENCE_INSTANCE must be 1 through 9" >&2; exit 2; }
 export REFERENCE_SHARED="$HOME/.cache/lyracore-scratch/reference-server"
-export REFERENCE_ROOT=$REFERENCE_SHARED COMPOSE_PROJECT_NAME=lyracore-reference
+export REFERENCE_ROOT=$REFERENCE_SHARED
 if [[ $instance != 1 ]]; then
   REFERENCE_ROOT=$REFERENCE_SHARED/instances/$instance
-  COMPOSE_PROJECT_NAME+=-$instance
+  export COMPOSE_PROJECT_NAME=lyracore-reference-$instance
 fi
 export REFERENCE_LOGON_PORT=$((13724 + 10 * (instance - 1)))
 export REFERENCE_WORLD_PORT=$((18085 + 10 * (instance - 1)))

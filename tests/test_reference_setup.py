@@ -1,13 +1,29 @@
 import hashlib
 import importlib.util
+import os
 from pathlib import Path
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
-spec = importlib.util.spec_from_file_location('reference_setup', Path(__file__).resolve().parents[1] / 'adapters/vmangos/setup.py')
-setup = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(setup)
+SETUP = Path(__file__).resolve().parents[1] / 'adapters/vmangos/setup.py'
+REFERENCE_VARIABLES = ['REFERENCE_INSTANCE', 'REFERENCE_ROOT', 'REFERENCE_SHARED',
+                       'REFERENCE_LOGON_PORT', 'REFERENCE_WORLD_PORT']
+
+
+def load(**variables):
+    environment = {k: v for k, v in os.environ.items() if k not in REFERENCE_VARIABLES}
+    with patch.dict(os.environ, dict(environment, **variables), clear=True):
+        spec = importlib.util.spec_from_file_location('reference_setup', SETUP)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    return module
+
+
+setup = load()
 
 
 class ReferenceSetup(unittest.TestCase):
@@ -88,6 +104,50 @@ class ReferenceSetup(unittest.TestCase):
         self.assertTrue((instance / 'credentials').is_dir())
         self.assertFalse((instance / 'data').exists())
         self.assertFalse((self.root / 'runtime-pins.json').exists())
+
+    def test_without_reference_sh_it_is_instance_one(self):
+        # LyraCore's Conformance audit imports or runs setup.py without reference.sh.
+        default = Path.home() / '.cache/lyracore-scratch/reference-server'
+        module = load()
+        self.assertEqual((module.ROOT, module.SHARED), (default, default))
+        self.assertEqual((module.LOGON_PORT, module.WORLD_PORT), (13724, 18085))
+        self.assertEqual(module.ENV['REFERENCE_SHARED'], str(default))
+        module = load(REFERENCE_ROOT=str(self.root))
+        self.assertEqual((module.ROOT, module.SHARED), (self.root, self.root))
+
+    def test_configuration_writes_the_instance_world_port_into_the_realm_list(self):
+        etc = self.root / 'binaries/vmangos-linux-amd64/etc'
+        etc.mkdir(parents=True)
+        keys = ['BindIP', 'LogsDir', 'LoginDatabaseInfo', 'StrictVersionCheck', 'DataDir',
+                'Console.Enable', *setup.GM_CONFIG,
+                *(name + 'Database.Info' for name in ['Login', 'World', 'Character', 'Logs'])]
+        for server in ['realmd', 'mangosd']:
+            (etc / f'{server}.conf.dist').write_text(''.join(f'{key} = x\n' for key in keys))
+        instance = self.root / 'instances/2'
+        for name in ['init', 'config']:
+            (instance / name).mkdir(parents=True)
+        with patch.object(setup, 'ROOT', instance), patch.object(setup, 'WORLD_PORT', 18095):
+            setup.configure()
+        self.assertIn("'127.0.0.1','127.0.0.1',18095,", (instance / 'init/10-import.sh').read_text())
+
+    def test_direct_run_goes_through_reference_sh_for_another_instance_only(self):
+        adapter = self.root / 'adapter'
+        adapter.mkdir()
+        shutil.copy(SETUP, adapter / 'setup.py')
+        shutil.copy(SETUP.with_name('pins.json'), adapter / 'pins.json')
+        log = self.root / 'reference.log'
+        (adapter / 'reference.sh').write_text(f'#!/bin/sh\necho "$*" > {log}\n')
+        (adapter / 'reference.sh').chmod(0o700)
+        environment = {k: v for k, v in os.environ.items() if k not in REFERENCE_VARIABLES}
+        command = [sys.executable, str(adapter / 'setup.py'), '--verify-account', 'CONFORMANCE']
+        subprocess.run(command, env=dict(environment, REFERENCE_INSTANCE='2'), check=True)
+        self.assertEqual(log.read_text(), 'setup --verify-account CONFORMANCE\n')
+        log.unlink()
+        result = subprocess.run(command, env=dict(environment, REFERENCE_LOGON_PORT='0'),
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn('must be ports', result.stderr)
+        self.assertFalse(log.exists())
 
 
 if __name__ == '__main__':

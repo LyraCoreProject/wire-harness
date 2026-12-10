@@ -1,9 +1,10 @@
 # Reference Server
 
 This adapter runs vmangos's prebuilt Linux amd64 release and MariaDB in Docker. It publishes only
-loopback logon port 13724 and world port 18085 ([other instances](#several-instances) use others). The database has no host port. Runtime files live
-under `$HOME/.cache/lyracore-scratch/reference-server/`, including archives, SQL, credentials,
-extracts and logs. Keep that directory outside Git.
+loopback logon port 13724 and world port 18085 ([other instances](#several-instances) use
+others). The database has no host port. Runtime files live under
+`$HOME/.cache/lyracore-scratch/reference-server/`, including archives, SQL, credentials, extracts
+and logs. Keep that directory outside Git.
 
 You need Docker with Compose, Python 3.12 or later, `gh`, the harness binary and a build-5875 client.
 The setup script runs `lyracore config` in the specified checkout and reads its `client-data` value.
@@ -67,8 +68,9 @@ The shared client encoder uses a packed GUID, which this server rejects.
 
 Set `REFERENCE_INSTANCE=N` (1 through 9) on `reference.sh` or `setup.py` to run several Reference
 Servers on one machine, for example one per author recording at the same time. Unset or 1 is the
-instance described above. `reference.sh` is the one place that maps N to its ports, Compose
-project and runtime directory; `setup.py` takes them from it:
+instance described above, and keeps a caller's `COMPOSE_PROJECT_NAME`. `reference.sh` maps N to
+its ports, Compose project and runtime directory and exports them; `setup.py`, `compose.yml` and
+the fixture adapter read them and default to instance 1 without them:
 
 | Instance | Logon port | World port | Compose project | Runtime directory |
 | --- | --- | --- | --- | --- |
@@ -89,7 +91,9 @@ REFERENCE_INSTANCE=2 adapters/vmangos/reference.sh down
 
 Every `reference.sh` command, including `up`, `down`, `ps`, `logs` and `setup`, acts only on the
 selected instance. `record` and `record-checked` connect to its ports, and fixture resets and peer
-Accounts use its database. Each instance needs about 4 GB of memory at its container limits.
+Accounts use its database. To run `vanilla-wire record` on instance N without `reference.sh`, export
+its `REFERENCE_LOGON_PORT` and `REFERENCE_WORLD_PORT` too: the fixture adapter accepts only the
+instance's endpoints. Each instance needs about 4 GB of memory at its container limits.
 Instances do not coordinate: give each concurrent user their own instance, for example by
 holding one lock file per instance.
 

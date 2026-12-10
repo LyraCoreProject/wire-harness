@@ -15,17 +15,21 @@ import time
 import zipfile
 
 ADAPTER = Path(__file__).resolve().parent
-if __name__ == '__main__' and 'REFERENCE_ROOT' not in os.environ:
+if (__name__ == '__main__' and os.environ.get('REFERENCE_INSTANCE', '1') not in ('', '1')
+        and 'REFERENCE_ROOT' not in os.environ):
     # reference.sh maps REFERENCE_INSTANCE to the runtime directories, ports and compose project.
     os.execv(ADAPTER / 'reference.sh', [str(ADAPTER / 'reference.sh'), 'setup', *sys.argv[1:]])
-# Instance 1's runtime directory doubles as the shared one; another instance only has its own ROOT.
-SHARED = Path(os.environ.get('REFERENCE_SHARED', ''))
-ROOT = Path(os.environ.get('REFERENCE_ROOT', ''))
-LOGON_PORT = int(os.environ.get('REFERENCE_LOGON_PORT', 0))
-WORLD_PORT = int(os.environ.get('REFERENCE_WORLD_PORT', 0))
+# reference.sh exports these for the instance it runs; without them this is instance 1, whose
+# runtime directory doubles as the shared one. Another instance only has its own ROOT.
+ROOT = Path(os.environ.get('REFERENCE_ROOT', Path.home() / '.cache/lyracore-scratch/reference-server'))
+SHARED = Path(os.environ.get('REFERENCE_SHARED', ROOT))
+LOGON_PORT = int(os.environ.get('REFERENCE_LOGON_PORT', 13724))
+WORLD_PORT = int(os.environ.get('REFERENCE_WORLD_PORT', 18085))
 PINS = json.loads((ADAPTER / 'pins.json').read_text())
 IMAGE = 'ubuntu:24.04@sha256:24737cef17f4e22b1977df7d9a05e77c4e28b7da5b8911f8d8ccda136bf3573c'
-ENV = dict(os.environ, REFERENCE_UID=str(os.getuid()), REFERENCE_GID=str(os.getgid()))
+ENV = dict(os.environ, REFERENCE_ROOT=str(ROOT), REFERENCE_SHARED=str(SHARED),
+           REFERENCE_LOGON_PORT=str(LOGON_PORT), REFERENCE_WORLD_PORT=str(WORLD_PORT),
+           REFERENCE_UID=str(os.getuid()), REFERENCE_GID=str(os.getgid()))
 COMPOSE = ['docker', 'compose', '-f', str(ADAPTER / 'compose.yml')]
 
 
@@ -291,6 +295,8 @@ def main():
     parser.add_argument('--ensure-peers', type=int)
     parser.add_argument('--taxi-node', type=int)
     args = parser.parse_args()
+    if not all(0 < port < 65536 for port in (LOGON_PORT, WORLD_PORT)):
+        parser.error('REFERENCE_LOGON_PORT and REFERENCE_WORLD_PORT must be ports')
     if args.taxi_node is not None:
         if not 1 <= args.taxi_node <= 256:
             parser.error('taxi node must be 1 through 256')
