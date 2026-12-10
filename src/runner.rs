@@ -4,7 +4,10 @@ use std::time::{Duration, Instant};
 
 use anyhow::{ensure, Context, Result};
 
-use crate::scenario::{ClientPacket, FixtureVerb, Observation, Position, Scenario, SessionAction};
+use crate::decode::Field;
+use crate::scenario::{
+    ClientPacket, FixtureVerb, Observation, Position, Scenario, SessionAction, DUEL_FLAG,
+};
 use crate::{is_read_timeout, WireClient};
 
 pub trait FixtureAdapter {
@@ -219,6 +222,19 @@ pub trait MultiTransport {
     }
 }
 
+/// The flag of the last `SMSG_DUEL_REQUESTED` that `character` received.
+fn duel_flag(observations: &[Observation], character: &str) -> Option<u64> {
+    observations
+        .iter()
+        .rev()
+        .filter(|frame| frame.character.as_deref() == Some(character))
+        .filter(|frame| frame.packet.opcode == 0x0167)
+        .find_map(|frame| match frame.packet.fields.get("flag") {
+            Some(Field::Guid(flag)) => Some(*flag),
+            _ => None,
+        })
+}
+
 pub fn run_multi_on(
     scenario: &Scenario,
     transport: &mut impl MultiTransport,
@@ -272,11 +288,12 @@ pub fn run_multi_on(
                     ))
                 })
                 .collect::<Result<BTreeMap<_, _>>>()?;
-            let (opcode, body) = send.encode_with(
-                transport.character_guid(actor)?,
-                &transport.fixture_guids(actor)?,
-                &characters,
-            )?;
+            let mut fixtures = transport.fixture_guids(actor)?;
+            if let Some(flag) = duel_flag(&observations, actor) {
+                fixtures.insert(DUEL_FLAG.into(), flag);
+            }
+            let (opcode, body) =
+                send.encode_with(transport.character_guid(actor)?, &fixtures, &characters)?;
             transport.send(actor, opcode, &body)?;
         } else if let Some(action) = &step.action {
             match action {

@@ -243,6 +243,18 @@ impl Body<'_> {
         }
         Ok(Field::Float(f64::from(value)))
     }
+
+    fn guid(&mut self) -> Result<Field> {
+        Ok(Field::Guid(u64::from_le_bytes(self.bytes()?)))
+    }
+
+    /// Where an online friend is, in a friend list row or a friend status.
+    fn presence(&mut self, fields: &mut BTreeMap<String, Field>) -> Result<()> {
+        for name in ["area", "level", "class"] {
+            fields.insert(name.into(), Field::Unsigned(self.u32()?.into()));
+        }
+        Ok(())
+    }
 }
 
 /// Decodes a plaintext body. Unknown opcodes and trailing bytes fail instead of becoming opaque data.
@@ -374,6 +386,138 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             for name in ["slot", "entry", "suffix", "random_property", "count"] {
                 fields.insert(name.into(), Field::Unsigned(body.u32()?.into()));
             }
+        }
+        0x0063 => {
+            let listed = body.u32()?;
+            ensure!(listed <= 50, "invalid Who list count");
+            fields.insert("online".into(), Field::Unsigned(body.u32()?.into()));
+            let mut players = Vec::new();
+            for _ in 0..listed {
+                let mut player = BTreeMap::new();
+                for name in ["name", "guild"] {
+                    player.insert(name.into(), Field::Text(body.text()?));
+                }
+                for name in ["level", "class", "race", "zone"] {
+                    player.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+                }
+                players.push(Field::Object(player));
+            }
+            fields.insert("players".into(), Field::List(players));
+        }
+        0x0067 => {
+            let count = body.u8()?;
+            let mut friends = Vec::new();
+            for _ in 0..count {
+                let mut friend = BTreeMap::from([("guid".to_owned(), body.guid()?)]);
+                let status = body.u8()?;
+                friend.insert("status".into(), Field::Unsigned(status.into()));
+                if status != 0 {
+                    body.presence(&mut friend)?;
+                }
+                friends.push(Field::Object(friend));
+            }
+            fields.insert("friends".into(), Field::List(friends));
+        }
+        0x0068 => {
+            let result = body.u8()?;
+            ensure!(result <= 0x11, "invalid friend result");
+            fields.insert("result".into(), Field::Unsigned(result.into()));
+            fields.insert("guid".into(), body.guid()?);
+            // Only ONLINE and ADDED_ONLINE carry where the friend is.
+            if matches!(result, 2 | 6) {
+                fields.insert("status".into(), Field::Unsigned(body.u8()?.into()));
+                body.presence(&mut fields)?;
+            }
+        }
+        0x006b => {
+            let count = body.u8()?;
+            let ignored = (0..count)
+                .map(|_| body.guid())
+                .collect::<Result<Vec<_>>>()?;
+            fields.insert("ignored".into(), Field::List(ignored));
+        }
+        0x0099 => {
+            let notice = body.u8()?;
+            ensure!(notice <= 0x1f, "invalid channel notice");
+            fields.insert("notice".into(), Field::Unsigned(notice.into()));
+            fields.insert("channel".into(), Field::Text(body.text()?));
+            match notice {
+                0x00 | 0x01 | 0x07 | 0x08 | 0x0d..=0x10 | 0x17 | 0x18 => {
+                    fields.insert("guid".into(), body.guid()?);
+                }
+                0x02 => {
+                    for name in ["flags", "unused"] {
+                        fields.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+                    }
+                }
+                0x09 | 0x0b | 0x16 | 0x1d | 0x1e => {
+                    fields.insert("name".into(), Field::Text(body.text()?));
+                }
+                0x0c => {
+                    fields.insert("guid".into(), body.guid()?);
+                    for name in ["old_flags", "new_flags"] {
+                        fields.insert(name.into(), Field::Unsigned(body.u8()?.into()));
+                    }
+                }
+                0x12 | 0x14 | 0x15 => {
+                    fields.insert("guid".into(), body.guid()?);
+                    fields.insert("actor".into(), body.guid()?);
+                }
+                _ => (),
+            }
+        }
+        0x009b => {
+            fields.insert("channel".into(), Field::Text(body.text()?));
+            fields.insert("flags".into(), Field::Unsigned(body.u8()?.into()));
+            let count = body.u32()?;
+            ensure!(
+                count <= 256 && count as usize <= body.0.len() / 9,
+                "invalid channel member count"
+            );
+            let mut members = Vec::new();
+            for _ in 0..count {
+                let member = BTreeMap::from([
+                    ("guid".to_owned(), body.guid()?),
+                    ("flags".to_owned(), Field::Unsigned(body.u8()?.into())),
+                ]);
+                members.push(Field::Object(member));
+            }
+            fields.insert("members".into(), Field::List(members));
+        }
+        0x0105 => {
+            fields.insert("guid".into(), body.guid()?);
+            for name in ["text_emote", "emote_num"] {
+                fields.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+            }
+            // The target's name; its length counts the NUL.
+            fields.insert("name".into(), body.counted_text()?);
+        }
+        0x0115 => {
+            fields.insert("guid".into(), body.guid()?);
+        }
+        0x0167 => {
+            for name in ["flag", "initiator"] {
+                fields.insert(name.into(), body.guid()?);
+            }
+        }
+        0x016a => {
+            let ended = body.u8()?;
+            ensure!(ended <= 1, "invalid duel completion flag");
+            fields.insert("ended".into(), Field::Unsigned(ended.into()));
+        }
+        0x016b => {
+            let fled = body.u8()?;
+            ensure!(fled <= 1, "invalid duel winner reason");
+            fields.insert("fled".into(), Field::Unsigned(fled.into()));
+            for name in ["winner", "loser"] {
+                fields.insert(name.into(), Field::Text(body.text()?));
+            }
+        }
+        0x02a9 => {
+            fields.insert("name".into(), Field::Text(body.text()?));
+        }
+        0x02b7 => {
+            fields.insert("countdown_ms".into(), Field::Unsigned(body.u32()?.into()));
         }
         0x0096 => {
             let kind = body.u8()?;
@@ -812,7 +956,7 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             fields.insert("guid".into(), body.packed_guid()?);
             fields.insert("speed".into(), body.float()?);
         }
-        0x030d | 0x030e => {
+        0x0304 | 0x030d | 0x030e | 0x031a => {
             fields.insert("guid".into(), body.packed_guid()?);
         }
         0x014a => {
