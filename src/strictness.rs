@@ -215,16 +215,8 @@ impl Analyzer<'_> {
                 return Ok(());
             }
         }
-        let all_objects = self
-            .golden
-            .scenario()
-            .rules
-            .character_scope
-            .as_ref()
-            .is_some_and(|scope| scope.all_objects);
         if matches!(change, Change::Packet)
-            && (all_objects
-                || scope_intends(self.golden, packet, &change)
+            && (scope_intends(self.golden, packet, &change)
                 || self
                     .golden
                     .trace()
@@ -297,6 +289,17 @@ impl Analyzer<'_> {
             {
                 self.excuse("stream_interleaving".into(), id);
                 return Ok(());
+            }
+            // With every object kept, updates are compared per field, so two updates of different
+            // fields may arrive in either order.
+            if changed.len() == 2 && changed.iter().all(|packet| packet.opcode == 0x00a9) {
+                if let Some(scope) = &self.golden.scenario().rules.character_scope {
+                    if scope.all_objects {
+                        let name = scope.name.clone();
+                        self.excuse(name, id);
+                        return Ok(());
+                    }
+                }
             }
         }
         self.report
@@ -552,7 +555,7 @@ fn candidate_rules(
             }
             for rule in &rules.identities {
                 if rule_character_applies(&rule.character, packet)
-                    && rule.inventory_high_path().as_ref() == Some(&path)
+                    && rule.guid_high_path().as_ref() == Some(&path)
                 {
                     names.push(rule.name.clone());
                 }
