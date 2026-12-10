@@ -32,9 +32,7 @@ class ReferenceWrapperTests(unittest.TestCase):
         self.output = self.root / 'trace.json'
         self.ports = []
         for _ in range(2):
-            with socket.socket() as listener:
-                listener.bind(('127.0.0.1', 0))
-                self.ports.append(listener.getsockname()[1])
+            self.ports.append(self._free_port_pair())
         adapter = self.root / 'adapter'
         adapter.mkdir()
         self.script = adapter / 'reference.sh'
@@ -87,6 +85,20 @@ elif sys.argv[1] == 'compare':
             listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             listener.bind(('127.0.0.1', port))
             listener.listen()
+
+    def _free_port_pair(self):
+        # Instance 2 listens 10 above instance 1, so keep both ports free.
+        while True:
+            with socket.socket() as first, socket.socket() as second:
+                first.bind(('127.0.0.1', 0))
+                port = first.getsockname()[1]
+                if {port, port + 10} & {p + d for p in self.ports for d in (0, 10)}:
+                    continue
+                try:
+                    second.bind(('127.0.0.1', port + 10))
+                except (OSError, OverflowError):
+                    continue
+                return port
 
     def _write_executable(self, path, source):
         path.write_text(source)
@@ -221,6 +233,83 @@ if sys.argv[1] == 'record':
         self.assertTrue(any('--account CONFORMANCE16 --character Rollpi' in call
                             for call in resets))
         self.assertTrue(self.output.exists())
+
+    def test_second_instance_records_with_its_own_runtime_ports_and_project(self):
+        instance = self.reference / 'instances/2'
+        (instance / 'credentials').mkdir(parents=True)
+        (instance / 'credentials/player-password').write_text('player\n')
+        (instance / 'credentials/gm-password').write_text('gm\n')
+        (instance / 'provenance.json').write_text('{}\n')
+        self._write_executable(
+            self.bin / 'docker',
+            """#!/bin/sh
+echo "$COMPOSE_PROJECT_NAME $REFERENCE_ROOT $REFERENCE_SHARED $*" >> "$DOCKER_LOG"
+printf 'auth\\ndatabase\\nworld\\n'
+""",
+        )
+        self._write_executable(
+            self.wire,
+            """#!/usr/bin/env python3
+import os
+from pathlib import Path
+import sys
+with Path(os.environ['WIRE_LOG']).open('a') as log:
+    log.write(' '.join(sys.argv[1:]) + '\\n')
+if sys.argv[1] == 'record':
+    Path(sys.argv[4]).write_text('{}\\n')
+elif sys.argv[1] == 'compare':
+    print('{}')
+""",
+        )
+        self.ports = [port + 10 for port in self.ports]
+        self._listen_for_reference()
+        log = self.root / 'wire.log'
+        result = subprocess.run(
+            self._command(),
+            env=dict(self._environment(), WIRE_LOG=str(log), REFERENCE_INSTANCE='2'),
+            capture_output=True, text=True, timeout=10,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((instance / '.audit.lock').exists())
+        self.assertFalse((self.reference / '.audit.lock').exists())
+        commands = (self.root / 'docker.log').read_text().splitlines()
+        self.assertTrue(commands)
+        self.assertTrue(all(command.startswith(f'lyracore-reference-2 {instance} {self.reference} ')
+                            for command in commands), commands)
+        calls = log.read_text().splitlines()
+        ports = f'--logon-port {self.ports[0]} --world-port {self.ports[1]}'
+        self.assertTrue(calls)
+        self.assertTrue(all(ports in call for call in calls if not call.startswith('compare ')), calls)
+        self.assertTrue(any(f'{instance}/provenance.json' in call for call in calls), calls)
+        self.assertTrue(self.output.exists())
+
+    def test_invalid_instance_is_refused(self):
+        for instance in ['0', '10', '01', 'a']:
+            with self.subTest(instance=instance):
+                result = subprocess.run(
+                    self._command(), env=dict(self._environment(), REFERENCE_INSTANCE=instance),
+                    capture_output=True, text=True, timeout=10,
+                )
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn('REFERENCE_INSTANCE must be 1 through 9', result.stderr)
+
+    def test_first_instance_keeps_the_callers_compose_project(self):
+        self._write_executable(
+            self.bin / 'docker',
+            '#!/bin/sh\necho "${COMPOSE_PROJECT_NAME-unset}" >> "$DOCKER_LOG"\n',
+        )
+        base = self._environment()
+        base.pop('COMPOSE_PROJECT_NAME', None)
+        base.pop('REFERENCE_INSTANCE', None)
+        cases = [({}, 'unset'), ({'REFERENCE_INSTANCE': '1'}, 'unset'),
+                 ({'COMPOSE_PROJECT_NAME': 'lyracore-audit-x'}, 'lyracore-audit-x'),
+                 ({'COMPOSE_PROJECT_NAME': 'lyracore-audit-x', 'REFERENCE_INSTANCE': '1'},
+                  'lyracore-audit-x')]
+        for extra, _ in cases:
+            subprocess.run(['/bin/bash', str(self.script), 'ps'], env=dict(base, **extra),
+                           check=True, capture_output=True, timeout=10)
+        self.assertEqual((self.root / 'docker.log').read_text().splitlines(),
+                         [expected for _, expected in cases])
 
 
 if __name__ == '__main__':

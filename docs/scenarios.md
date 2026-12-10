@@ -175,6 +175,10 @@ That command writes two independent scrubbed samples and compares them before re
 Golden Trace. Register it in `src/catalogue.rs`. The catalogue test checks generated files,
 recorded hashes and membership; `strictness-gate` then measures every variant.
 
+To record at the same time as someone else on one machine, use your own Reference Server instance:
+`REFERENCE_INSTANCE=N adapters/vmangos/reference.sh record-checked SCENARIO OUTPUT`. See
+[several instances](../adapters/vmangos/README.md#several-instances).
+
 Core tier 1 must pin a harness revision containing these entries and add each variant id to its
 Behavior's Feature Ledger `scenarios`. Add a tier 1 test for each id in
 `module/tests/conformance/tier1.rs` using `run_multi_scenario`, which calls
