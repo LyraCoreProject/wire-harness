@@ -4,13 +4,20 @@ use std::time::{Duration, Instant};
 use anyhow::{ensure, Context, Result};
 use wire_client::cli::Invocation;
 use wire_client::runner::{FixtureAdapter, PreparedClient};
-use wire_client::scenario::FixtureVerb;
+use wire_client::scenario::{EventState, FixtureVerb};
 use wire_client::{is_read_timeout, logon_at, LogonProofFailure, WireClient};
 use wow_world_messages::vanilla::{
     opcodes::ServerOpcodeMessage as Smsg, CMSG_MESSAGECHAT_ChatType, Language, CMSG_MESSAGECHAT,
 };
 
-pub struct Adapter(pub Invocation, pub Vec<u64>, pub Option<WireClient>);
+/// The invocation, the spawns to delete, the GM session, and each changed Game Event with
+/// whether it ran before setup.
+pub struct Adapter(
+    pub Invocation,
+    pub Vec<u64>,
+    pub Option<WireClient>,
+    pub Vec<(u32, bool)>,
+);
 
 pub fn logon(inv: &Invocation) -> Result<([u8; 40], String)> {
     retry_proof(|| logon_at(&inv.endpoints.logon_addr, &inv.account, &inv.password))
@@ -122,6 +129,11 @@ impl FixtureAdapter for Adapter {
                     self.1.pop();
                     discovered?;
                 }
+                FixtureVerb::GameEvent { event, state } => {
+                    self.3.push((*event, event_runs(gm, *event)?));
+                    set_event(gm, *event, *state == EventState::Start)?;
+                    drain(gm, &mut client)?;
+                }
                 FixtureVerb::Item { entry, count, .. } => {
                     gm.set_selection(client.self_guid)?;
                     drain(gm, &mut client)?;
@@ -214,7 +226,7 @@ impl FixtureAdapter for Adapter {
 
     fn cleanup(&mut self) -> Result<()> {
         self.2 = None;
-        if !self.1.is_empty() {
+        if !self.1.is_empty() || !self.3.is_empty() {
             let mut gm_inv = self.0.clone();
             gm_inv.account =
                 std::env::var("WIRE_GM_ACCOUNT").context("WIRE_GM_ACCOUNT is required")?;
@@ -237,8 +249,13 @@ impl FixtureAdapter for Adapter {
                     );
                 }
             }
+            // The server keeps an event's state for every later recording.
+            for (event, ran) in self.3.iter().rev() {
+                set_event(&mut gm, *event, *ran)?;
+            }
         }
         self.1.clear();
+        self.3.clear();
         Ok(())
     }
 }
@@ -295,6 +312,54 @@ fn names_removed(packet: &wire_client::decode::Packet, guid: u64) -> bool {
                         if guids.contains(&Field::Guid(guid)))))),
         _ => false,
     }
+}
+
+/// `.event <id>` describes a Game Event; `.event start <id>` and `.event stop <id>` change it.
+fn event_command(event: u32, run: Option<bool>) -> String {
+    match run {
+        None => format!(".event {event}"),
+        Some(true) => format!(".event start {event}"),
+        Some(false) => format!(".event stop {event}"),
+    }
+}
+
+/// Reads the first line of the `.event <id>` reply, `Event <id>: <description> [active]`, from a
+/// system message body.
+fn event_info_runs(body: &[u8], event: u32) -> Option<bool> {
+    let text = String::from_utf8_lossy(body);
+    let (_, line) = text.split_once(&format!("Event {event}: "))?;
+    Some(line.contains(" [active]"))
+}
+
+fn event_runs(gm: &mut WireClient, event: u32) -> Result<bool> {
+    command(gm, event_command(event, None))?;
+    gm.set_recv_timeout(Duration::from_millis(50))?;
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while Instant::now() < deadline {
+        match gm.recv_raw() {
+            Ok((0x0096, body)) => {
+                if let Some(runs) = event_info_runs(&body, event) {
+                    return Ok(runs);
+                }
+            }
+            Ok(_) => (),
+            Err(error) if is_read_timeout(&error) => (),
+            Err(error) => return Err(error),
+        }
+    }
+    anyhow::bail!("no reply to the game event {event} query")
+}
+
+/// vmangos refuses to start a running event or stop a stopped one, so only a change is sent.
+fn set_event(gm: &mut WireClient, event: u32, run: bool) -> Result<()> {
+    if event_runs(gm, event)? != run {
+        command(gm, event_command(event, Some(run)))?;
+        ensure!(
+            event_runs(gm, event)? == run,
+            "game event {event} did not change state"
+        );
+    }
+    Ok(())
 }
 
 fn item_command(entry: u32, count: u32) -> String {
@@ -515,6 +580,18 @@ mod tests {
             ".gobject delete 74565"
         );
         assert_eq!(delete_command(0xF130_0001_6000_0007), ".npc spawn delete 7");
+    }
+
+    #[test]
+    fn game_event_state_is_read_from_the_info_reply() {
+        assert_eq!(event_command(10, None), ".event 10");
+        assert_eq!(event_command(10, Some(true)), ".event start 10");
+        assert_eq!(event_command(10, Some(false)), ".event stop 10");
+        let active = b"\x0a\0\0\0\0Event 10: Children's Week [active]\0\0";
+        let stopped = b"\x0a\0\0\0\0Event 10: Children's Week\0\0";
+        assert_eq!(event_info_runs(active, 10), Some(true));
+        assert_eq!(event_info_runs(stopped, 10), Some(false));
+        assert_eq!(event_info_runs(active, 12), None);
     }
 
     #[test]

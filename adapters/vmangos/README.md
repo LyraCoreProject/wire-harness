@@ -241,6 +241,12 @@ DOCKER
 `down` removes this Compose project's containers and network; runtime files and the archive cache
 remain. Never use this fixture adapter against a production or shared Realm.
 
+The `game_event` Fixture Verb reads the event with `.event ID`, then sends `.event start ID` or
+`.event stop ID` when that changes it, and reads it again. Cleanup restores the state it found.
+The commands are `HandleEventInfoCommand`, `HandleEventStartCommand` and `HandleEventStopCommand`
+in the pinned
+[ServerCommands.cpp](https://raw.githubusercontent.com/vmangos/core/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Commands/ServerCommands.cpp).
+
 The `quest` Fixture Verb uses `.quest add ENTRY CHARACTER`. The final login snapshot verifies
 the declared log entries and incomplete or complete state through the same check as the LyraCore
 adapter. Complete state must follow from the normal add command; quest 2158 needs no objectives.

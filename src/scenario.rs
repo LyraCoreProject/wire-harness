@@ -67,6 +67,10 @@ pub enum FixtureVerb {
     Money {
         copper: u32,
     },
+    GameEvent {
+        event: u32,
+        state: EventState,
+    },
     Item {
         id: String,
         entry: u32,
@@ -97,6 +101,13 @@ pub enum FixtureVerb {
         entry: u32,
         offset: f32,
     },
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum EventState {
+    Start,
+    Stop,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize)]
@@ -1392,6 +1403,7 @@ fn validate_fixtures(fixtures: &[FixtureVerb]) -> Result<(BTreeSet<String>, BTre
     let mut items = BTreeSet::new();
     let mut binding_ids = BTreeSet::new();
     let mut gameobjects = BTreeSet::new();
+    let mut events = BTreeSet::new();
     for fixture in &fixtures[1..] {
         match fixture {
             FixtureVerb::Character { .. } => anyhow::bail!("duplicate Character fixture"),
@@ -1399,6 +1411,13 @@ fn validate_fixtures(fixtures: &[FixtureVerb]) -> Result<(BTreeSet<String>, BTre
                 ensure!(
                     (1..=65535).contains(spell_id) && spells.insert(*spell_id),
                     "invalid or duplicate spell fixture"
+                );
+            }
+            // vmangos numbers Game Events with 16 bits.
+            FixtureVerb::GameEvent { event, .. } => {
+                ensure!(
+                    (1..=65535).contains(event) && events.insert(*event),
+                    "invalid or duplicate game event fixture"
                 );
             }
             FixtureVerb::Item { id, entry, count } => {

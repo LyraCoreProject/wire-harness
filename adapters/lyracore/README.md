@@ -56,6 +56,11 @@ entry, so a missing template would pass setup unnoticed.
 Creature offsets follow the Character's orientation. Captured CREATE updates bind each scenario
 creature id to the spawned GUID and verify its entry and position.
 
+The `game_event` verb calls `debug_event_start(event_entry: u32)` or
+`debug_event_stop(event_entry: u32)`, which refuse an event the Realm has not imported. Cleanup
+calls `debug_event_clear(event_entry: u32)` to hand the event back to its calendar. The core tier 1
+Transport must handle `FixtureVerb::GameEvent` at the next pin.
+
 The known-node verb calls the agreed T2d reducer
 `debug_learn_taxi_node(character_guid: u64, node_id: u32)`. Core must restrict it to the Operator and
 `debug_reducers`, validate the Character and `game_taxi_node`, and use the discovery path to persist

@@ -1,0 +1,84 @@
+schema_version = 3
+id = "game_events"
+behavior = "game_events"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "event_visitor"
+reason = "Compare every Character field; what the quest givers do on their own is independent of reading their offers."
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Eventwatch"
+race = "human"
+class = "warrior"
+level = 10
+at = { map = 449, x = 16400.0, y = 14000.0, z = 500.0, orientation = 0.0 }
+
+# Children's Week runs and Hallow's End is stopped, whatever the calendar says.
+[[fixtures]]
+verb = "game_event"
+event = 10
+state = "start"
+
+[[fixtures]]
+verb = "game_event"
+event = 12
+state = "stop"
+
+# Orphan Matron Nightingale gives quest 1468 of Children's Week.
+[[fixtures]]
+verb = "creature"
+id = "matron"
+entry = 14450
+offset = 2.0
+
+# Jesper gives quest 8311 of Hallow's End.
+[[fixtures]]
+verb = "creature"
+id = "jesper"
+entry = 15310
+offset = -2.0
+
+[[steps]]
+id = "running_event_status"
+send = { opcode = "CMSG_QUESTGIVER_STATUS_QUERY", target = { fixture = "matron" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [387]
+expect = [
+  { opcode = 387, path = ["status"], value = { type = "unsigned", value = 5 }, count = 1 },
+]
+
+[[steps]]
+id = "stopped_event_status"
+send = { opcode = "CMSG_QUESTGIVER_STATUS_QUERY", target = { fixture = "jesper" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [387]
+expect = [
+  { opcode = 387, path = ["status"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps]]
+id = "running_event_offer"
+send = { opcode = "CMSG_QUESTGIVER_HELLO", target = { fixture = "matron" } }
+[steps.checkpoint]
+window_ms = 1000
+replies = [381]
+expect = [
+  { opcode = 381, path = ["quests", "0", "entry"], value = { type = "unsigned", value = 1468 }, count = 1 },
+]
+
+[[rules.data_fields]]
+name = "world_text_381_quest_title"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 381
+path = ["quests", "0", "title"]
