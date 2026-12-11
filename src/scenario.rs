@@ -71,6 +71,16 @@ pub enum FixtureVerb {
     Money {
         copper: u32,
     },
+    /// A party led by this Character, formed with the named Characters before any corpse fixture.
+    /// Naming a loot method or threshold sets both; the other defaults to group loot (3) or
+    /// uncommon (2). Under master loot (2) the leader is the master. Schema 4 only.
+    Party {
+        members: Vec<String>,
+        #[serde(default)]
+        loot_method: Option<u32>,
+        #[serde(default)]
+        loot_threshold: Option<u32>,
+    },
     /// A Hunter pet tamed from a creature of `entry`, out beside the Character at its final login.
     Pet {
         entry: u32,
@@ -458,6 +468,17 @@ pub enum ClientPacket {
     AutostoreLootItem { slot: u8 },
     #[serde(rename = "CMSG_LOOT_RELEASE")]
     LootRelease { target: Target },
+    /// `vote` is 0 to pass, 1 for need and 2 for greed, on the item of the last
+    /// `SMSG_LOOT_START_ROLL` the acting Character received.
+    #[serde(rename = "CMSG_LOOT_ROLL")]
+    LootRoll { vote: u8 },
+    /// The master looter gives loot window `slot` of the corpse to `player`.
+    #[serde(rename = "CMSG_LOOT_MASTER_GIVE")]
+    LootMasterGive {
+        target: Target,
+        slot: u8,
+        player: Target,
+    },
     #[serde(rename = "CMSG_USE_ITEM")]
     UseItem { bag: u8, slot: u8, spell_slot: u8 },
     #[serde(rename = "CMSG_READ_ITEM")]
@@ -904,6 +925,10 @@ pub struct PetButton {
     pub data: u32,
 }
 
+/// The corpse and slot of the last `SMSG_LOOT_START_ROLL` the acting Character received.
+pub const ROLL_GUID: &str = "roll:guid";
+pub const ROLL_SLOT: &str = "roll:slot";
+
 /// Bindings for the pet or charm the Character controls. The colon keeps them apart from
 /// fixture ids.
 pub const PET_GUID: &str = "pet:guid";
@@ -1106,6 +1131,13 @@ impl Scenario {
         );
         let (fixture_ids, nodes) = validate_fixtures(&self.fixtures)?;
         ensure!(
+            !self
+                .fixtures
+                .iter()
+                .any(|fixture| matches!(fixture, FixtureVerb::Party { .. })),
+            "schema 3 has no Characters to form a party with"
+        );
+        ensure!(
             !self.steps.is_empty() && self.steps.len() <= 256,
             "scenario needs 1 through 256 steps"
         );
@@ -1142,6 +1174,13 @@ impl Scenario {
             ensure!(
                 !matches!(send.target(), Some(Target::NamedCharacter(_))),
                 "schema 3 cannot target a named Character"
+            );
+            ensure!(
+                !matches!(
+                    send,
+                    ClientPacket::LootRoll { .. } | ClientPacket::LootMasterGive { .. }
+                ),
+                "group loot requests need named Characters"
             );
             if let ClientPacket::ActivateTaxi {
                 source,
@@ -1275,6 +1314,24 @@ impl Scenario {
             };
             ensure!(self.characters.iter().filter(|c| matches!(c.fixtures.first(), Some(FixtureVerb::Character { name: other, .. }) if other == name)).count() == 1, "duplicate Character name");
             validate_fixtures(&character.fixtures)?;
+        }
+        let mut grouped = BTreeSet::new();
+        for (index, character) in self.characters.iter().enumerate() {
+            for fixture in &character.fixtures {
+                let FixtureVerb::Party { members, .. } = fixture else {
+                    continue;
+                };
+                ensure!(
+                    grouped.insert(&character.id)
+                        && members.iter().all(|member| {
+                            grouped.insert(member)
+                                && self.characters[..index].iter().any(|earlier| {
+                                    earlier.id == *member && earlier.initially_connected
+                                })
+                        }),
+                    "a party names earlier, connected Characters, each in one party"
+                );
+            }
         }
         let mut opening_creates = BTreeSet::new();
         for create in &self.opening.fixture_creates {
@@ -1463,6 +1520,16 @@ impl Scenario {
                 );
                 if let Some(Target::NamedCharacter(id)) = send.target() {
                     ensure!(ids.contains(id), "request names an unknown Character");
+                }
+                if let ClientPacket::LootMasterGive { player, .. } = send {
+                    ensure!(
+                        match player {
+                            Target::Character => true,
+                            Target::NamedCharacter(id) => ids.contains(id),
+                            Target::Fixture(_) => false,
+                        },
+                        "master loot goes to a known Character"
+                    );
                 }
                 if let Some(Target::Fixture(id)) = send.target() {
                     ensure!(
@@ -1717,6 +1784,7 @@ fn validate_fixtures(fixtures: &[FixtureVerb]) -> Result<(BTreeSet<String>, BTre
     let mut binding_ids = BTreeSet::new();
     let mut gameobjects = BTreeSet::new();
     let mut events = BTreeSet::new();
+    let mut party = false;
     for fixture in &fixtures[1..] {
         match fixture {
             FixtureVerb::Character { .. } => anyhow::bail!("duplicate Character fixture"),
@@ -1755,6 +1823,22 @@ fn validate_fixtures(fixtures: &[FixtureVerb]) -> Result<(BTreeSet<String>, BTre
                     "duplicate or overflowing money fixture"
                 );
                 money = true;
+            }
+            FixtureVerb::Party {
+                members,
+                loot_method,
+                loot_threshold,
+            } => {
+                ensure!(
+                    !party && (1..=4).contains(&members.len()),
+                    "one party fixture names 1 through 4 members"
+                );
+                ensure!(
+                    loot_method.map_or(true, |method| method <= 4)
+                        && loot_threshold.map_or(true, |threshold| threshold <= 6),
+                    "invalid party loot rule"
+                );
+                party = true;
             }
             FixtureVerb::Pet { entry } => {
                 ensure!(
@@ -2294,7 +2378,10 @@ impl ClientPacket {
             Self::PushQuestToParty { .. } => Some(0x0276),
             Self::ActivateTaxiExpress { .. } => Some(0x01ae),
             Self::LootRelease { .. } => Some(0x0161),
-            Self::Loot { .. } | Self::AutostoreLootItem { .. } => None,
+            Self::Loot { .. }
+            | Self::AutostoreLootItem { .. }
+            | Self::LootRoll { .. }
+            | Self::LootMasterGive { .. } => None,
             Self::Unhandled { .. } => None,
             // The command Refusal is a system chat message.
             Self::TeleportToUnit { .. } => Some(0x0096),
@@ -2403,6 +2490,7 @@ impl ClientPacket {
             | Self::QuestLogRemove { .. }
             | Self::LootMoney
             | Self::AutostoreLootItem { .. }
+            | Self::LootRoll { .. }
             | Self::CancelCast { .. }
             | Self::Who { .. }
             | Self::FriendList
@@ -2550,6 +2638,7 @@ impl ClientPacket {
             | Self::GameobjUse { target }
             | Self::Loot { target }
             | Self::LootRelease { target }
+            | Self::LootMasterGive { target, .. }
             | Self::TaxiNodeStatusQuery { target }
             | Self::TaxiQueryAvailableNodes { target }
             | Self::QuestgiverStatus { target }
@@ -3245,6 +3334,25 @@ impl ClientPacket {
             Self::LootMoney => (0x015e, vec![]),
             Self::AutostoreLootItem { slot } => (0x0108, vec![*slot]),
             Self::LootRelease { .. } => (0x015f, guid.to_le_bytes().to_vec()),
+            Self::LootRoll { vote } => {
+                let mut body = handle(fixtures, ROLL_GUID)?.to_le_bytes().to_vec();
+                body.extend(u32::try_from(handle(fixtures, ROLL_SLOT)?)?.to_le_bytes());
+                body.push(*vote);
+                (0x02a0, body)
+            }
+            Self::LootMasterGive { slot, player, .. } => {
+                let player = match player {
+                    Target::Character => character_guid,
+                    Target::NamedCharacter(id) => {
+                        *characters.get(id).context("unbound Character target")?
+                    }
+                    Target::Fixture(_) => anyhow::bail!("master loot goes to a Character"),
+                };
+                let mut body = guid.to_le_bytes().to_vec();
+                body.push(*slot);
+                body.extend(player.to_le_bytes());
+                (0x02a3, body)
+            }
             Self::Unhandled { name, body } => (
                 u32::from(
                     crate::unhandled_requests::opcode(name).context("unknown unhandled request")?,

@@ -587,3 +587,30 @@ fn quest_log_requests_encode_slots_in_wire_order() {
         (0x0194, vec![1])
     );
 }
+
+#[test]
+fn a_party_fixture_names_earlier_connected_characters_under_schema_4() {
+    let scenario = include_str!("../scenarios/loot_collection.toml");
+    assert!(Scenario::parse(scenario).is_ok());
+    let party = r#"{ verb = "party", members = ["member"], loot_method = 3, loot_threshold = 1 }"#;
+    for invalid in [
+        r#"{ verb = "party", members = [] }"#,
+        r#"{ verb = "party", members = ["lead"] }"#,
+        r#"{ verb = "party", members = ["nobody"] }"#,
+        r#"{ verb = "party", members = ["member", "member"] }"#,
+        r#"{ verb = "party", members = ["member"], loot_method = 5 }"#,
+        r#"{ verb = "party", members = ["member"], loot_threshold = 7 }"#,
+    ] {
+        assert!(Scenario::parse(&scenario.replace(party, invalid)).is_err());
+    }
+    assert!(Scenario::parse(&scenario.replace(
+        r#"id = "member""#,
+        "id = \"member\"\ninitially_connected = false"
+    ))
+    .is_err());
+    let alone = include_str!("../scenarios/corpse_loot.toml").replace(
+        "[[steps]]\nid = \"too_far\"",
+        "[[fixtures]]\nverb = \"party\"\nmembers = [\"member\"]\n\n[[steps]]\nid = \"too_far\"",
+    );
+    assert!(Scenario::parse(&alone).is_err());
+}

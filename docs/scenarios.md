@@ -244,12 +244,13 @@ remain separate per recipient; GUID mapping remains shared across all recipients
 | `item` | `id`, `entry`, `count` | Grant one backpack stack, with nonzero entry and count from 1 through 255; entries and binding ids are unique. Setup fails if the item template cannot hold this count in one stack. |
 | `spell` | `spell_id` | Learn a spell from 1 through 65535; no duplicates. Both adapters require it in the final login spell list. |
 | `money` | `copper` | Set the exact balance, from 0 through 2,147,483,647; at most once. |
+| `party` | `members`, `loot_method`, `loot_threshold` | Form a Party led by this Character from 1 through 4 earlier, initially connected Characters, before any corpse fixture; at most once, and each Character is in one Party. Schema 4 only. Naming either loot field sets both, from `loot_method` 0 through 4 (default 3, group loot) and `loot_threshold` 0 through 6 (default 2); under master loot the leader is the master looter. Both adapters form it from the Characters' own requests and require the confirming `SMSG_GROUP_LIST`. A Party outlives a disconnect, so the scenario must end it with `CMSG_GROUP_DISBAND`. |
 | `quest` | `entry`, `state = "incomplete"` or `"complete"` | Add a quest to the next log slot, with no objective progress or timer. The normal grant path must produce the declared state. Entries are nonzero and unique; at most 20. |
 | `pet` | `entry` | Give a Hunter a pet tamed from a creature of `entry`, nonzero; at most once. Both adapters require the pet bar and the pet's CREATE in the final login. |
 | `game_event` | `event`, `state = "start"` or `"stop"` | Hold a Game Event running or stopped from 1 through 65535, whatever its calendar says; events are unique. Events are server-wide, so cleanup hands each back. On vmangos, cleanup restores whether the event runs, not its calendar: `.event start` and `.event stop` rewrite the event's start time in memory, and vmangos subtracts leap days when it checks a yearly event, so an event that cleanup stopped can start again at the next check (Children's Week for about two days). Record a scenario with this verb last in a session, or restart the Reference Server after it. |
 | `known_flight_node` | `node_id` | Learn one node, from 1 through 256; no duplicates. |
 | `creature` | `id`, `entry`, `offset` | Spawn a creature at a signed forward offset in yards, at most 100 from the Character. |
-| `creature_corpse` | `id`, `entry`, `offset` | Spawn a creature like `creature`, then leave it dead and tapped by the Character so the Character has loot rights. Both adapters require health 0 and the tapped-by-player dynamic flag in the final login CREATE. |
+| `creature_corpse` | `id`, `entry`, `offset` | Spawn a creature like `creature`, then leave it dead and tapped by the Character so the Character has loot rights. Both adapters require health 0 and the tapped-by-player dynamic flag in the final login CREATE. The vmangos adapter gives each a one-hour respawn delay, and holds corpses of one entry on their spawn points, which is how the opening tells them apart. |
 | `gameobject` | `id`, `entry`, `offset` | Spawn the world template of `entry` at a signed forward offset, at most 100 yards, facing the Character's orientation. Entries are unique. Both adapters require its gameobject CREATE in the final login. |
 
 Creature, corpse and gameobject ids are unique bindings for packet targets, for example `target = { fixture = "master" }`.
@@ -348,6 +349,12 @@ must name their fixtures from opening. `SMSG_LOOT_RESPONSE` decodes `guid` and `
 either `error` when `loot_type` is 0 or `gold` and `items` (`slot`, `entry`, `count`, `display`,
 `unknown`, `random_property`, `slot_type`). `SMSG_LOOT_RELEASE_RESPONSE` decodes `guid` and
 `result`, `SMSG_LOOT_REMOVED` decodes `slot`, and `SMSG_LOOT_CLEAR_MONEY` has no fields.
+
+`CMSG_LOOT_ROLL` (`vote` 0 to pass, 1 for need, 2 for greed) answers the acting Character's last
+`SMSG_LOOT_START_ROLL`. `CMSG_LOOT_MASTER_GIVE` names the corpse `target`, the loot window `slot`
+and the receiving `player`. The roll replies decode their roll byte as `die_roll` when it is 1
+through 100 and as `roll_marker` otherwise, so a random rule for die rolls does not excuse a pass
+or an announcement. `SMSG_LOOT_MASTER_LIST` decodes its `looters`.
 
 `CMSG_GAMEOBJ_USE` names a gameobject `target`. vmangos answers a use with the object's update
 and no reply opcode, so the step must assert an update field, or declare no reply and no broadcast

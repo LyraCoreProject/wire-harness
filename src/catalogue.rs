@@ -327,6 +327,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/lfg_preferences.json"),
     },
     Entry {
+        id: "loot_collection",
+        scenario: include_str!("../scenarios/loot_collection.toml"),
+        trace: include_str!("../traces/loot_collection.json"),
+    },
+    Entry {
         id: "lottery_requests",
         scenario: include_str!("../scenarios/lottery_requests.toml"),
         trace: include_str!("../traces/lottery_requests.json"),

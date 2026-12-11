@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use wire_client::decode::{decode, Field};
-use wire_client::scenario::{ClientPacket, FixtureVerb, Scenario, Target};
+use wire_client::scenario::{ClientPacket, FixtureVerb, Scenario, Target, ROLL_GUID, ROLL_SLOT};
 
 const SCENARIO: &str = include_str!("../scenarios/corpse_loot.toml");
 
@@ -207,4 +207,96 @@ fn loot_and_autostore_requests_need_checkpoint_assertions() {
         assert!(invalid.len() < SCENARIO.len());
         assert!(Scenario::parse(&invalid).is_err());
     }
+}
+
+#[test]
+fn group_loot_requests_name_the_corpse_slot_and_player() {
+    let corpse = 0xF130000DF1000007u64;
+    let fixtures = BTreeMap::from([
+        ("corpse".to_owned(), corpse),
+        (ROLL_GUID.to_owned(), corpse),
+        (ROLL_SLOT.to_owned(), 2),
+    ]);
+    let characters = BTreeMap::from([("member".to_owned(), 9u64)]);
+    let mut roll = corpse.to_le_bytes().to_vec();
+    roll.extend(2u32.to_le_bytes());
+    roll.push(1);
+    assert_eq!(
+        ClientPacket::LootRoll { vote: 1 }
+            .encode(5, &fixtures)
+            .unwrap(),
+        (0x02a0, roll)
+    );
+    assert!(ClientPacket::LootRoll { vote: 1 }
+        .encode(5, &BTreeMap::new())
+        .is_err());
+    let give = ClientPacket::LootMasterGive {
+        target: Target::Fixture("corpse".into()),
+        slot: 3,
+        player: Target::NamedCharacter("member".into()),
+    };
+    let mut body = corpse.to_le_bytes().to_vec();
+    body.push(3);
+    body.extend(9u64.to_le_bytes());
+    assert_eq!(
+        give.encode_with(5, &fixtures, &characters).unwrap(),
+        (0x02a3, body)
+    );
+}
+
+#[test]
+fn roll_replies_keep_vote_markers_apart_from_die_rolls() {
+    let roll = |number: u8, kind: u8| {
+        let mut body = 9u64.to_le_bytes().to_vec();
+        body.extend(0u32.to_le_bytes());
+        body.extend(5u64.to_le_bytes());
+        for word in [5206u32, 0, 0] {
+            body.extend(word.to_le_bytes());
+        }
+        body.extend([number, kind]);
+        body
+    };
+    for (number, name) in [
+        (0, "roll_marker"),
+        (1, "die_roll"),
+        (100, "die_roll"),
+        (128, "roll_marker"),
+    ] {
+        let packet = decode(0x02a2, &roll(number, 1)).unwrap();
+        assert_eq!(packet.fields["roller"], Field::Guid(5));
+        assert_eq!(packet.fields["entry"], Field::Unsigned(5206));
+        assert_eq!(packet.fields[name], Field::Unsigned(number.into()));
+    }
+    let body = roll(7, 1);
+    for end in 0..body.len() {
+        assert!(decode(0x02a2, &body[..end]).is_err());
+    }
+
+    let mut won = 9u64.to_le_bytes().to_vec();
+    for word in [0u32, 5206, 0, 0] {
+        won.extend(word.to_le_bytes());
+    }
+    won.extend(5u64.to_le_bytes());
+    won.extend([42, 1]);
+    let packet = decode(0x029f, &won).unwrap();
+    assert_eq!(packet.fields["winner"], Field::Guid(5));
+    assert_eq!(packet.fields["die_roll"], Field::Unsigned(42));
+
+    let mut start = 9u64.to_le_bytes().to_vec();
+    for word in [0u32, 5206, 0, 0, 60_000] {
+        start.extend(word.to_le_bytes());
+    }
+    let packet = decode(0x02a1, &start).unwrap();
+    assert_eq!(packet.fields["countdown"], Field::Unsigned(60_000));
+
+    let mut candidates = vec![2];
+    candidates.extend(5u64.to_le_bytes());
+    candidates.extend(6u64.to_le_bytes());
+    let packet = decode(0x02a4, &candidates).unwrap();
+    assert_eq!(
+        packet.fields["looters"],
+        Field::List(vec![Field::Guid(5), Field::Guid(6)])
+    );
+    candidates.push(0);
+    assert!(decode(0x02a4, &candidates).is_err());
 }

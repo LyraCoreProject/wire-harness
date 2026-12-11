@@ -3,7 +3,7 @@ use std::time::{Duration, Instant};
 
 use anyhow::{ensure, Context, Result};
 use wire_client::cli::Invocation;
-use wire_client::runner::{FixtureAdapter, PreparedClient};
+use wire_client::runner::{FixtureAdapter, PartyMember, PreparedClient};
 use wire_client::scenario::{EventState, FixtureVerb};
 use wire_client::{is_read_timeout, logon_at, LogonProofFailure, WireClient};
 use wow_world_messages::vanilla::{
@@ -41,6 +41,14 @@ fn retry_proof<T>(mut attempt: impl FnMut() -> Result<T>) -> Result<T> {
 
 impl FixtureAdapter for Adapter {
     fn prepare(&mut self, fixtures: &[FixtureVerb]) -> Result<PreparedClient> {
+        self.prepare_in_party(fixtures, &mut [])
+    }
+
+    fn prepare_in_party(
+        &mut self,
+        fixtures: &[FixtureVerb],
+        members: &mut [PartyMember<'_>],
+    ) -> Result<PreparedClient> {
         ensure!(!fixtures.is_empty(), "Character fixture is required");
         // reference.sh exports the ports of the instance it records on; instance 1 has the defaults.
         let port =
@@ -158,6 +166,8 @@ impl FixtureAdapter for Adapter {
                     command(gm, format!(".modify money {copper}"))?;
                     drain(gm, &mut client)?;
                 }
+                // vmangos has no GM command that forms a party, and a dropped connection keeps it.
+                FixtureVerb::Party { .. } => super::form_party(&mut client, members, verb)?,
                 FixtureVerb::Creature { .. }
                 | FixtureVerb::CreatureCorpse { .. }
                 | FixtureVerb::Gameobject { .. }
@@ -437,13 +447,30 @@ const CORPSE_TAG_DISTANCE: f32 = 2.0;
 
 /// GM commands, with the new creature selected, that bring the gameplay Character into reach of
 /// a frozen corpse fixture. The Character's first hit makes it the loot recipient. `.die` then
-/// kills the creature as the GM and keeps that recipient, because `GM.CreditOnDie = 1`.
-fn corpse_commands(name: &str, at: &wire_client::scenario::Position, offset: f32) -> [String; 3] {
+/// kills the creature as the GM and keeps that recipient, because `GM.CreditOnDie = 1`. The long
+/// respawn delay stops a new spawn from coming back during the scenario: the default is 25 s.
+fn corpse_commands(name: &str, at: &wire_client::scenario::Position, offset: f32) -> [String; 4] {
     [
         ".freeze".into(),
+        ".npc set respawntime 3600".into(),
         position_command(at, offset - CORPSE_TAG_DISTANCE),
         format!(".namego {name}"),
     ]
+}
+
+/// With the new creature selected and the GM on its spawn point, stops it wandering and respawns
+/// it there.
+const HOLD_AT_SPAWN: [&str; 2] = [".npc spawn movetype idle", ".npc spawn move"];
+const RESPAWN_TICK: Duration = Duration::from_millis(400);
+
+fn shares_entry(fixtures: &[FixtureVerb], entry: u32) -> bool {
+    fixtures
+        .iter()
+        .filter(
+            |verb| matches!(verb, FixtureVerb::CreatureCorpse { entry: own, .. } if *own == entry),
+        )
+        .count()
+        > 1
 }
 
 /// Spawns, tags and kills each corpse fixture while the GM is in GM mode.
@@ -468,6 +495,17 @@ fn spawn_corpses(
         spawned.push(guid);
         bindings.insert(id.clone(), guid);
         gm.set_selection(guid)?;
+        if shares_entry(fixtures, *entry) {
+            // The opening tells corpses of one entry apart by where they lie, and a wandering
+            // creature moves before it can be frozen. Respawn it, idle, on its spawn point.
+            let [idle, respawn] = HOLD_AT_SPAWN;
+            command(gm, idle.into())?;
+            drain(gm, client)?;
+            command(gm, respawn.into())?;
+            // Long enough for the respawn, short enough that `.freeze` lands before the creature
+            // notices a Character and chases.
+            drain_one(gm, RESPAWN_TICK)?;
+        }
         for message in corpse_commands(name, at, *offset) {
             command(gm, message)?;
             drain(gm, client)?;
@@ -680,7 +718,7 @@ mod tests {
     }
 
     #[test]
-    fn corpse_is_frozen_before_the_character_is_brought_into_reach() {
+    fn corpse_is_held_and_frozen_before_the_character_is_brought_into_reach() {
         let at = wire_client::scenario::Position {
             map: 1,
             x: 10.0,
@@ -692,10 +730,27 @@ mod tests {
             corpse_commands("Looter", &at, 15.0),
             [
                 ".freeze".to_owned(),
+                ".npc set respawntime 3600".to_owned(),
                 ".go xyzo 23 20 5 0 1".to_owned(),
                 ".namego Looter".to_owned(),
             ]
         );
+    }
+
+    #[test]
+    fn only_corpses_of_a_shared_entry_are_held_at_their_spawn() {
+        let corpse = |id: &str, entry| FixtureVerb::CreatureCorpse {
+            id: id.into(),
+            entry,
+            offset: 2.0,
+        };
+        let fixtures = [
+            corpse("first", 3569),
+            corpse("second", 3569),
+            corpse("other", 721),
+        ];
+        assert!(shares_entry(&fixtures, 3569));
+        assert!(!shares_entry(&fixtures, 721));
     }
 
     #[test]
