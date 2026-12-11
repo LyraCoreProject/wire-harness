@@ -20,7 +20,8 @@ by a named Equivalence Rule, and unexplained survivors. In-process callers can u
 `wire_client::strictness::analyze(&GoldenTrace)`. Inspect each survivor and tighten the scenario or
 rule before opening a PR.
 New catalogue scenarios must have zero unexplained survivors. `vanilla-wire strictness-gate` checks
-the whole catalogue against `strictness_allowlist.json`, one scenario per core, largest trace first. That file records existing gaps with a
+the whole catalogue against `strictness_allowlist.json`, one scenario per core, largest trace
+first. That file records existing gaps with a
 reason for each mutation id. CI checks that the entries match the current report exactly.
 For pull requests, CI also rejects entries absent from the allowlist at the merge base with main.
 The pull request introducing the file establishes the initial approved entries. Later additions
@@ -564,9 +565,9 @@ An `[[rules.unexpected_packets]]` entry names a checkpoint and opcode. Set
 `subject_guid_high = 61744` to excuse only packets whose decoded subject GUID has `0xF130` in
 its upper 16 bits, the creature GUID type. A filtered rule decodes and records the packet fields;
 missing subject GUIDs, other GUID types and malformed packets remain differences. A filtered
-`SMSG_SPELLLOGEXECUTE` (588) with an effect kind the decoder does not know keeps only its caster and
-spell, which is enough for the rule; a declared one with such an effect is still malformed. Without
-this field, the rule keeps its existing opcode-wide meaning and undeclared packet bodies stay
+`SMSG_SPELLLOGEXECUTE` (588) whose effects are well formed up to an effect kind the decoder does
+not know keeps only its caster and spell, which is enough for the rule. A truncated or garbled one,
+and a declared one with such an effect, are still malformed. Without this field, the rule keeps its existing opcode-wide meaning and undeclared packet bodies stay
 discarded.
 
 `runner::FixtureAdapter` owns setup and cleanup. `runner::Transport` owns the wire boundary and
