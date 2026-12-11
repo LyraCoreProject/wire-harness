@@ -3,7 +3,7 @@ use std::process::{Command, Stdio};
 
 use anyhow::{ensure, Context, Result};
 use wire_client::cli::Invocation;
-use wire_client::runner::{FixtureAdapter, PreparedClient};
+use wire_client::runner::{FixtureAdapter, PartyMember, PreparedClient};
 use wire_client::scenario::{EventState, FixtureVerb};
 
 pub struct Adapter {
@@ -109,6 +109,8 @@ fn reducer_calls(guid: u64, fixtures: &[FixtureVerb]) -> Vec<(&'static str, serd
             FixtureVerb::Spell { spell_id } => vec![("debug_learn_spell", json!([guid, spell_id]))],
             FixtureVerb::Quest { entry, .. } => vec![("debug_grant_quest", json!([guid, entry]))],
             FixtureVerb::Money { copper } => vec![("debug_set_money", json!([guid, copper]))],
+            // The Characters' own requests form the party; see `form_party`.
+            FixtureVerb::Party { .. } => Vec::new(),
             // Core makes the pet in one transaction, as vmangos' instant tame does. This needs a
             // core revision with the reducer.
             FixtureVerb::Pet { entry } => vec![("debug_grant_pet", json!([guid, entry]))],
@@ -137,11 +139,19 @@ fn reducer_calls(guid: u64, fixtures: &[FixtureVerb]) -> Vec<(&'static str, serd
 
 impl FixtureAdapter for Adapter {
     fn prepare(&mut self, fixtures: &[FixtureVerb]) -> Result<PreparedClient> {
+        self.prepare_in_party(fixtures, &mut [])
+    }
+
+    fn prepare_in_party(
+        &mut self,
+        fixtures: &[FixtureVerb],
+        members: &mut [PartyMember<'_>],
+    ) -> Result<PreparedClient> {
         let fixture = fixtures.first().context("Character fixture is required")?;
         let FixtureVerb::Character { at, .. } = fixture else {
             anyhow::bail!("Character must be the first fixture")
         };
-        let client = super::create(&self.invocation, fixture)?;
+        let mut client = super::create(&self.invocation, fixture)?;
         let guid = client.self_guid;
         for verb in fixtures.iter().filter(|verb| {
             !matches!(
@@ -156,6 +166,9 @@ impl FixtureAdapter for Adapter {
             }
             if let FixtureVerb::GameEvent { event, .. } = verb {
                 self.events.push(*event);
+            }
+            if let FixtureVerb::Party { .. } = verb {
+                super::form_party(&mut client, members, verb)?;
             }
         }
         drop(client);
@@ -246,6 +259,16 @@ mod tests {
                 serde_json::json!([17, 3569, 2.0])
             )]
         );
+    }
+
+    #[test]
+    fn party_fixture_calls_no_reducer() {
+        let party = FixtureVerb::Party {
+            members: vec!["member".into()],
+            loot_method: Some(3),
+            loot_threshold: Some(1),
+        };
+        assert_eq!(reducer_calls(17, &[party]), vec![]);
     }
 
     #[test]

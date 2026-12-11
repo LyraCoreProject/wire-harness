@@ -1109,6 +1109,40 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
         0x0162 => {
             fields.insert("slot".into(), Field::Unsigned(body.u8()?.into()));
         }
+        // SMSG_LOOT_ROLL_WON, SMSG_LOOT_START_ROLL and SMSG_LOOT_ROLL name a corpse and slot.
+        0x029f | 0x02a1 | 0x02a2 => {
+            let mut set = |name: &str, value| fields.insert(name.into(), value);
+            set("guid", body.guid()?);
+            set("slot", body.uint32()?);
+            if opcode == 0x02a2 {
+                set("roller", body.guid()?);
+            }
+            for name in ["entry", "suffix", "random_property"] {
+                set(name, body.uint32()?);
+            }
+            if opcode == 0x029f {
+                set("winner", body.guid()?);
+            }
+            if opcode == 0x02a1 {
+                set("countdown", body.uint32()?);
+            } else {
+                // 1 through 100 is a die roll. 0 announces a need vote and 128 a pass or greed.
+                let roll = body.u8()?;
+                let name = if (1..=100).contains(&roll) {
+                    "die_roll"
+                } else {
+                    "roll_marker"
+                };
+                set(name, Field::Unsigned(roll.into()));
+                set("roll_type", body.uint8()?);
+            }
+        }
+        0x02a4 => {
+            let count = body.u8()?;
+            ensure!(count <= 40, "invalid master loot candidate count");
+            let looters = (0..count).map(|_| body.guid()).collect::<Result<_>>()?;
+            fields.insert("looters".into(), Field::List(looters));
+        }
         0x0165 => (),
         0x0166 => {
             fields.insert(

@@ -8,19 +8,35 @@ use crate::decode::Field;
 use crate::scenario::{
     ClientPacket, FixtureVerb, Observation, Position, Scenario, SessionAction, AUCTION_ID_HANDLE,
     CHARTER_HANDLE, DUEL_FLAG, GUILD_ID_HANDLE, MAIL_ID_HANDLE, MAIL_TEXT_HANDLE,
-    PETITION_ID_HANDLE, PET_GUID, PET_NUMBER,
+    PETITION_ID_HANDLE, PET_GUID, PET_NUMBER, ROLL_GUID, ROLL_SLOT,
 };
 use crate::{is_read_timeout, WireClient};
 
 pub trait FixtureAdapter {
     /// Returns a connected client after fixture setup and the adapter's checks succeed.
     fn prepare(&mut self, fixtures: &[FixtureVerb]) -> Result<PreparedClient>;
+    /// `prepare` for a Character whose `party` fixture names Characters prepared before it.
+    /// `members` holds them in the fixture's order.
+    fn prepare_in_party(
+        &mut self,
+        fixtures: &[FixtureVerb],
+        members: &mut [PartyMember<'_>],
+    ) -> Result<PreparedClient> {
+        ensure!(members.is_empty(), "adapter cannot form a party");
+        self.prepare(fixtures)
+    }
     fn reconnect(&mut self, _fixture: &FixtureVerb) -> Result<PreparedClient> {
         anyhow::bail!("adapter does not support reconnect")
     }
     fn cleanup(&mut self) -> Result<()> {
         Ok(())
     }
+}
+
+/// A connected Character that a `party` fixture names.
+pub struct PartyMember<'a> {
+    pub name: String,
+    pub client: &'a mut WireClient,
 }
 
 pub struct PreparedClient {
@@ -283,6 +299,24 @@ fn duel_flag(observations: &[Observation], character: &str) -> Option<u64> {
         })
 }
 
+/// The corpse and slot under the last Loot Roll offered to `character`.
+fn offered_roll(observations: &[Observation], character: &str) -> Option<(u64, u64)> {
+    observations
+        .iter()
+        .rev()
+        .filter(|frame| frame.character.as_deref() == Some(character))
+        .filter(|frame| frame.packet.opcode == 0x02a1)
+        .find_map(|frame| {
+            match (
+                frame.packet.fields.get("guid"),
+                frame.packet.fields.get("slot"),
+            ) {
+                (Some(Field::Guid(guid)), Some(Field::Unsigned(slot))) => Some((*guid, *slot)),
+                _ => None,
+            }
+        })
+}
+
 pub fn run_multi_on(
     scenario: &Scenario,
     transport: &mut impl MultiTransport,
@@ -341,6 +375,10 @@ pub fn run_multi_on(
             reply_handles(&observations, actor, guid, &mut fixtures);
             if let Some(flag) = duel_flag(&observations, actor) {
                 fixtures.insert(DUEL_FLAG.into(), flag);
+            }
+            if let Some((guid, slot)) = offered_roll(&observations, actor) {
+                fixtures.insert(ROLL_GUID.into(), guid);
+                fixtures.insert(ROLL_SLOT.into(), slot);
             }
             let (opcode, mut body) = send.encode_with(guid, &fixtures, &characters)?;
             send.finish(
