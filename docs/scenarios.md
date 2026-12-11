@@ -291,11 +291,11 @@ teaches the Character spell 13481 (the instant tame Tame Beast ends with), casts
 then deletes the spawn and unlearns the spell.
 
 Pet and stable requests are `CMSG_PET_ACTION` (`data`, the packed button, and an optional `target`),
-`CMSG_PET_SET_ACTION` (one or two `buttons` of `position` and `data`),
+`CMSG_PET_SET_ACTION` (one or two `buttons` of `position` and `data`), `CMSG_PET_ABANDON`,
 `CMSG_PET_RENAME` (`name`), `CMSG_PET_NAME_QUERY`, `CMSG_REQUEST_PET_INFO`,
 `MSG_LIST_STABLED_PETS`, `CMSG_STABLE_PET`, `CMSG_UNSTABLE_PET`, `CMSG_BUY_STABLE_SLOT` and
 `CMSG_UNLEARN_SKILL` (`skill`). The stable requests name a stable master as `target`. A pet request
-addresses the unit on the last pet bar the Character received; the
+addresses the unit on the last pet bar the Character received, which `target = "pet"` also names; the
 pet number comes from that unit's CREATE. Only schema 3 scenarios can use them.
 
 The vmangos adapter checks that the gameplay Account's global and realm security levels are zero.

@@ -1471,11 +1471,40 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             let mut effects = Vec::new();
             for _ in 0..count {
                 let kind = body.u32()?;
-                ensure!(kind == 24, "unsupported spell execute effect");
                 let count = body.u32()?;
+                // Create Item logs item entries; summoning, dismissing and threat log the unit.
+                let logged = match kind {
+                    // Power Drain logs what it took from the unit.
+                    8 => {
+                        ensure!(count <= 16, "too many spell execute targets");
+                        let drains = (0..count)
+                            .map(|_| {
+                                Ok(Field::Object(BTreeMap::from([
+                                    (
+                                        "target".into(),
+                                        Field::Guid(u64::from_le_bytes(body.bytes()?)),
+                                    ),
+                                    ("amount".into(), Field::Unsigned(body.u32()?.into())),
+                                    ("power".into(), Field::Unsigned(body.u32()?.into())),
+                                    ("multiplier".into(), Field::Unsigned(body.u32()?.into())),
+                                ])))
+                            })
+                            .collect::<Result<_>>()?;
+                        ("drains", Field::List(drains))
+                    }
+                    24 => ("items", body.records(count, &["entry"])?),
+                    28 | 56 | 63 | 102 => {
+                        ensure!(count <= 16, "too many spell execute targets");
+                        let targets = (0..count)
+                            .map(|_| Ok(Field::Guid(u64::from_le_bytes(body.bytes()?))))
+                            .collect::<Result<_>>()?;
+                        ("targets", Field::List(targets))
+                    }
+                    _ => bail!("unsupported spell execute effect"),
+                };
                 effects.push(Field::Object(BTreeMap::from([
                     ("kind".into(), Field::Unsigned(kind.into())),
-                    ("items".into(), body.records(count, &["entry"])?),
+                    (logged.0.into(), logged.1),
                 ])));
             }
             fields.insert("effects".into(), Field::List(effects));
@@ -2562,9 +2591,18 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                 Field::WallClockMs(u64::from(body.u32()?) * 1000),
             );
         }
+        0x0138 => {
+            fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
+            for name in ["result", "reason"] {
+                fields.insert(name.into(), Field::Unsigned(body.u8()?.into()));
+            }
+        }
         0x0159 => {
             fields.insert("guid".into(), body.packed_guid()?);
             fields.insert("enabled".into(), Field::Unsigned(body.u8()?.into()));
+        }
+        0x0173 => {
+            fields.insert("reason".into(), Field::Unsigned(body.u8()?.into()));
         }
         // vmangos sends no body.
         0x0178 => (),
@@ -2606,6 +2644,15 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                     ])));
                 }
                 fields.insert("cooldowns".into(), Field::List(cooldowns));
+            }
+        }
+        0x017a => {
+            fields.insert(
+                "guid".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+            for name in ["react", "command", "unused", "bar_flags"] {
+                fields.insert(name.into(), Field::Unsigned(body.u8()?.into()));
             }
         }
         0x026f => {
