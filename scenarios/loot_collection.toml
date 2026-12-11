@@ -1,0 +1,456 @@
+# A leader and a member share two Bogling corpses. The leader opens the first under group loot,
+# passes on its item and the member wins the Loot Roll. The leader then switches to master loot,
+# is refused an auto-store of the second corpse's item, and gives it to the member.
+#
+# The threshold is common (1), below what a stock client's menu offers: no creature's loot is one
+# certain item of uncommon quality, and both servers accept the value.
+schema_version = 4
+id = "loot_collection"
+behavior = "loot_collection"
+
+[opening]
+window_ms = 3000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "The Behavior is what each Group member learns about the corpses, the rolls and the items it receives."
+all_objects = true
+unordered_characters = true
+exclude_transports = true
+packets = []
+
+[[characters]]
+id = "member"
+fixtures = [
+    { verb = "character", name = "Lootmember", race = "human", class = "mage", level = 60, at = { map = 1, x = 16500.0, y = 12602.0, z = 500.0, orientation = 0.0 } },
+]
+
+# Bogling: 100% Bogling Root (5206) and 1 through 4 copper.
+[[characters]]
+id = "lead"
+fixtures = [
+    { verb = "character", name = "Lootlead", race = "human", class = "mage", level = 60, at = { map = 1, x = 16500.0, y = 12600.0, z = 500.0, orientation = 0.0 } },
+    { verb = "party", members = ["member"], loot_method = 3, loot_threshold = 1 },
+    { verb = "creature_corpse", id = "roll_corpse", entry = 3569, offset = 2.0 },
+    { verb = "creature_corpse", id = "master_corpse", entry = 3569, offset = 3.0 },
+]
+
+[[steps]]
+id = "open_roll_corpse"
+character = "lead"
+send = { opcode = "CMSG_LOOT", target = { fixture = "roll_corpse" } }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [352]
+broadcasts = [{ opcode = 673, stream = "roll" }, { opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 352
+path = ["items", "0", "entry"]
+value = { type = "unsigned", value = 5206 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 352
+path = ["items", "0", "slot_type"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 673
+path = ["entry"]
+value = { type = "unsigned", value = 5206 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 673
+path = ["countdown"]
+value = { type = "unsigned", value = 60000 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "member"
+broadcasts = [{ opcode = 673, stream = "roll" }, { opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 673
+path = ["entry"]
+value = { type = "unsigned", value = 5206 }
+count = 1
+
+[[steps]]
+id = "leader_passes"
+character = "lead"
+send = { opcode = "CMSG_LOOT_ROLL", vote = 0 }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 674, stream = "votes" }, { opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 674
+path = ["roll_marker"]
+value = { type = "unsigned", value = 128 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 674
+path = ["roll_type"]
+value = { type = "unsigned", value = 128 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "member"
+broadcasts = [{ opcode = 674, stream = "votes" }, { opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 674
+path = ["roll_marker"]
+value = { type = "unsigned", value = 128 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 674
+path = ["roll_type"]
+value = { type = "unsigned", value = 128 }
+count = 1
+
+[[steps]]
+id = "member_needs"
+character = "member"
+send = { opcode = "CMSG_LOOT_ROLL", vote = 1 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 674, stream = "votes" }, { opcode = 671, stream = "winner" }, { opcode = 354, stream = "removed" }, { opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 674
+path = ["roll_marker"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 671
+path = ["entry"]
+value = { type = "unsigned", value = 5206 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 671
+path = ["roll_type"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 354
+path = ["slot"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "member"
+broadcasts = [{ opcode = 674, stream = "votes" }, { opcode = 671, stream = "winner" }, { opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 674
+path = ["roll_marker"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 671
+path = ["entry"]
+value = { type = "unsigned", value = 5206 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 671
+path = ["roll_type"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps]]
+id = "release_roll_corpse"
+character = "lead"
+send = { opcode = "CMSG_LOOT_RELEASE", target = { fixture = "roll_corpse" } }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [353]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 353
+path = ["result"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "member"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "set_master_loot"
+character = "lead"
+send = { opcode = "CMSG_LOOT_METHOD", method = 2, target = "character", threshold = 1 }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [125]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["loot_method"]
+value = { type = "unsigned", value = 2 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["loot_threshold"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "member"
+broadcasts = [{ opcode = 125, stream = "group" }, { opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["loot_method"]
+value = { type = "unsigned", value = 2 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["loot_threshold"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps]]
+id = "open_master_corpse"
+character = "lead"
+send = { opcode = "CMSG_LOOT", target = { fixture = "master_corpse" } }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [352]
+broadcasts = [{ opcode = 676, stream = "candidates" }, { opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 352
+path = ["items", "0", "entry"]
+value = { type = "unsigned", value = 5206 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 352
+path = ["items", "0", "slot_type"]
+value = { type = "unsigned", value = 2 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "member"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "master_auto_store_refused"
+character = "lead"
+send = { opcode = "CMSG_AUTOSTORE_LOOT_ITEM", slot = 0 }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [352]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 352
+path = ["loot_type"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 352
+path = ["error"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "member"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "master_gives"
+character = "lead"
+send = { opcode = "CMSG_LOOT_MASTER_GIVE", target = { fixture = "master_corpse" }, slot = 0, player = { named_character = "member" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [354]
+broadcasts = [{ opcode = 358, stream = "item" }, { opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 354
+path = ["slot"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 358
+path = ["entry"]
+value = { type = "unsigned", value = 5206 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 358
+path = ["count"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "member"
+broadcasts = [{ opcode = 358, stream = "item" }, { opcode = 170, stream = "merged" }, { opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 358
+path = ["entry"]
+value = { type = "unsigned", value = 5206 }
+count = 1
+
+[[steps.checkpoint.characters.expect]]
+opcode = 358
+path = ["count"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps]]
+id = "release_master_corpse"
+character = "lead"
+send = { opcode = "CMSG_LOOT_RELEASE", target = { fixture = "master_corpse" } }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [353]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 353
+path = ["result"]
+value = { type = "unsigned", value = 1 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "member"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "disband"
+character = "lead"
+send = { opcode = "CMSG_GROUP_DISBAND" }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [127]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 119, stream = "removed" }, { opcode = 124, stream = "destroyed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 127
+path = ["result"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[steps.checkpoint.characters]]
+character = "member"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 119, stream = "removed" }, { opcode = 124, stream = "destroyed" }]
+
+[[steps.checkpoint.characters.expect]]
+opcode = 125
+path = ["member_count"]
+value = { type = "unsigned", value = 0 }
+count = 1
+
+[[rules.random]]
+name = "corpse_money_roll"
+reason = "vmangos rolls each Bogling's money uniformly from its template's 1 through 4 copper at the kill."
+opcode = 352
+path = ["gold"]
+range = { type = "unsigned", minimum = 1, maximum = 4 }
+
+[[rules.random]]
+name = "need_die_roll"
+reason = "vmangos rolls each need vote uniformly from 1 through 100 (Group::CountTheRoll)."
+opcode = 674
+path = ["die_roll"]
+range = { type = "unsigned", minimum = 1, maximum = 100 }
+
+[[rules.random]]
+name = "winning_die_roll"
+reason = "The winner's roll is the die roll its need vote was just given."
+opcode = 671
+path = ["die_roll"]
+range = { type = "unsigned", minimum = 1, maximum = 100 }
+same_as = "need_die_roll"
+
+[[rules.identities]]
+name = "won_item_guid_word"
+reason = "The won item's CREATE repeats its allocated GUID word. Identity consistency is unchecked: single sample."
+character = "member"
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "won_item_owner_word"
+reason = "The won item names its owner's allocated GUID word. Identity consistency is unchecked: single sample."
+character = "member"
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
+
+[[rules.identities]]
+name = "won_item_container_word"
+reason = "The won item names its container's allocated GUID word. Identity consistency is unchecked: single sample."
+character = "member"
+opcode = 169
+path = ["objects", "0", "values", "field_8"]
+
+[[rules.identities]]
+name = "won_item_slot_word"
+reason = "The backpack slot holds the won item's allocated GUID word. Identity consistency is unchecked: single sample."
+character = "member"
+opcode = 169
+path = ["objects", "0", "values", "field_538"]
