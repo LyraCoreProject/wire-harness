@@ -168,7 +168,7 @@ pub fn record(
     let setup = Instant::now();
     let mut cleanup_invocation = invocation.clone();
     cleanup_invocation.peer_passwords = vec![gm_password.clone()];
-    let mut targets = SpawnedTargets(Adapter(cleanup_invocation, vec![], None));
+    let mut targets = SpawnedTargets(Adapter(cleanup_invocation, vec![], None, vec![]));
     let mut clients = Vec::new();
     let mut views = Vec::new();
     for (index, name) in NAMES.iter().enumerate() {
@@ -185,7 +185,7 @@ pub fn record(
             level: 60,
             at: at.clone(),
         };
-        let mut adapter = Adapter(own, vec![], None);
+        let mut adapter = Adapter(own, vec![], None, vec![]);
         let mut prepared = adapter.prepare(&[
             fixture,
             FixtureVerb::Spell {

@@ -1,0 +1,57 @@
+# A level 10 Character asks for its battleground queue slots, joins the Warsong Gulch queue at a
+# battlemaster, asks again and leaves. With nothing queued the request has no reply.
+schema_version = 3
+id = "battleground_queue"
+behavior = "battleground_queue"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "character_state"
+reason = "Retain every Character field; unrelated creatures and item object bodies are outside this check."
+exclude_transports = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Bgqueue"
+race = "human"
+class = "warrior"
+level = 10
+at = { map = 1, x = 12000.0, y = 10900.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "master"
+entry = 2302
+offset = 2.0
+
+[[steps]]
+id = "status_idle"
+send = { opcode = "CMSG_BATTLEFIELD_STATUS" }
+checkpoint = { window_ms = 1500, broadcasts = [{ opcode = 169, stream = "values" }] }
+
+[[steps]]
+id = "join"
+send = { opcode = "CMSG_BATTLEMASTER_JOIN", target = { fixture = "master" }, map_id = 489 }
+checkpoint = { window_ms = 2000, replies = [724], broadcasts = [{ opcode = 169, stream = "values" }] }
+
+[[steps]]
+id = "status_waiting"
+send = { opcode = "CMSG_BATTLEFIELD_STATUS" }
+checkpoint = { window_ms = 2000, replies = [724], broadcasts = [{ opcode = 169, stream = "values" }] }
+
+[[steps]]
+id = "leave_queue"
+send = { opcode = "CMSG_BATTLEFIELD_PORT", map_id = 489, accept = false }
+checkpoint = { window_ms = 2000, replies = [724], broadcasts = [{ opcode = 169, stream = "values" }] }
+
+[[steps]]
+id = "status_left"
+send = { opcode = "CMSG_BATTLEFIELD_STATUS" }
+checkpoint = { window_ms = 1500, broadcasts = [{ opcode = 169, stream = "values" }] }

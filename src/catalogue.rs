@@ -67,6 +67,21 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/bank_slot_purchase__spawn_beside_viewer.json"),
     },
     Entry {
+        id: "battleground_entry",
+        scenario: include_str!("../scenarios/battleground_entry.toml"),
+        trace: include_str!("../traces/battleground_entry.json"),
+    },
+    Entry {
+        id: "battleground_queue",
+        scenario: include_str!("../scenarios/battleground_queue.toml"),
+        trace: include_str!("../traces/battleground_queue.json"),
+    },
+    Entry {
+        id: "battleground_state",
+        scenario: include_str!("../scenarios/battleground_state.toml"),
+        trace: include_str!("../traces/battleground_state.json"),
+    },
+    Entry {
         id: "bug_reports",
         scenario: include_str!("../scenarios/bug_reports.toml"),
         trace: include_str!("../traces/bug_reports.json"),
@@ -122,6 +137,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/chat_messages.json"),
     },
     Entry {
+        id: "cinematics",
+        scenario: include_str!("../scenarios/cinematics.toml"),
+        trace: include_str!("../traces/cinematics.json"),
+    },
+    Entry {
         id: "client_telemetry",
         scenario: include_str!("../scenarios/client_telemetry.toml"),
         trace: include_str!("../traces/client_telemetry.json"),
@@ -145,6 +165,21 @@ pub const ENTRIES: &[Entry] = &[
         id: "creature_controls",
         scenario: include_str!("../scenarios/creature_controls.toml"),
         trace: include_str!("../traces/creature_controls.json"),
+    },
+    Entry {
+        id: "creature_script_behavior",
+        scenario: include_str!("../scenarios/creature_script_behavior.toml"),
+        trace: include_str!("../traces/creature_script_behavior.json"),
+    },
+    Entry {
+        id: "creature_world_behavior",
+        scenario: include_str!("../scenarios/creature_world_behavior.toml"),
+        trace: include_str!("../traces/creature_world_behavior.json"),
+    },
+    Entry {
+        id: "death_and_resurrection",
+        scenario: include_str!("../scenarios/death_and_resurrection.toml"),
+        trace: include_str!("../traces/death_and_resurrection.json"),
     },
     Entry {
         id: "debug_motion_controls",
@@ -182,9 +217,19 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/friends_and_ignores.json"),
     },
     Entry {
+        id: "game_events",
+        scenario: include_str!("../scenarios/game_events.toml"),
+        trace: include_str!("../traces/game_events.json"),
+    },
+    Entry {
         id: "gameobject_interaction",
         scenario: include_str!("../scenarios/gameobject_interaction.toml"),
         trace: include_str!("../traces/gameobject_interaction.json"),
+    },
+    Entry {
+        id: "gameobject_world",
+        scenario: include_str!("../scenarios/gameobject_world.toml"),
+        trace: include_str!("../traces/gameobject_world.json"),
     },
     Entry {
         id: "gm_tickets",
@@ -367,6 +412,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/pvp_debug_controls.json"),
     },
     Entry {
+        id: "pvp_flags_and_honor",
+        scenario: include_str!("../scenarios/pvp_flags_and_honor.toml"),
+        trace: include_str!("../traces/pvp_flags_and_honor.json"),
+    },
+    Entry {
         id: "quest_completion",
         scenario: include_str!("../scenarios/quest_completion.toml"),
         trace: include_str!("../traces/quest_completion.json"),
@@ -387,9 +437,19 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/quest_offers.json"),
     },
     Entry {
+        id: "quest_progress",
+        scenario: include_str!("../scenarios/quest_progress.toml"),
+        trace: include_str!("../traces/quest_progress.json"),
+    },
+    Entry {
         id: "quest_reward",
         scenario: include_str!("../scenarios/quest_reward.toml"),
         trace: include_str!("../traces/quest_reward.json"),
+    },
+    Entry {
+        id: "quest_sharing",
+        scenario: include_str!("../scenarios/quest_sharing.toml"),
+        trace: include_str!("../traces/quest_sharing.json"),
     },
     Entry {
         id: "raid_management",
@@ -400,6 +460,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "readable_pages",
         scenario: include_str!("../scenarios/readable_pages.toml"),
         trace: include_str!("../traces/readable_pages.json"),
+    },
+    Entry {
+        id: "reputation_gain",
+        scenario: include_str!("../scenarios/reputation_gain.toml"),
+        trace: include_str!("../traces/reputation_gain.json"),
     },
     Entry {
         id: "skill_unlearning",
@@ -422,6 +487,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/spell_direct_damage_outcomes.json"),
     },
     Entry {
+        id: "spell_learning_links",
+        scenario: include_str!("../scenarios/spell_learning_links.toml"),
+        trace: include_str!("../traces/spell_learning_links.json"),
+    },
+    Entry {
         id: "stand_state",
         scenario: include_str!("../scenarios/stand_state.toml"),
         trace: include_str!("../traces/stand_state.json"),
@@ -430,6 +500,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "talent_learning",
         scenario: include_str!("../scenarios/talent_learning.toml"),
         trace: include_str!("../traces/talent_learning.json"),
+    },
+    Entry {
+        id: "taxi_chains",
+        scenario: include_str!("../scenarios/taxi_chains.toml"),
+        trace: include_str!("../traces/taxi_chains.json"),
     },
     Entry {
         id: "taxi_node_controls",
@@ -527,6 +602,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "world_entry",
         scenario: include_str!("../scenarios/world_entry.toml"),
         trace: include_str!("../traces/world_entry.json"),
+    },
+    Entry {
+        id: "world_loot",
+        scenario: include_str!("../scenarios/world_loot.toml"),
+        trace: include_str!("../traces/world_loot.json"),
     },
     Entry {
         id: "world_queries",

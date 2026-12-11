@@ -1,0 +1,120 @@
+# Two Minor Manifestations of Fire (5893) drop only the quest item 6655, at 100%, to a Character
+# who needs it. The first corpse shows it. Taking it fills the objective, so the second corpse,
+# filled at the same time, no longer does.
+schema_version = 3
+id = "world_loot"
+behavior = "world_loot"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "character_world_loot"
+reason = "Compare every Character field, including the looting flag and the new backpack link; the looted item's object body and the corpses' own updates are outside this scenario."
+exclude_transports = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Lootfinder"
+race = "human"
+class = "mage"
+level = 60
+at = { map = 1, x = 15600.0, y = 16600.0, z = 200.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "quest"
+entry = 1526
+state = "incomplete"
+
+[[fixtures]]
+verb = "creature_corpse"
+id = "first"
+entry = 5893
+offset = 2.0
+
+[[fixtures]]
+verb = "creature_corpse"
+id = "second"
+entry = 5893
+offset = -2.0
+
+[[steps]]
+id = "open_needed"
+send = { opcode = "CMSG_LOOT", target = { fixture = "first" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [352]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 352, path = ["loot_type"], value = { type = "unsigned", value = 1 }, count = 1 },
+  { opcode = 352, path = ["items", "0", "entry"], value = { type = "unsigned", value = 6655 }, count = 1 },
+]
+
+[[steps]]
+id = "take"
+send = { opcode = "CMSG_AUTOSTORE_LOOT_ITEM", slot = 0 }
+[steps.checkpoint]
+window_ms = 500
+replies = [410, 354, 358]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 358, path = ["entry"], value = { type = "unsigned", value = 6655 }, count = 1 },
+]
+
+[[steps]]
+id = "release_needed"
+send = { opcode = "CMSG_LOOT_RELEASE", target = { fixture = "first" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [353]
+broadcasts = [{ opcode = 169, stream = "values" }]
+
+[[steps]]
+id = "open_filled"
+send = { opcode = "CMSG_LOOT", target = { fixture = "second" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [352]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 352, path = ["loot_type"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
+
+[[rules.identities]]
+name = "looted_item_guid"
+reason = "The backpack link of the looted quest item is an allocated item GUID low word. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_540"]
+
+[[rules.unexpected_packets]]
+name = "first_corpse_removed_release_needed"
+reason = "The looted first corpse leaves at a time that varies."
+checkpoint = "release_needed"
+opcode = 170
+subject_guid_high = 61744
+
+[[rules.unexpected_packets]]
+name = "respawn_speech_release_needed"
+reason = "The respawned fixture creature speaks at a time that varies."
+checkpoint = "release_needed"
+opcode = 150
+subject_guid_high = 61744
+
+[[rules.unexpected_packets]]
+name = "first_corpse_removed_open_filled"
+reason = "The looted first corpse leaves at a time that varies."
+checkpoint = "open_filled"
+opcode = 170
+subject_guid_high = 61744
+
+[[rules.unexpected_packets]]
+name = "respawn_speech_open_filled"
+reason = "The respawned fixture creature speaks at a time that varies."
+checkpoint = "open_filled"
+opcode = 150
+subject_guid_high = 61744

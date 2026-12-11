@@ -1,0 +1,178 @@
+# A Tauren stands on the Forgotten Pools area trigger (216), which no creature spawn is within 40
+# yards of. The Stagnant Oasis (877) is refused while its prerequisite is unrewarded. The explore
+# quest 870 is then accepted, refused at turn-in while unexplored, completed by the area trigger
+# and rewarded, which opens 877.
+schema_version = 3
+id = "quest_progress"
+behavior = "quest_progress"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "character_quest_progress"
+reason = "Compare every Character field; nearby creatures are independent of quest progress."
+exclude_transports = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Questexplore"
+race = "tauren"
+class = "warrior"
+level = 20
+at = { map = 1, x = 90.1003, y = -1943.44, z = 79.4727, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "tonga"
+entry = 3448
+offset = 2.0
+
+[[steps]]
+id = "missing_prerequisite"
+send = { opcode = "CMSG_QUESTGIVER_ACCEPT_QUEST", target = { fixture = "tonga" }, entry = 877 }
+[steps.checkpoint]
+window_ms = 500
+replies = [399, 382]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 399, path = ["reason"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[rules.unexpected_packets]]
+name = "ambient_movement_missing_prerequisite"
+reason = "Nearby creature movement is independent of this Behavior."
+checkpoint = "missing_prerequisite"
+opcode = 221
+subject_guid_high = 61744
+
+[[steps]]
+id = "accept"
+send = { opcode = "CMSG_QUESTGIVER_ACCEPT_QUEST", target = { fixture = "tonga" }, entry = 870 }
+[steps.checkpoint]
+window_ms = 500
+replies = [382]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_198"], value = { type = "unsigned", value = 870 }, count = 1 },
+]
+
+[[rules.unexpected_packets]]
+name = "ambient_movement_accept"
+reason = "Nearby creature movement is independent of this Behavior."
+checkpoint = "accept"
+opcode = 221
+subject_guid_high = 61744
+
+[[steps]]
+id = "unexplored"
+send = { opcode = "CMSG_QUESTGIVER_COMPLETE_QUEST", target = { fixture = "tonga" }, entry = 870 }
+[steps.checkpoint]
+window_ms = 500
+replies = [395]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 395, path = ["entry"], value = { type = "unsigned", value = 870 }, count = 1 },
+]
+
+[[rules.unexpected_packets]]
+name = "ambient_movement_unexplored"
+reason = "Nearby creature movement is independent of this Behavior."
+checkpoint = "unexplored"
+opcode = 221
+subject_guid_high = 61744
+
+[[steps]]
+id = "explore"
+send = { opcode = "CMSG_AREATRIGGER", trigger_id = 216 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [408]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 408, path = ["entry"], value = { type = "unsigned", value = 870 }, count = 1 },
+]
+
+[[rules.unexpected_packets]]
+name = "ambient_movement_explore"
+reason = "Nearby creature movement is independent of this Behavior."
+checkpoint = "explore"
+opcode = 221
+subject_guid_high = 61744
+
+[[steps]]
+id = "turn_in"
+send = { opcode = "CMSG_QUESTGIVER_CHOOSE_REWARD", target = { fixture = "tonga" }, entry = 870, choice = 0 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [292, 464, 401, 392]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 401, path = ["entry"], value = { type = "unsigned", value = 870 }, count = 1 },
+]
+
+[[rules.unexpected_packets]]
+name = "ambient_movement_turn_in"
+reason = "Nearby creature movement is independent of this Behavior."
+checkpoint = "turn_in"
+opcode = 221
+subject_guid_high = 61744
+
+[[steps]]
+id = "accept_next"
+send = { opcode = "CMSG_QUESTGIVER_ACCEPT_QUEST", target = { fixture = "tonga" }, entry = 877 }
+[steps.checkpoint]
+window_ms = 500
+replies = [358, 382]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_198"], value = { type = "unsigned", value = 877 }, count = 1 },
+]
+
+[[rules.unexpected_packets]]
+name = "ambient_movement_accept_next"
+reason = "Nearby creature movement is independent of this Behavior."
+checkpoint = "accept_next"
+opcode = 221
+subject_guid_high = 61744
+
+[[rules.data_fields]]
+name = "world_text_395_title"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 395
+path = ["title"]
+
+[[rules.data_fields]]
+name = "world_text_395_text"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 395
+path = ["text"]
+
+[[rules.data_fields]]
+name = "world_text_392_title"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 392
+path = ["title"]
+
+[[rules.data_fields]]
+name = "world_text_392_details"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 392
+path = ["details"]
+
+[[rules.data_fields]]
+name = "world_text_392_objectives"
+reason = "Tier 1 authors fixture text locally; Reference Server world text remains a data comparison. Presence and shape stay strict."
+opcode = 392
+path = ["objectives"]
+
+[[rules.identities]]
+name = "source_item_guid"
+reason = "The backpack link of The Stagnant Oasis's source item is an allocated item GUID low word. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_536"]

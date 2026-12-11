@@ -1,0 +1,118 @@
+# A level 10 Character raises its PvP flag, which a nearby Character sees, and inspects that
+# Character's honor statistics. A Character 400 yards away is refused without a reply. Clearing the
+# flag leaves PvP on for five more minutes, so only the desire bit changes.
+schema_version = 4
+id = "pvp_flags_and_honor"
+behavior = "pvp_flags_and_honor"
+
+[opening]
+window_ms = 3000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "The Behavior is what the Characters learn about their own and each other's flags."
+all_objects = true
+unordered_characters = true
+exclude_transports = true
+packets = []
+
+[[characters]]
+id = "flagger"
+fixtures = [{ verb = "character", name = "Pvpflag", race = "human", class = "warrior", level = 10, at = { map = 1, x = 12000.0, y = 10600.0, z = 500.0, orientation = 0.0 } }]
+
+[[characters]]
+id = "watcher"
+fixtures = [{ verb = "character", name = "Pvpwatch", race = "human", class = "warrior", level = 10, at = { map = 1, x = 12002.0, y = 10600.0, z = 500.0, orientation = 0.0 } }]
+
+[[characters]]
+id = "distant"
+fixtures = [{ verb = "character", name = "Pvpfar", race = "human", class = "warrior", level = 10, at = { map = 1, x = 12400.0, y = 10600.0, z = 500.0, orientation = 0.0 } }]
+
+[[steps]]
+id = "toggle_on"
+character = "flagger"
+send = { opcode = "CMSG_TOGGLE_PVP" }
+
+[steps.checkpoint]
+window_ms = 2000
+
+[[steps.checkpoint.characters]]
+character = "flagger"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+expect = [{ opcode = 169, path = ["objects", "0", "values", "field_190"], value = { type = "unsigned", value = 512 }, count = 1 }, { opcode = 169, path = ["objects", "0", "values", "field_46"], value = { type = "unsigned", value = 4104 }, count = 1 }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+expect = [{ opcode = 169, path = ["objects", "0", "values", "field_190"], value = { type = "unsigned", value = 512 }, count = 1 }, { opcode = 169, path = ["objects", "0", "values", "field_46"], value = { type = "unsigned", value = 4104 }, count = 1 }]
+
+[[steps.checkpoint.characters]]
+character = "distant"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "inspect_peer"
+character = "flagger"
+send = { opcode = "MSG_INSPECT_HONOR_STATS", target = { named_character = "watcher" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "flagger"
+replies = [726]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "distant"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "inspect_distant"
+character = "flagger"
+send = { opcode = "MSG_INSPECT_HONOR_STATS", target = { named_character = "distant" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "flagger"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "distant"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "toggle_off"
+character = "flagger"
+send = { opcode = "CMSG_TOGGLE_PVP" }
+
+[steps.checkpoint]
+window_ms = 2000
+
+[[steps.checkpoint.characters]]
+character = "flagger"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+expect = [{ opcode = 169, path = ["objects", "0", "values", "field_190"], value = { type = "unsigned", value = 0 }, count = 1 }]
+
+[[steps.checkpoint.characters]]
+character = "watcher"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+expect = [{ opcode = 169, path = ["objects", "0", "values", "field_190"], value = { type = "unsigned", value = 0 }, count = 1 }]
+
+[[steps.checkpoint.characters]]
+character = "distant"
+broadcasts = [{ opcode = 169, stream = "objects" }]

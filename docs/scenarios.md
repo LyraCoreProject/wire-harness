@@ -245,6 +245,7 @@ remain separate per recipient; GUID mapping remains shared across all recipients
 | `money` | `copper` | Set the exact balance, from 0 through 2,147,483,647; at most once. |
 | `quest` | `entry`, `state = "incomplete"` or `"complete"` | Add a quest to the next log slot, with no objective progress or timer. The normal grant path must produce the declared state. Entries are nonzero and unique; at most 20. |
 | `pet` | `entry` | Give a Hunter a pet tamed from a creature of `entry`, nonzero; at most once. Both adapters require the pet bar and the pet's CREATE in the final login. |
+| `game_event` | `event`, `state = "start"` or `"stop"` | Hold a Game Event running or stopped from 1 through 65535, whatever its calendar says; events are unique. Events are server-wide, so cleanup hands each back. |
 | `known_flight_node` | `node_id` | Learn one node, from 1 through 256; no duplicates. |
 | `creature` | `id`, `entry`, `offset` | Spawn a creature at a signed forward offset in yards, at most 100 from the Character. |
 | `creature_corpse` | `id`, `entry`, `offset` | Spawn a creature like `creature`, then leave it dead and tapped by the Character so the Character has loot rights. Both adapters require health 0 and the tapped-by-player dynamic flag in the final login CREATE. |
@@ -357,6 +358,11 @@ use catches a late update from a Refusal. `gameobject_interaction` opens an Iron
 away, refuses a gate 5.25 yards away and a second use of the open gate, which has no auto-close
 time, then opens a third gate as that barrier. The offsets pin reach to [4.75, 5.25) yards.
 
+`CMSG_NEXT_CINEMATIC_CAMERA` and `CMSG_COMPLETE_CINEMATIC` take no field. vmangos answers
+neither, so the camera step declares nothing. Completing a cinematic also checks area
+exploration, so the first one on a new map sends `SMSG_EXPLORATION_EXPERIENCE` (`area`,
+`experience`) and the Character's explored bit. `SMSG_TRIGGER_CINEMATIC` decodes `sequence`.
+
 ### Trade, mail, auction, raid, meeting stone and support requests
 
 The trade requests are typed, and `CMSG_SET_TRADE_ITEM` takes `trade_slot`, `bag` and `slot`. The
@@ -430,12 +436,34 @@ exception for them. Any other object update in a quiet window is still a differe
 Movement, area trigger and reset requests leave their sender without a reply, so their steps may
 declare none. A `movement` table gives `x`, `y`, `z`, `orientation` and an optional `transport`
 (`guid` and its own offset); the runner fills in the client time. `MSG_MOVE_HEARTBEAT`,
-`CMSG_MOVE_NOT_ACTIVE_MOVER` (`target` is the old mover) and `CMSG_FORCE_RUN_SPEED_CHANGE_ACK` take
-one. The acknowledgement echoes the counter and speed of the actor's last
-`SMSG_FORCE_RUN_SPEED_CHANGE`. The others are `CMSG_SET_ACTIVE_MOVER` (`target`),
+`MSG_MOVE_FALL_LAND`, `CMSG_MOVE_NOT_ACTIVE_MOVER` (`target` is the old mover) and
+`CMSG_FORCE_RUN_SPEED_CHANGE_ACK` take one. The acknowledgement echoes the counter and speed of the
+actor's last `SMSG_FORCE_RUN_SPEED_CHANGE`. The others are `CMSG_SET_ACTIVE_MOVER` (`target`),
 `CMSG_MOUNTSPECIAL_ANIM` and `CMSG_RESET_INSTANCES`; `CMSG_AREATRIGGER` is above, and an area
 trigger step that declares no packet keeps the empty-checkpoint limits. A `reconnect` after a map
 transfer finishes it: the Reference Server completes a pending transfer at logout.
+
+`falling = true` sets the falling flag and `fall_time` is how long the mover has fallen: vmangos
+measures a fall from the highest falling position to the `MSG_MOVE_FALL_LAND` one, and ignores both
+before `CMSG_SET_ACTIVE_MOVER`. A schema 3 `acknowledge_movement` table is where the Character
+stands while the runner answers each forced run speed, swim speed, root and water walking change, as
+a client does; unanswered, vmangos applies the change itself and sends more packets.
+
+### PvP and battleground requests
+
+`CMSG_TOGGLE_PVP` flips the Character's PvP desire; its steps assert the object update.
+`MSG_INSPECT_HONOR_STATS` (`target`) is answered only for a nearby friendly Character.
+Battleground requests are `CMSG_BATTLEMASTER_HELLO` (`target`), `CMSG_BATTLEMASTER_JOIN` (`target`,
+`map_id`; the Character joins alone, in the first available instance), `CMSG_BATTLEFIELD_STATUS`,
+`CMSG_BATTLEFIELD_PORT` (`map_id`, `accept`), `CMSG_LEAVE_BATTLEFIELD` (`map_id`),
+`MSG_PVP_LOG_DATA` and `MSG_BATTLEGROUND_PLAYER_POSITIONS`. vmangos answers the status, scoreboard
+and position requests with nothing when there is nothing to report, so their steps may declare none.
+`MSG_MOVE_WORLDPORT_ACK` finishes the actor's pending map transfer.
+
+The pinned Warsong Gulch starts with four players per side, so a scenario that enters it joins
+eight Characters. vmangos averages queue wait times over its last ten invitations for each side and
+level bracket, and a restart clears them. Record at most one such scenario in a Reference Server
+session: a third match would report a nonzero average wait.
 
 ## Opening and checkpoints
 

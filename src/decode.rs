@@ -1741,12 +1741,54 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             fields.insert("guid".into(), body.packed_guid()?);
             fields.extend(body.movement_info()?.1);
         }
+        // Forced root, unroot, water walking and land walking name the mover and a counter.
+        0x00de | 0x00df | 0x00e8 | 0x00ea => {
+            fields.insert("guid".into(), body.packed_guid()?);
+            fields.insert("counter".into(), Field::Unsigned(body.u32()?.into()));
+        }
+        0x018f => {
+            fields.insert("reason".into(), Field::Unsigned(body.u32()?.into()));
+        }
+        0x0198 => {
+            fields.insert("entry".into(), Field::Unsigned(body.u32()?.into()));
+        }
+        0x019a => {
+            for name in ["entry", "count"] {
+                fields.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+            }
+        }
+        0x01fc => {
+            fields.insert("guid".into(), body.guid()?);
+            fields.insert("kind".into(), Field::Unsigned(body.u8()?.into()));
+            for name in ["damage", "absorb"] {
+                fields.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+            }
+            fields.insert("resist".into(), body.i32()?);
+        }
+        0x0216 => {
+            let found = body.u8()?;
+            ensure!(found <= 1, "invalid corpse query result");
+            fields.insert("found".into(), Field::Unsigned(found.into()));
+            if found != 0 {
+                fields.insert("map".into(), body.i32()?);
+                fields.insert("position".into(), body.vector()?);
+                fields.insert("corpse_map".into(), Field::Unsigned(body.u32()?.into()));
+            }
+        }
+        0x0269 => {
+            fields.insert("delay".into(), Field::Unsigned(body.u32()?.into()));
+        }
+        0x0276 => {
+            fields.insert("guid".into(), body.guid()?);
+            fields.insert("message".into(), Field::Unsigned(body.u8()?.into()));
+        }
+        0x02bd => (),
         0x00cd => {
             fields.insert("guid".into(), body.packed_guid()?);
             fields.extend(body.movement_info()?.1);
             fields.insert("speed".into(), body.float()?);
         }
-        0x00e2 => {
+        0x00e2 | 0x00e6 => {
             fields.insert("guid".into(), body.packed_guid()?);
             fields.insert("counter".into(), Field::Unsigned(body.u32()?.into()));
             fields.insert("speed".into(), body.float()?);
@@ -1974,6 +2016,10 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             fields.insert("result".into(), Field::Unsigned(body.u32()?.into()));
         }
         0x01af => (),
+        0x01f8 => {
+            fields.insert("area".into(), Field::Unsigned(body.u32()?.into()));
+            fields.insert("experience".into(), Field::Unsigned(body.u32()?.into()));
+        }
         0x00dd => {
             fields.insert("guid".into(), body.packed_guid()?);
             fields.insert("position".into(), body.vector()?);
@@ -2171,6 +2217,9 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                 .collect::<Result<_>>()?;
             fields.insert("factions".into(), Field::List(factions));
         }
+        0x00fa => {
+            fields.insert("sequence".into(), Field::Unsigned(body.u32()?.into()));
+        }
         0x00fd => {
             let flags = (0..8)
                 .map(|_| body.u32().map(|v| Field::Unsigned(v.into())))
@@ -2302,6 +2351,129 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                 "guid".into(),
                 Field::Guid(u64::from_le_bytes(body.bytes()?)),
             );
+        }
+        // The game time is a packed calendar date, which a rule treats as world data.
+        0x0042 => {
+            fields.insert("game_time".into(), body.uint32()?);
+            fields.insert("speed".into(), body.float()?);
+        }
+        0x021e => {
+            fields.insert("rest_start".into(), body.uint32()?);
+        }
+        0x01cb => {
+            fields.insert("message".into(), body.string()?);
+        }
+        0x023d => {
+            fields.insert("guid".into(), body.guid()?);
+            fields.insert("map".into(), body.uint32()?);
+            fields.insert("bracket".into(), body.uint8()?);
+            let count = body.u32()?;
+            ensure!(
+                count <= 64 && count as usize <= body.0.len() / 4,
+                "invalid battleground list count"
+            );
+            let instances = (0..count).map(|_| body.uint32()).collect::<Result<_>>()?;
+            fields.insert("instances".into(), Field::List(instances));
+        }
+        0x02d4 => {
+            fields.insert("queue_slot".into(), body.uint32()?);
+            let map = body.u32()?;
+            fields.insert("map".into(), Field::Unsigned(map.into()));
+            // An empty slot is the queue slot and map 0 alone.
+            if map != 0 {
+                fields.insert("bracket".into(), body.uint8()?);
+                fields.insert("instance".into(), body.uint32()?);
+                let status = body.u32()?;
+                fields.insert("status".into(), Field::Unsigned(status.into()));
+                fields.insert("time_1".into(), Field::TimeMs(body.u32()?.into()));
+                if status == 1 || status == 3 {
+                    fields.insert("time_2".into(), Field::TimeMs(body.u32()?.into()));
+                }
+            }
+        }
+        0x02d6 => {
+            fields.insert("guid".into(), body.guid()?);
+            fields.insert("highest_rank".into(), body.uint8()?);
+            fields.insert("session_kills".into(), body.uint32()?);
+            for name in [
+                "yesterday_hk",
+                "unknown_1",
+                "last_week_hk",
+                "unknown_2",
+                "this_week_hk",
+                "unknown_3",
+            ] {
+                fields.insert(name.into(), body.uint16()?);
+            }
+            for name in [
+                "lifetime_hk",
+                "lifetime_dhk",
+                "yesterday_honor",
+                "last_week_honor",
+                "this_week_honor",
+                "last_week_standing",
+            ] {
+                fields.insert(name.into(), body.uint32()?);
+            }
+            fields.insert("rank_bar".into(), body.uint8()?);
+        }
+        0x02e0 => {
+            let ended = body.u8()?;
+            ensure!(ended <= 1, "invalid battleground ended flag");
+            fields.insert("ended".into(), Field::Unsigned(ended.into()));
+            if ended == 1 {
+                fields.insert("winner".into(), body.uint8()?);
+            }
+            let count = body.u32()?;
+            ensure!(count <= 80, "invalid score count");
+            let scores = (0..count)
+                .map(|_| {
+                    let mut score = BTreeMap::new();
+                    score.insert("guid".into(), body.guid()?);
+                    for name in [
+                        "rank",
+                        "killing_blows",
+                        "honorable_kills",
+                        "deaths",
+                        "bonus_honor",
+                    ] {
+                        score.insert(name.into(), body.uint32()?);
+                    }
+                    let extra = body.u32()?;
+                    ensure!(extra <= 8, "invalid extra score count");
+                    let extra = (0..extra).map(|_| body.uint32()).collect::<Result<_>>()?;
+                    score.insert("extra".into(), Field::List(extra));
+                    Ok(Field::Object(score))
+                })
+                .collect::<Result<_>>()?;
+            fields.insert("scores".into(), Field::List(scores));
+        }
+        0x02e8 => {
+            fields.insert("result".into(), body.uint32()?);
+        }
+        0x02e9 => {
+            let count = body.u32()?;
+            ensure!(count <= 80, "invalid position count");
+            let mut positions = Vec::new();
+            for _ in 0..count {
+                positions.push(Field::Object(BTreeMap::from([
+                    ("guid".into(), body.guid()?),
+                    ("x".into(), body.float()?),
+                    ("y".into(), body.float()?),
+                ])));
+            }
+            fields.insert("positions".into(), Field::List(positions));
+            let carrier = body.u8()?;
+            ensure!(carrier <= 1, "invalid flag carrier count");
+            fields.insert("carrier_count".into(), Field::Unsigned(carrier.into()));
+            if carrier == 1 {
+                fields.insert("carrier_guid".into(), body.guid()?);
+                fields.insert("carrier_x".into(), body.float()?);
+                fields.insert("carrier_y".into(), body.float()?);
+            }
+        }
+        0x02ec | 0x02ed => {
+            fields.insert("guid".into(), body.guid()?);
         }
         0x0051 => {
             fields.insert(
