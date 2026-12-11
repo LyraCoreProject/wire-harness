@@ -6,10 +6,11 @@ pub fn strictness_command() -> Result<bool> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     if args.first().map(String::as_str) == Some("strictness-gate") {
         ensure!(args.len() == 1, "strictness-gate takes no arguments");
-        let reports = wire_client::catalogue::ENTRIES
+        let ids: Vec<_> = wire_client::catalogue::ENTRIES
             .iter()
-            .map(|entry| wire_client::strictness::analyze(&wire_client::catalogue::get(entry.id)?))
-            .collect::<Result<Vec<_>>>()?;
+            .map(|entry| entry.id)
+            .collect();
+        let reports = wire_client::strictness::analyze_catalogue(&ids)?;
         for report in &reports {
             println!(
                 "{}: {} mutations, {} detected, {} excused, {} unexplained",

@@ -586,6 +586,21 @@ fn align(
     actual: usize,
     score: impl Fn(usize, usize) -> Option<usize>,
 ) -> Vec<(Option<usize>, Option<usize>)> {
+    // The search below finds an alignment with the most pairs. When every item can pair with the
+    // one at its own index, all of them pair, and the diagonal is the only alignment that does.
+    // So the answer is known without scoring every pair, which is what makes comparing a trace
+    // with a copy of itself cheap.
+    if expected == actual && (0..expected).all(|i| score(i, i).is_some()) {
+        return (0..expected).map(|i| (Some(i), Some(i))).collect();
+    }
+    search_alignment(expected, actual, score)
+}
+
+fn search_alignment(
+    expected: usize,
+    actual: usize,
+    score: impl Fn(usize, usize) -> Option<usize>,
+) -> Vec<(Option<usize>, Option<usize>)> {
     let scores = expected
         .checked_mul(actual)
         .filter(|&count| count <= 1_048_576)
@@ -750,7 +765,7 @@ fn created_at(object: &BTreeMap<String, Field>, position: &Position) -> bool {
 }
 
 fn opening_fixture_guid(
-    trace: &Trace,
+    trace: &TraceView,
     character: Option<&str>,
     entry: u32,
     position: Option<&Position>,
@@ -803,7 +818,7 @@ fn named_fixtures<'a>(packet: &'a RecordedPacket, field: &str) -> Vec<Option<&'a
 }
 
 fn opening_fixture_create(
-    trace: &Trace,
+    trace: &TraceView,
     recipient: &str,
     guid: u64,
 ) -> Option<BTreeMap<String, Field>> {
@@ -1311,179 +1326,414 @@ pub(crate) fn scoped_trace(
     trace: &Trace,
     rules: &EquivalenceRules,
 ) -> Result<Trace> {
-    character_scoped(scenario, without_transports(trace), rules)
+    let trace = without_transports(trace);
+    let scoped = character_scoped(scenario, &TraceView::of(&trace), rules)?;
+    Ok(scoped.unwrap_or(trace))
 }
 
+/// The trace as a Character scope compares it, or None when the rules have no scope and the trace
+/// is compared as it is. Each packet is scoped on its own, from the header and itself.
 fn character_scoped(
     scenario: &Scenario,
-    mut trace: Trace,
+    trace: &TraceView,
     rules: &EquivalenceRules,
-) -> Result<Trace> {
+) -> Result<Option<Trace>> {
     let Some(scope) = &rules.character_scope else {
-        return Ok(trace);
+        return Ok(None);
     };
     ensure!(
         trace.header.character_guid != 0 || !trace.header.characters.is_empty(),
         "Character-scoped rules require the recorded Character GUID"
     );
-    let packets = std::mem::take(&mut trace.packets);
-    let mut result = Vec::with_capacity(packets.len());
-    for packet in &packets {
-        let character_guid = packet
-            .character
-            .as_ref()
-            .and_then(|id| trace.header.characters.get(id))
-            .copied()
-            .unwrap_or(trace.header.character_guid);
-        let in_scope = |guid: u64| {
-            scope.all_objects
-                || guid == character_guid
-                || (scope.all_characters
-                    && trace.header.characters.values().any(|value| *value == guid))
-        };
-        let exclude_self = scope.creates_only
-            || packet
-                .character
-                .as_ref()
-                .is_some_and(|id| scope.exclude_self_for.contains(id));
-        let declared_stream = scenario
-            .steps
-            .iter()
-            .find(|step| step.id == packet.checkpoint)
-            .map(|step| {
-                step.checkpoint
-                    .for_character(packet.character.as_deref().unwrap_or(""))
-                    .map_or_else(
-                        || step.checkpoint.stream(&step.id, packet.opcode),
-                        |capture| capture.stream(&step.id, packet.opcode),
-                    )
-            });
-        if packet.stream == Stream::Opening
-            || packet.stream == Stream::Unexpected
-            || packet.stream == Stream::Malformed
-            || declared_stream.as_ref() != Some(&packet.stream)
-        {
-            result.push(packet.clone());
-            continue;
+    let mut result = Vec::with_capacity(trace.packets.len());
+    for packet in &trace.packets {
+        scope_packet(scenario, trace.header, scope, rules, packet, &mut result);
+    }
+    Ok(Some(Trace {
+        header: trace.header.clone(),
+        packets: result,
+        roll_check: trace.roll_check.clone(),
+        spell_roll_check: trace.spell_roll_check.clone(),
+    }))
+}
+
+/// A trace whose packets are borrowed, so a comparison reads a prepared golden's packets and a
+/// candidate's changed packets where they are.
+#[derive(PartialEq)]
+pub(crate) struct TraceView<'a> {
+    header: &'a Header,
+    packets: Vec<&'a RecordedPacket>,
+    roll_check: &'a Option<crate::rolls::CheckRecording>,
+    spell_roll_check: &'a Option<crate::spell_rolls::CheckRecording>,
+}
+
+impl<'a> TraceView<'a> {
+    fn of(trace: &'a Trace) -> Self {
+        Self::with(trace, trace.packets.iter().collect())
+    }
+
+    fn with(trace: &'a Trace, packets: Vec<&'a RecordedPacket>) -> Self {
+        Self {
+            header: &trace.header,
+            packets,
+            roll_check: &trace.roll_check,
+            spell_roll_check: &trace.spell_roll_check,
         }
-        if let Some(subjects) = scope
+    }
+}
+
+/// How many packets a candidate keeps from the start of the golden, and then from its end. Equal
+/// candidates give equal counts, and the packets between them differ from the golden's.
+pub(crate) fn kept_packets(
+    golden: &[RecordedPacket],
+    candidate: &[RecordedPacket],
+) -> (usize, usize) {
+    let prefix = golden
+        .iter()
+        .zip(candidate)
+        .take_while(|(golden, candidate)| golden == candidate)
+        .count();
+    let suffix = golden[prefix..]
+        .iter()
+        .rev()
+        .zip(candidate[prefix..].iter().rev())
+        .take_while(|(golden, candidate)| golden == candidate)
+        .count();
+    (prefix, suffix)
+}
+
+/// A Golden Trace prepared for comparison with many candidates that each change a few of its
+/// packets, as the strictness analyzer makes them. Stripping transports and scoping work packet
+/// by packet, so a candidate borrows the golden's prepared packets wherever it keeps them and
+/// prepares only the ones it changes. Comparisons are those of `compare`.
+pub(crate) struct PreparedGolden<'a> {
+    golden: &'a GoldenTrace,
+    /// Each golden packet without its transports, or None when nothing else is left.
+    stripped: Vec<Option<RecordedPacket>>,
+    /// What the Character scope compares of each golden packet; empty without a scope.
+    scoped: Vec<Vec<RecordedPacket>>,
+}
+
+/// The packets a candidate changes, prepared as the golden's are.
+pub(crate) struct PreparedCandidate<'c> {
+    candidate: &'c Trace,
+    prefix: usize,
+    suffix: usize,
+    stripped: Vec<RecordedPacket>,
+    scoped: Vec<RecordedPacket>,
+}
+
+impl<'a> PreparedGolden<'a> {
+    pub(crate) fn new(golden: &'a GoldenTrace) -> Result<Self> {
+        let trace = golden.trace();
+        let stripped: Vec<_> = trace
             .packets
             .iter()
-            .find(|subjects| subjects.opcode == packet.opcode)
-        {
-            let fields: Vec<_> = subjects
-                .paths
-                .iter()
-                .filter_map(|path| field_at(&packet.fields, path))
-                .collect();
-            if !fields.is_empty()
-                && !fields.iter().any(|field| {
-                    trace
-                        .header
-                        .characters
-                        .values()
-                        .any(|guid| scope.all_characters && contains_guid(field, *guid))
-                        || contains_guid(field, character_guid)
-                })
-            {
-                continue;
+            .map(|packet| {
+                let mut packet = packet.clone();
+                strip_transports(&mut packet).then_some(packet)
+            })
+            .collect();
+        let mut prepared = Self {
+            golden,
+            scoped: Vec::new(),
+            stripped,
+        };
+        prepared.scoped = prepared
+            .stripped
+            .iter()
+            .map(|packet| prepared.scope(&trace.header, packet.iter()))
+            .collect::<Result<_>>()?;
+        Ok(prepared)
+    }
+
+    fn scope<'p>(
+        &self,
+        header: &Header,
+        packets: impl Iterator<Item = &'p RecordedPacket>,
+    ) -> Result<Vec<RecordedPacket>> {
+        let scenario = self.golden.scenario();
+        let mut result = Vec::new();
+        if let Some(scope) = &scenario.rules.character_scope {
+            ensure!(
+                header.character_guid != 0 || !header.characters.is_empty(),
+                "Character-scoped rules require the recorded Character GUID"
+            );
+            for packet in packets {
+                scope_packet(
+                    scenario,
+                    header,
+                    scope,
+                    &scenario.rules,
+                    packet,
+                    &mut result,
+                );
             }
         }
-        if packet.opcode == 0x00a9 {
-            if let Some(Field::List(objects)) = packet.fields.get("objects") {
-                for object in objects {
-                    let mut object = object.clone();
-                    if let Field::Object(fields) = &mut object {
-                        if let Some(Field::Guid(guid)) = fields.get("guid") {
-                            if !in_scope(*guid) || (exclude_self && *guid == character_guid) {
-                                continue;
-                            }
-                        } else if let Some(Field::List(guids)) = fields.get_mut("guids") {
-                            guids.retain(
-                                |guid| !matches!(guid, Field::Guid(value) if !in_scope(*value)),
-                            );
-                            if guids.is_empty() {
-                                continue;
-                            }
-                        }
-                        if scope.creates_only
-                            && !matches!(fields.get("kind"), Some(Field::Unsigned(2 | 3)))
-                        {
+        Ok(result)
+    }
+
+    /// The golden itself, as a candidate that changes nothing.
+    fn unchanged(&self) -> PreparedCandidate<'a> {
+        PreparedCandidate {
+            candidate: self.golden.trace(),
+            prefix: self.stripped.len(),
+            suffix: 0,
+            stripped: Vec::new(),
+            scoped: Vec::new(),
+        }
+    }
+
+    /// The packets the candidate changes, stripped and scoped. The candidate must have the
+    /// golden's header, as every strictness mutation does.
+    fn prepare<'c>(&self, candidate: &'c Trace) -> Result<PreparedCandidate<'c>> {
+        let golden = self.golden.trace();
+        ensure!(
+            candidate.header == golden.header,
+            "a prepared comparison needs the golden's header"
+        );
+        let (prefix, suffix) = kept_packets(&golden.packets, &candidate.packets);
+        let stripped: Vec<_> = candidate.packets[prefix..candidate.packets.len() - suffix]
+            .iter()
+            .filter_map(|packet| {
+                let mut packet = packet.clone();
+                strip_transports(&mut packet).then_some(packet)
+            })
+            .collect();
+        let scoped = self.scope(&candidate.header, stripped.iter())?;
+        Ok(PreparedCandidate {
+            candidate,
+            prefix,
+            suffix,
+            stripped,
+            scoped,
+        })
+    }
+
+    /// The candidate without its transports, and then after the Character scope when there is
+    /// one: what `without_transports` and `character_scoped` make of it.
+    fn views<'v>(
+        &'v self,
+        candidate: &'v PreparedCandidate,
+    ) -> (TraceView<'v>, Option<TraceView<'v>>) {
+        let tail = self.stripped.len() - candidate.suffix..self.stripped.len();
+        let stripped = TraceView::with(
+            candidate.candidate,
+            self.stripped[..candidate.prefix]
+                .iter()
+                .flatten()
+                .chain(&candidate.stripped)
+                .chain(self.stripped[tail.clone()].iter().flatten())
+                .collect(),
+        );
+        let scoped = self
+            .golden
+            .scenario()
+            .rules
+            .character_scope
+            .as_ref()
+            .map(|_| {
+                TraceView::with(
+                    candidate.candidate,
+                    self.scoped[..candidate.prefix]
+                        .iter()
+                        .flatten()
+                        .chain(&candidate.scoped)
+                        .chain(self.scoped[tail].iter().flatten())
+                        .collect(),
+                )
+            });
+        (stripped, scoped)
+    }
+
+    /// Whether the Character scope leaves the candidate as it leaves the golden.
+    pub(crate) fn same_when_scoped(&self, candidate: &Trace) -> Result<bool> {
+        let golden = self.unchanged();
+        let golden = self.views(&golden);
+        let candidate = self.prepare(candidate)?;
+        let candidate = self.views(&candidate);
+        Ok(candidate.1.as_ref().unwrap_or(&candidate.0) == golden.1.as_ref().unwrap_or(&golden.0))
+    }
+
+    /// `compare` of the golden with a candidate, with no Deliberate Deviations.
+    pub(crate) fn compare(&self, candidate: &Trace) -> Result<Comparison> {
+        candidate.validate()?;
+        let golden = self.unchanged();
+        let (expected, expected_scoped) = self.views(&golden);
+        let candidate = self.prepare(candidate)?;
+        let (actual, actual_scoped) = self.views(&candidate);
+        compare_traces(
+            self.golden.scenario(),
+            &self.golden.scenario().rules,
+            &expected,
+            &actual,
+            Some((
+                expected_scoped.as_ref().unwrap_or(&expected),
+                actual_scoped.as_ref().unwrap_or(&actual),
+            )),
+            &[],
+        )
+    }
+}
+
+/// Appends what a Character scope compares of one packet. A packet is scoped from the header and
+/// itself alone, so a trace scopes packet by packet.
+fn scope_packet(
+    scenario: &Scenario,
+    header: &Header,
+    scope: &CharacterScope,
+    rules: &EquivalenceRules,
+    packet: &RecordedPacket,
+    result: &mut Vec<RecordedPacket>,
+) {
+    let character_guid = packet
+        .character
+        .as_ref()
+        .and_then(|id| header.characters.get(id))
+        .copied()
+        .unwrap_or(header.character_guid);
+    let in_scope = |guid: u64| {
+        scope.all_objects
+            || guid == character_guid
+            || (scope.all_characters && header.characters.values().any(|value| *value == guid))
+    };
+    let exclude_self = scope.creates_only
+        || packet
+            .character
+            .as_ref()
+            .is_some_and(|id| scope.exclude_self_for.contains(id));
+    let declared_stream = scenario
+        .steps
+        .iter()
+        .find(|step| step.id == packet.checkpoint)
+        .map(|step| {
+            step.checkpoint
+                .for_character(packet.character.as_deref().unwrap_or(""))
+                .map_or_else(
+                    || step.checkpoint.stream(&step.id, packet.opcode),
+                    |capture| capture.stream(&step.id, packet.opcode),
+                )
+        });
+    if packet.stream == Stream::Opening
+        || packet.stream == Stream::Unexpected
+        || packet.stream == Stream::Malformed
+        || declared_stream.as_ref() != Some(&packet.stream)
+    {
+        result.push(packet.clone());
+        return;
+    }
+    if let Some(subjects) = scope
+        .packets
+        .iter()
+        .find(|subjects| subjects.opcode == packet.opcode)
+    {
+        let fields: Vec<_> = subjects
+            .paths
+            .iter()
+            .filter_map(|path| field_at(&packet.fields, path))
+            .collect();
+        if !fields.is_empty()
+            && !fields.iter().any(|field| {
+                header
+                    .characters
+                    .values()
+                    .any(|guid| scope.all_characters && contains_guid(field, *guid))
+                    || contains_guid(field, character_guid)
+            })
+        {
+            return;
+        }
+    }
+    if packet.opcode == 0x00a9 {
+        if let Some(Field::List(objects)) = packet.fields.get("objects") {
+            for object in objects {
+                let mut object = object.clone();
+                if let Field::Object(fields) = &mut object {
+                    if let Some(Field::Guid(guid)) = fields.get("guid") {
+                        if !in_scope(*guid) || (exclude_self && *guid == character_guid) {
                             continue;
                         }
-                        if matches!(fields.get("kind"), Some(Field::Unsigned(2 | 3))) {
-                            if let Some(Field::Object(values)) = fields.get_mut("values") {
-                                values.retain(|name, _| {
-                                    !scope.exclude_create_values.iter().any(|rule| {
-                                        rule.contains(packet.character.as_deref(), name)
-                                    })
-                                });
-                            }
-                        }
-                        // Players, creatures and pets.
-                        let unit = matches!(
-                            fields.get("guid"),
-                            Some(Field::Guid(guid)) if matches!(guid >> 48, 0 | 0xf130 | 0xf140)
+                    } else if let Some(Field::List(guids)) = fields.get_mut("guids") {
+                        guids.retain(
+                            |guid| !matches!(guid, Field::Guid(value) if !in_scope(*value)),
                         );
-                        if let Some(Field::Object(values)) = fields.get_mut("values") {
-                            for rule in &rules.identities {
-                                if rule
-                                    .character
-                                    .as_ref()
-                                    .is_some_and(|id| packet.character.as_ref() != Some(id))
-                                {
-                                    continue;
-                                }
-                                let Some(high_path) = rule.guid_high_path() else {
-                                    continue;
-                                };
-                                if rule.is_unit_link() && !unit {
-                                    continue;
-                                }
-                                let low = &rule.path[3];
-                                let high = &high_path[3];
-                                if let (Some(Field::Unsigned(lo)), Some(Field::Unsigned(hi))) =
-                                    (values.get(low), values.get(high))
-                                {
-                                    if let (Ok(lo), Ok(hi)) =
-                                        (u32::try_from(*lo), u32::try_from(*hi))
-                                    {
-                                        let guid =
-                                            Field::Guid(u64::from(lo) | (u64::from(hi) << 32));
-                                        values.insert(low.clone(), guid.clone());
-                                        values.insert(high.clone(), guid);
-                                    }
-                                }
-                            }
+                        if guids.is_empty() {
+                            continue;
                         }
-                        if fields.get("kind") == Some(&Field::Unsigned(0)) {
-                            if let Some(Field::Object(values)) = fields.get("values") {
-                                if !values.is_empty() {
-                                    for (name, value) in values {
-                                        let mut single = fields.clone();
-                                        single.insert(
-                                            "values".into(),
-                                            Field::Object(BTreeMap::from([(
-                                                name.clone(),
-                                                value.clone(),
-                                            )])),
-                                        );
-                                        result.push(object_packet(packet, Field::Object(single)));
-                                    }
-                                    continue;
+                    }
+                    if scope.creates_only
+                        && !matches!(fields.get("kind"), Some(Field::Unsigned(2 | 3)))
+                    {
+                        continue;
+                    }
+                    if matches!(fields.get("kind"), Some(Field::Unsigned(2 | 3))) {
+                        if let Some(Field::Object(values)) = fields.get_mut("values") {
+                            values.retain(|name, _| {
+                                !scope
+                                    .exclude_create_values
+                                    .iter()
+                                    .any(|rule| rule.contains(packet.character.as_deref(), name))
+                            });
+                        }
+                    }
+                    // Players, creatures and pets.
+                    let unit = matches!(
+                        fields.get("guid"),
+                        Some(Field::Guid(guid)) if matches!(guid >> 48, 0 | 0xf130 | 0xf140)
+                    );
+                    if let Some(Field::Object(values)) = fields.get_mut("values") {
+                        for rule in &rules.identities {
+                            if rule
+                                .character
+                                .as_ref()
+                                .is_some_and(|id| packet.character.as_ref() != Some(id))
+                            {
+                                continue;
+                            }
+                            let Some(high_path) = rule.guid_high_path() else {
+                                continue;
+                            };
+                            if rule.is_unit_link() && !unit {
+                                continue;
+                            }
+                            let low = &rule.path[3];
+                            let high = &high_path[3];
+                            if let (Some(Field::Unsigned(lo)), Some(Field::Unsigned(hi))) =
+                                (values.get(low), values.get(high))
+                            {
+                                if let (Ok(lo), Ok(hi)) = (u32::try_from(*lo), u32::try_from(*hi)) {
+                                    let guid = Field::Guid(u64::from(lo) | (u64::from(hi) << 32));
+                                    values.insert(low.clone(), guid.clone());
+                                    values.insert(high.clone(), guid);
                                 }
                             }
                         }
                     }
-                    result.push(object_packet(packet, object));
+                    if fields.get("kind") == Some(&Field::Unsigned(0)) {
+                        if let Some(Field::Object(values)) = fields.get("values") {
+                            if !values.is_empty() {
+                                for (name, value) in values {
+                                    let mut single = fields.clone();
+                                    single.insert(
+                                        "values".into(),
+                                        Field::Object(BTreeMap::from([(
+                                            name.clone(),
+                                            value.clone(),
+                                        )])),
+                                    );
+                                    result.push(object_packet(packet, Field::Object(single)));
+                                }
+                                continue;
+                            }
+                        }
+                    }
                 }
-                continue;
+                result.push(object_packet(packet, object));
             }
+            return;
         }
-        result.push(packet.clone());
     }
-    trace.packets = result;
-    Ok(trace)
+    result.push(packet.clone());
 }
 
 fn object_packet(packet: &RecordedPacket, object: Field) -> RecordedPacket {
@@ -1526,7 +1776,7 @@ fn field_at<'a>(fields: &'a BTreeMap<String, Field>, path: &[String]) -> Option<
     Some(value)
 }
 
-fn received_create(trace: &Trace, recipient: &str, checkpoint: &str, target_guid: u64) -> bool {
+fn received_create(trace: &TraceView, recipient: &str, checkpoint: &str, target_guid: u64) -> bool {
     trace.packets.iter().any(|packet| {
         packet.character.as_deref() == Some(recipient)
             && packet.checkpoint == checkpoint
@@ -1646,12 +1896,12 @@ impl Comparator<'_> {
     fn packets<'a>(
         &mut self,
         scenario: &Scenario,
-        trace: &'a Trace,
+        trace: &TraceView<'a>,
         expected: bool,
         check_replies: bool,
     ) -> Streams<'a> {
         let mut streams = BTreeMap::new();
-        for (index, packet) in trace.packets.iter().enumerate() {
+        for (index, packet) in trace.packets.iter().copied().enumerate() {
             if packet.stream == Stream::Opening {
                 if packet.checkpoint != "opening" {
                     let allowed = scenario.steps.iter().any(|step| {
@@ -2037,7 +2287,7 @@ pub fn check_character_observations(
     let trace = Trace::record(header, observations)?;
     let trace = scoped_trace(scenario, &trace, &scenario.rules)?;
     let mut comparator = comparator(&scenario.rules, (0, 0));
-    comparator.packets(scenario, &trace, false, true);
+    comparator.packets(scenario, &TraceView::of(&trace), false, true);
     comparator.finish(&[])
 }
 
@@ -2069,7 +2319,7 @@ pub fn check_multi_observations(
         &scenario.rules,
     )?;
     let mut comparator = comparator(&scenario.rules, (0, 0));
-    comparator.packets(scenario, &trace, false, true);
+    comparator.packets(scenario, &TraceView::of(&trace), false, true);
     comparator.finish(&[])
 }
 
@@ -2090,10 +2340,28 @@ pub(crate) fn compare_with_rules(
 ) -> Result<Comparison> {
     actual.validate()?;
     let scenario = expected.scenario();
-    let expected_trace = without_transports(expected.trace());
-    let actual_trace = without_transports(actual);
-    let expected = &expected_trace;
-    let actual = &actual_trace;
+    let expected = without_transports(expected.trace());
+    let actual = without_transports(actual);
+    compare_traces(
+        scenario,
+        rules,
+        &TraceView::of(&expected),
+        &TraceView::of(&actual),
+        None,
+        deviations,
+    )
+}
+
+/// Compares two traces whose transports are stripped. `scoped` holds both again after
+/// `character_scoped`, when the caller already has them.
+fn compare_traces(
+    scenario: &Scenario,
+    rules: &EquivalenceRules,
+    expected: &TraceView,
+    actual: &TraceView,
+    scoped: Option<(&TraceView, &TraceView)>,
+    deviations: &[DeliberateDeviation],
+) -> Result<Comparison> {
     let mut comparator = comparator(
         rules,
         (
@@ -2496,10 +2764,27 @@ pub(crate) fn compare_with_rules(
             ),
         }
     }
-    let expected = character_scoped(scenario, expected_trace, rules)?;
-    let actual = character_scoped(scenario, actual_trace, rules)?;
-    let expected_streams = comparator.packets(scenario, &expected, true, true);
-    let actual_streams = comparator.packets(scenario, &actual, false, false);
+    let computed;
+    let views;
+    let (expected, actual) = match scoped {
+        Some(scoped) => scoped,
+        None => {
+            computed = (
+                character_scoped(scenario, expected, rules)?,
+                character_scoped(scenario, actual, rules)?,
+            );
+            views = (
+                computed.0.as_ref().map(TraceView::of),
+                computed.1.as_ref().map(TraceView::of),
+            );
+            (
+                views.0.as_ref().unwrap_or(expected),
+                views.1.as_ref().unwrap_or(actual),
+            )
+        }
+    };
+    let expected_streams = comparator.packets(scenario, expected, true, true);
+    let actual_streams = comparator.packets(scenario, actual, false, false);
     let mut keys: Vec<_> = expected_streams
         .keys()
         .chain(actual_streams.keys())
@@ -2869,4 +3154,135 @@ pub fn compare_multi_observations(
     };
     header.recorded_at_unix_ms = recorded_at_unix_ms;
     compare(expected, &Trace::record(header, observations)?, deviations)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{compare, kept_packets, scoped_trace, search_alignment, PreparedGolden};
+    use crate::trace::RecordedField as Field;
+
+    #[test]
+    fn kept_packets_count_from_the_start_and_then_from_the_end() {
+        let template = crate::catalogue::get("stand_state")
+            .unwrap()
+            .trace()
+            .packets[0]
+            .clone();
+        let packet = |time| {
+            let mut packet = template.clone();
+            packet.received_after_ms = Some(time);
+            packet
+        };
+        let packets: Vec<_> = (0..4).map(packet).collect();
+        assert_eq!(kept_packets(&packets, &packets), (4, 0));
+        assert_eq!(kept_packets(&packets, &packets[..3]), (3, 0));
+        assert_eq!(kept_packets(&packets, &packets[1..]), (0, 3));
+        let mut changed = packets.clone();
+        changed[1] = packet(9);
+        assert_eq!(kept_packets(&packets, &changed), (1, 2));
+        let mut duplicated = packets.clone();
+        duplicated.insert(2, packets[2].clone());
+        assert_eq!(kept_packets(&packets, &duplicated), (3, 1));
+        // Equal neighbours: the start takes every packet it can, and the end takes the rest, so
+        // dropping either of two equal packets gives the same counts.
+        let equal = [packet(0), packet(0), packet(1)];
+        assert_eq!(kept_packets(&equal, &equal[1..]), (1, 1));
+        assert_eq!(kept_packets(&equal, &[packet(0), packet(1)]), (1, 1));
+        assert_eq!(kept_packets(&equal[..2], &equal[..1]), (1, 0));
+        assert_eq!(kept_packets(&equal[..2], &equal[1..2]), (1, 0));
+    }
+
+    /// The strictness analyzer compares through a prepared golden. Every kind of mutation it makes
+    /// must compare, and scope, exactly as the whole trace does: for one Character, and for two
+    /// that exclude their own updates and keep every object.
+    #[test]
+    fn prepared_golden_compares_and_scopes_as_the_whole_trace_does() {
+        for id in ["stand_state", "duel_response"] {
+            prepared_golden_matches_the_whole_trace(id);
+        }
+    }
+
+    fn prepared_golden_matches_the_whole_trace(id: &str) {
+        let golden = crate::catalogue::get(id).unwrap();
+        let rules = &golden.scenario().rules;
+        assert!(rules.character_scope.is_some());
+        let prepared = PreparedGolden::new(&golden).unwrap();
+        let trace = golden.trace();
+        let scoped = scoped_trace(golden.scenario(), trace, rules).unwrap();
+        let mut candidates = vec![trace.clone()];
+        for index in 0..trace.packets.len() {
+            let mut candidate = trace.clone();
+            candidate.packets.remove(index);
+            candidates.push(candidate);
+            let mut candidate = trace.clone();
+            candidate
+                .packets
+                .insert(index, trace.packets[index].clone());
+            candidates.push(candidate);
+            if index + 1 < trace.packets.len() {
+                let mut candidate = trace.clone();
+                candidate.packets.swap(index, index + 1);
+                candidates.push(candidate);
+            }
+            let mut candidate = trace.clone();
+            let received = &mut candidate.packets[index].received_after_ms;
+            *received = Some(received.unwrap_or_default() + 1_000);
+            candidates.push(candidate);
+            // An object becomes a transport, which the comparison leaves out.
+            for guid in [(0x1fc0_u64 << 48) | 1, 0xf130_0000_0000_0001] {
+                let mut candidate = trace.clone();
+                if let Some(Field::List(objects)) =
+                    candidate.packets[index].fields.get_mut("objects")
+                {
+                    if let Some(Field::Object(object)) = objects.first_mut() {
+                        object.insert("guid".into(), Field::Guid(guid));
+                        candidates.push(candidate);
+                    }
+                }
+            }
+        }
+        let text = |comparison: anyhow::Result<super::Comparison>| {
+            comparison
+                .map(|comparison| serde_json::to_string(&comparison).unwrap())
+                .map_err(|error| error.to_string())
+        };
+        for candidate in &candidates {
+            assert_eq!(
+                text(prepared.compare(candidate)),
+                text(compare(&golden, candidate, &[]))
+            );
+            assert_eq!(
+                prepared.same_when_scoped(candidate).unwrap(),
+                scoped_trace(golden.scenario(), candidate, rules).unwrap() == scoped
+            );
+        }
+    }
+
+    /// The shortcut in `align` returns the diagonal whenever every item pairs with the one at its
+    /// own index. The full search must agree, whatever the other pairs score.
+    #[test]
+    fn full_search_keeps_the_diagonal_when_every_item_pairs_with_its_own_index() {
+        let mut state = 0x9e37_79b9_7f4a_7c15_u64;
+        let mut next = move || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state
+        };
+        for _ in 0..2_000 {
+            let len = (next() % 9) as usize;
+            let scores: Vec<Option<usize>> = (0..len * len)
+                .map(|index| {
+                    let value = next();
+                    (index % (len + 1) == 0 || value % 3 != 0).then_some((value >> 8) as usize % 5)
+                })
+                .collect();
+            let pairs = search_alignment(len, len, |i, j| scores[i * len + j]);
+            assert_eq!(
+                pairs,
+                (0..len).map(|i| (Some(i), Some(i))).collect::<Vec<_>>(),
+                "{scores:?}"
+            );
+        }
+    }
 }

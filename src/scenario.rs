@@ -3496,7 +3496,12 @@ impl Observation {
                 }),
             )
         } else {
-            match decode(wire_opcode, body) {
+            let decoded = if stream == Stream::Unexpected {
+                crate::decode::decode_unexpected(wire_opcode, body)
+            } else {
+                decode(wire_opcode, body)
+            };
+            match decoded {
                 Ok(packet) => (stream, packet),
                 Err(_) => (
                     Stream::Malformed,
