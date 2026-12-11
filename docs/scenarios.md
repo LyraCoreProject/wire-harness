@@ -20,7 +20,7 @@ by a named Equivalence Rule, and unexplained survivors. In-process callers can u
 `wire_client::strictness::analyze(&GoldenTrace)`. Inspect each survivor and tighten the scenario or
 rule before opening a PR.
 New catalogue scenarios must have zero unexplained survivors. `vanilla-wire strictness-gate` checks
-the whole catalogue against `strictness_allowlist.json`. That file records existing gaps with a
+the whole catalogue against `strictness_allowlist.json`, one scenario per core, largest trace first. That file records existing gaps with a
 reason for each mutation id. CI checks that the entries match the current report exactly.
 For pull requests, CI also rejects entries absent from the allowlist at the merge base with main.
 The pull request introducing the file establishes the initial approved entries. Later additions
@@ -245,7 +245,7 @@ remain separate per recipient; GUID mapping remains shared across all recipients
 | `money` | `copper` | Set the exact balance, from 0 through 2,147,483,647; at most once. |
 | `quest` | `entry`, `state = "incomplete"` or `"complete"` | Add a quest to the next log slot, with no objective progress or timer. The normal grant path must produce the declared state. Entries are nonzero and unique; at most 20. |
 | `pet` | `entry` | Give a Hunter a pet tamed from a creature of `entry`, nonzero; at most once. Both adapters require the pet bar and the pet's CREATE in the final login. |
-| `game_event` | `event`, `state = "start"` or `"stop"` | Hold a Game Event running or stopped from 1 through 65535, whatever its calendar says; events are unique. Events are server-wide, so cleanup hands each back. |
+| `game_event` | `event`, `state = "start"` or `"stop"` | Hold a Game Event running or stopped from 1 through 65535, whatever its calendar says; events are unique. Events are server-wide, so cleanup hands each back. On vmangos, cleanup restores whether the event runs, not its calendar: `.event start` and `.event stop` rewrite the event's start time in memory, and vmangos subtracts leap days when it checks a yearly event, so an event that cleanup stopped can start again at the next check (Children's Week for about two days). Record a scenario with this verb last in a session, or restart the Reference Server after it. |
 | `known_flight_node` | `node_id` | Learn one node, from 1 through 256; no duplicates. |
 | `creature` | `id`, `entry`, `offset` | Spawn a creature at a signed forward offset in yards, at most 100 from the Character. |
 | `creature_corpse` | `id`, `entry`, `offset` | Spawn a creature like `creature`, then leave it dead and tapped by the Character so the Character has loot rights. Both adapters require health 0 and the tapped-by-player dynamic flag in the final login CREATE. |
@@ -563,8 +563,11 @@ since its step began and acknowledges valid teleport corrections for the Charact
 An `[[rules.unexpected_packets]]` entry names a checkpoint and opcode. Set
 `subject_guid_high = 61744` to excuse only packets whose decoded subject GUID has `0xF130` in
 its upper 16 bits, the creature GUID type. A filtered rule decodes and records the packet fields;
-missing subject GUIDs, other GUID types and malformed packets remain differences. Without this
-field, the rule keeps its existing opcode-wide meaning and undeclared packet bodies stay discarded.
+missing subject GUIDs, other GUID types and malformed packets remain differences. A filtered
+`SMSG_SPELLLOGEXECUTE` (588) with an effect kind the decoder does not know keeps only its caster and
+spell, which is enough for the rule; a declared one with such an effect is still malformed. Without
+this field, the rule keeps its existing opcode-wide meaning and undeclared packet bodies stay
+discarded.
 
 `runner::FixtureAdapter` owns setup and cleanup. `runner::Transport` owns the wire boundary and
 provides the Character GUID, creature bindings and any buffered opening observations.

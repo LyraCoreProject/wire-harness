@@ -5,8 +5,8 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::compare::{
-    compare, compare_with_rules, is_transport, scoped_trace, strip_transports, update_field,
-    EquivalenceRules, PacketTimingRule,
+    compare, compare_with_rules, is_transport, kept_packets, scoped_trace, strip_transports,
+    update_field, EquivalenceRules, PacketTimingRule, PreparedGolden,
 };
 use crate::scenario::{Scenario, SessionAction, Stream};
 use crate::trace::{GoldenTrace, RecordedField as Field, RecordedPacket, Sha256Digest, Trace};
@@ -44,6 +44,58 @@ struct AllowlistEntry {
     scenario: String,
     id: String,
     reason: String,
+}
+
+/// Analyzes the catalogue's scenarios on every available core and returns the reports in the
+/// order of `ids`. Each scenario is analyzed alone, so the reports are those of one thread.
+pub fn analyze_catalogue(ids: &[&str]) -> Result<Vec<StrictnessReport>> {
+    // The largest traces take longest, so they start first.
+    let mut order: Vec<usize> = (0..ids.len()).collect();
+    order.sort_by_key(|&index| {
+        std::cmp::Reverse(
+            crate::catalogue::ENTRIES
+                .iter()
+                .find(|entry| entry.id == ids[index])
+                .map_or(0, |entry| entry.trace.len()),
+        )
+    });
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let workers = std::thread::available_parallelism()
+        .map_or(1, usize::from)
+        .min(ids.len());
+    let mut results: Vec<Option<Result<StrictnessReport>>> = (0..ids.len()).map(|_| None).collect();
+    std::thread::scope(|scope| {
+        let handles: Vec<_> = (0..workers)
+            .map(|_| {
+                // As much stack as the main thread, which ran the scenarios before.
+                std::thread::Builder::new()
+                    .stack_size(8 << 20)
+                    .spawn_scoped(scope, || {
+                        let mut done = Vec::new();
+                        while let Some(&index) =
+                            order.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed))
+                        {
+                            done.push((
+                                index,
+                                crate::catalogue::get(ids[index])
+                                    .and_then(|golden| analyze(&golden)),
+                            ));
+                        }
+                        done
+                    })
+                    .expect("strictness worker starts")
+            })
+            .collect();
+        for handle in handles {
+            for (index, result) in handle.join().expect("strictness worker panicked") {
+                results[index] = Some(result);
+            }
+        }
+    });
+    results
+        .into_iter()
+        .map(|result| result.expect("every scenario is analyzed"))
+        .collect()
 }
 
 pub fn check_allowlist(reports: &[StrictnessReport], json: &str) -> Result<()> {
@@ -102,7 +154,7 @@ struct Analyzer<'a> {
     report: StrictnessReport,
     without_rule: BTreeMap<String, (EquivalenceRules, usize)>,
     seen: BTreeSet<[u8; 32]>,
-    scoped: Trace,
+    prepared: PreparedGolden<'a>,
     packet_indices: Vec<Option<usize>>,
 }
 
@@ -185,12 +237,20 @@ impl Analyzer<'_> {
             hash.update(serde_json::to_vec(&candidate.packets[index])?);
             hash.finalize().into()
         } else {
-            if candidate == *self.golden.trace() {
+            let golden = &self.golden.trace().packets;
+            let (prefix, suffix) = kept_packets(golden, &candidate.packets);
+            if prefix == golden.len() && prefix == candidate.packets.len() {
                 return Ok(());
             }
+            // A mutation changes only packets, and the golden is fixed, so the packets it keeps at
+            // each end and the ones between them name the candidate exactly.
             let mut hash = Sha256::new();
             hash.update(b"trace\0");
-            hash.update(serde_json::to_vec(&candidate)?);
+            hash.update(prefix.to_le_bytes());
+            hash.update(suffix.to_le_bytes());
+            hash.update(serde_json::to_vec(
+                &candidate.packets[prefix..candidate.packets.len() - suffix],
+            )?);
             hash.finalize().into()
         };
         if !self.seen.insert(digest) {
@@ -227,11 +287,7 @@ impl Analyzer<'_> {
                     .any(|(source, changed)| {
                         source != changed && scope_intends(self.golden, source, &change)
                     }))
-            && scoped_trace(
-                self.golden.scenario(),
-                &candidate,
-                &self.golden.scenario().rules,
-            )? == self.scoped
+            && self.prepared.same_when_scoped(&candidate)?
         {
             self.excuse(
                 self.golden
@@ -246,7 +302,7 @@ impl Analyzer<'_> {
             );
             return Ok(());
         }
-        let comparison = compare(self.golden, &candidate, &[])?;
+        let comparison = self.prepared.compare(&candidate)?;
         if !comparison.is_match() {
             self.report.detected += 1;
             self.report.detected_mutations.push(id);
@@ -1107,7 +1163,7 @@ pub fn analyze(golden: &GoldenTrace) -> Result<StrictnessReport> {
         },
         without_rule: BTreeMap::new(),
         seen: BTreeSet::new(),
-        scoped: scoped_trace(scenario, trace, &scenario.rules)?,
+        prepared: PreparedGolden::new(golden)?,
         packet_indices: packet_indices(golden)?,
     };
     for create in &scenario.opening.fixture_creates {

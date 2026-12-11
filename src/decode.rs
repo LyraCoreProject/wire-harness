@@ -959,6 +959,22 @@ fn member_stats(body: &mut Body<'_>, set: &mut impl FnMut(&str, Field)) -> Resul
     Ok(())
 }
 
+/// Decodes an undeclared packet that an Equivalence Rule limits by subject, so only its subject
+/// matters. A spell execute log with an effect kind this decoder does not know still names its
+/// caster and spell; a declared one still needs `decode`.
+pub fn decode_unexpected(opcode: u16, body: &[u8]) -> Result<Packet> {
+    decode(opcode, body).or_else(|error| {
+        if opcode != 0x024c {
+            return Err(error);
+        }
+        let mut body = Body(body);
+        let mut fields = BTreeMap::new();
+        fields.insert("caster".into(), body.packed_guid()?);
+        fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
+        Ok(Packet { opcode, fields })
+    })
+}
+
 /// Decodes a plaintext body. Unknown opcodes and trailing bytes fail instead of becoming opaque data.
 pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
     if opcode == 0x01f6 {
