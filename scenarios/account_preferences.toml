@@ -2,23 +2,41 @@ schema_version = 4
 id = "account_preferences"
 behavior = "account_preferences"
 
+# The opening outlasts two late updates: the Settler's energy still ticks up after login, and the
+# recorder's GM Character, standing on the same spot, may lose Honorless Target 30 seconds after
+# it arrived. Either one would otherwise land in a step.
 [opening]
-window_ms = 1000
+window_ms = 30000
 
 [rules]
 time_tolerance_ms = 100
 wall_clock_tolerance_ms = 2000
 
-# Account data type 1 is the per-Character configuration, so deleting the fixture Character removes
-# it. Tutorial flags belong to the Account, so the scenario resets them before setting one. A flag
-# past the eighth word is the Refusal: it changes nothing. The Character logs out before the new
-# World Session so that the Reference Server has stored the flags it reads at the next login.
+# Account data type 1 is the per-Character configuration. vmangos stores it by Character GUID and
+# keeps it when the Character is deleted (Player::DeleteFromDB), so a later fixture Character that
+# reuses the GUID inherits it. Tutorial flags belong to the Account. The scenario therefore erases
+# the account data before it reads it, and ends by erasing it again and resetting the flags, so it
+# leaves the Account as a fresh one for the next run. An empty save erases. Action bar toggles are
+# stored on the Character and go with it.
+#
+# A flag past the eighth word is the Refusal: it changes nothing. The Character logs out before
+# each new World Session so that the Reference Server has stored the flags it reads at the next
+# login.
 #
 # Champions' Hall (map 449) has no transports. vmangos announces a transport to every player of
 # its map, which would break a long quiet window.
 [[characters]]
 id = "settler"
 fixtures = [{ verb = "character", name = "Settler", race = "human", class = "warrior", level = 1, at = { map = 449, x = 16100.0, y = 13500.0, z = 500.0, orientation = 0.0 } }]
+
+[[steps]]
+id = "erase_leftover"
+character = "settler"
+send = { opcode = "CMSG_UPDATE_ACCOUNT_DATA", data_type = 1, text = "" }
+[steps.checkpoint]
+window_ms = 1000
+[[steps.checkpoint.characters]]
+character = "settler"
 
 [[steps]]
 id = "read_empty"
@@ -126,3 +144,58 @@ window_ms = 1000
 [[steps.checkpoint.characters]]
 character = "settler"
 replies = [524]
+
+[[steps]]
+id = "erase"
+character = "settler"
+send = { opcode = "CMSG_UPDATE_ACCOUNT_DATA", data_type = 1, text = "" }
+[steps.checkpoint]
+window_ms = 1000
+[[steps.checkpoint.characters]]
+character = "settler"
+
+[[steps]]
+id = "read_erased"
+character = "settler"
+send = { opcode = "CMSG_REQUEST_ACCOUNT_DATA", data_type = 1 }
+[steps.checkpoint]
+window_ms = 1000
+[[steps.checkpoint.characters]]
+character = "settler"
+replies = [524]
+expect = [
+  { opcode = 524, path = ["size"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps]]
+id = "restore_tutorials"
+character = "settler"
+send = { opcode = "CMSG_TUTORIAL_RESET" }
+[steps.checkpoint]
+window_ms = 1000
+[[steps.checkpoint.characters]]
+character = "settler"
+
+[[steps]]
+id = "logout_restored"
+character = "settler"
+send = { opcode = "CMSG_LOGOUT_REQUEST" }
+[steps.checkpoint]
+window_ms = 23000
+[[steps.checkpoint.characters]]
+character = "settler"
+replies = [669, 794, 76, 334, 334, 77]
+broadcasts = [{ opcode = 169, stream = "values" }]
+
+[[steps]]
+id = "relog_restored"
+character = "settler"
+action = { kind = "reconnect" }
+[steps.checkpoint]
+window_ms = 3000
+[[steps.checkpoint.characters]]
+character = "settler"
+replies = [253]
+expect = [
+  { opcode = 253, path = ["flags", "0"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
