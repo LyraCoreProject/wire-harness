@@ -1530,7 +1530,7 @@ impl Scenario {
                         match player {
                             Target::Character => true,
                             Target::NamedCharacter(id) => ids.contains(id),
-                            Target::Fixture(_) => false,
+                            Target::Fixture(_) | Target::Pet => false,
                         },
                         "master loot goes to a known Character"
                     );
@@ -3354,7 +3354,9 @@ impl ClientPacket {
                     Target::NamedCharacter(id) => {
                         *characters.get(id).context("unbound Character target")?
                     }
-                    Target::Fixture(_) => anyhow::bail!("master loot goes to a Character"),
+                    Target::Fixture(_) | Target::Pet => {
+                        anyhow::bail!("master loot goes to a Character")
+                    }
                 };
                 let mut body = guid.to_le_bytes().to_vec();
                 body.push(*slot);
