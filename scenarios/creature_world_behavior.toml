@@ -1,0 +1,73 @@
+schema_version = 3
+id = "creature_world_behavior"
+behavior = "creature_world_behavior"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "fixture_object_updates"
+reason = "Compare every update field of the Character and the fixture creature, each field in its own order. vmangos puts their updates in one packet or in two."
+all_objects = true
+packets = []
+
+# Its own point 500 yd above open ground in map 450, the Horde's Hall of Legends, which no
+# transport announces. On map 449 the Character would be an Honorless Target. Watcher Jan
+# 826 (level 39, no script, attacks players that are not PvP flagged) is hostile to this Horde
+# Character and friendly to the Alliance setup GM. Its aggro radius for a level 1 Character is
+# about 43 yd, so it ignores the Character at 55 yd and notices it after one movement step to
+# 35 yd. The window ends before the creature, running at 8 yd/s, reaches melee range.
+[[fixtures]]
+verb = "character"
+name = "Provoker"
+race = "orc"
+class = "warrior"
+level = 1
+at = { map = 450, x = 16800.0, y = 14300.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "watcher"
+entry = 826
+offset = 55.0
+
+# vmangos drops movement until the client names its active mover.
+[[steps]]
+id = "take_control"
+send = { opcode = "CMSG_SET_ACTIVE_MOVER", target = "character" }
+[steps.checkpoint]
+window_ms = 1000
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "step_into_sight"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = 16820.0, y = 14300.0, z = 500.0, orientation = 0.0 } }
+[steps.checkpoint]
+window_ms = 3000
+broadcasts = [
+  { opcode = 504, stream = "explore" },
+  { opcode = 169, stream = "objects" },
+  { opcode = 316, stream = "aggro" },
+  { opcode = 323, stream = "aggro" },
+  { opcode = 781, stream = "aggro" },
+  { opcode = 221, stream = "aggro" },
+]
+expect = [
+  { opcode = 316, path = ["reaction"], value = { type = "unsigned", value = 2 }, count = 1 },
+]
+
+[[rules.identities]]
+name = "spline_identity"
+reason = "Require unsigned 32-bit spline ids and preserve a bijection across samples. The number is a server-local sequence, not elapsed time. Identity consistency is unchecked: single sample."
+opcode = 221
+path = ["spline_id"]
+
+[[rules.identities]]
+name = "target_guid_word"
+reason = "The creature's target repeats the server-assigned Character GUID word; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_16"]

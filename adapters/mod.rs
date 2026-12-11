@@ -23,6 +23,7 @@ pub fn select(invocation: &Invocation) -> Result<Box<dyn FixtureAdapter>> {
             invocation.clone(),
             Vec::new(),
             None,
+            Vec::new(),
         ))),
         _ => bail!("set WIRE_ADAPTER to lyracore or vmangos"),
     }
