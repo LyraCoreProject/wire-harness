@@ -163,3 +163,4 @@ name = "ambient_creature_speech"
 reason = "Creatures near the route speak at times of their own."
 checkpoint = "flight"
 opcode = 150
+subject_guid_high = 61744

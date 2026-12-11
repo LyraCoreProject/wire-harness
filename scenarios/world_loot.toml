@@ -103,6 +103,7 @@ name = "respawn_speech_release_needed"
 reason = "The respawned fixture creature speaks at a time that varies."
 checkpoint = "release_needed"
 opcode = 150
+subject_guid_high = 61744
 
 [[rules.unexpected_packets]]
 name = "first_corpse_removed_open_filled"
@@ -116,3 +117,4 @@ name = "respawn_speech_open_filled"
 reason = "The respawned fixture creature speaks at a time that varies."
 checkpoint = "open_filled"
 opcode = 150
+subject_guid_high = 61744
