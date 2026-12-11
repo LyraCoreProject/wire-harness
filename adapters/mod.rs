@@ -2,8 +2,10 @@ use anyhow::{bail, ensure, Context, Result};
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 use wire_client::cli::Invocation;
-use wire_client::runner::{FixtureAdapter, MultiTransport, PreparedClient, Transport};
-use wire_client::scenario::{FixtureVerb, Observation, Scenario};
+use wire_client::runner::{FixtureAdapter, MultiTransport, PartyMember, PreparedClient, Transport};
+use wire_client::scenario::{
+    ClientPacket, FixtureVerb, Observation, Scenario, ScenarioCharacter, Target,
+};
 use wire_client::{logon_at, WireClient};
 use wow_world_messages::vanilla::{opcodes::ServerOpcodeMessage as Smsg, CMSG_CHAR_ENUM};
 
@@ -78,7 +80,8 @@ impl WireMulti {
                 own.peer_passwords = vec![password.clone()];
             }
             let mut adapter = select(&own)?;
-            let prepared = adapter.prepare(&character.fixtures)?;
+            let mut members = party_members(scenario, character, &mut entries)?;
+            let prepared = adapter.prepare_in_party(&character.fixtures, &mut members)?;
             let guid = prepared.client.self_guid;
             let fixtures = prepared.fixtures.clone();
             let client = if character.initially_connected {
@@ -203,6 +206,138 @@ impl MultiTransport for WireMulti {
             .client
             .recv_raw_ready()
     }
+}
+
+/// The connected Characters that `character`'s party fixture names, in the fixture's order.
+fn party_members<'a>(
+    scenario: &Scenario,
+    character: &ScenarioCharacter,
+    entries: &'a mut BTreeMap<String, MultiEntry>,
+) -> Result<Vec<PartyMember<'a>>> {
+    let Some(FixtureVerb::Party { members, .. }) = character
+        .fixtures
+        .iter()
+        .find(|fixture| matches!(fixture, FixtureVerb::Party { .. }))
+    else {
+        return Ok(Vec::new());
+    };
+    let mut clients: BTreeMap<_, _> = entries
+        .iter_mut()
+        .filter_map(|(id, entry)| Some((id.as_str(), &mut entry.client.as_mut()?.client)))
+        .collect();
+    members
+        .iter()
+        .map(|member| {
+            let fixture = scenario
+                .characters
+                .iter()
+                .find(|other| other.id == *member)
+                .and_then(|other| other.fixtures.first());
+            let Some(FixtureVerb::Character { name, .. }) = fixture else {
+                bail!("party member {member} has no Character fixture");
+            };
+            Ok(PartyMember {
+                name: name.clone(),
+                client: clients
+                    .remove(member.as_str())
+                    .with_context(|| format!("party member {member} is not connected"))?,
+            })
+        })
+        .collect()
+}
+
+/// The loot method and threshold a party fixture sets, with group loot at uncommon for the one it
+/// leaves out.
+fn party_loot(loot_method: Option<u32>, loot_threshold: Option<u32>) -> Option<(u32, u32)> {
+    (loot_method.is_some() || loot_threshold.is_some())
+        .then(|| (loot_method.unwrap_or(3), loot_threshold.unwrap_or(2)))
+}
+
+/// Whether a Group List shows `others` other members and, when given, the loot rule.
+fn group_list_confirms(
+    packet: &wire_client::decode::Packet,
+    others: usize,
+    loot: Option<(u32, u32)>,
+) -> bool {
+    use wire_client::decode::Field;
+    let is = |name: &str, value: u64| packet.fields.get(name) == Some(&Field::Unsigned(value));
+    is("member_count", others as u64)
+        && loot.map_or(true, |(method, threshold)| {
+            is("loot_method", method.into()) && is("loot_threshold", threshold.into())
+        })
+}
+
+/// Waits up to 5 seconds for a packet of `opcode` that `matches`, dropping any other.
+fn await_packet(
+    client: &mut WireClient,
+    opcode: u16,
+    matches: impl Fn(&wire_client::decode::Packet) -> bool,
+) -> Result<()> {
+    client.set_recv_timeout(Duration::from_millis(100))?;
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < deadline {
+        match client.recv_raw() {
+            Ok((received, body)) if received == opcode => {
+                if matches(&wire_client::decode::decode(received, &body)?) {
+                    return Ok(());
+                }
+            }
+            Ok(_) => (),
+            Err(error) if wire_client::is_read_timeout(&error) => (),
+            Err(error) => return Err(error),
+        }
+    }
+    bail!("party fixture never received the expected packet {opcode:#06x}")
+}
+
+fn send_request(client: &mut WireClient, request: ClientPacket) -> Result<()> {
+    let (opcode, body) = request.encode(client.self_guid, &BTreeMap::new())?;
+    client.send_raw(opcode, &body)
+}
+
+/// Applies a `party` fixture with the requests a client sends, on either server: `leader` invites
+/// each member, who accepts, then sets the loot rule. The leader's Group List confirms each step.
+fn form_party(
+    leader: &mut WireClient,
+    members: &mut [PartyMember<'_>],
+    fixture: &FixtureVerb,
+) -> Result<()> {
+    let FixtureVerb::Party {
+        members: named,
+        loot_method,
+        loot_threshold,
+    } = fixture
+    else {
+        bail!("not a party fixture");
+    };
+    ensure!(
+        members.len() == named.len(),
+        "party fixture needs its named Characters"
+    );
+    for (joined, member) in members.iter_mut().enumerate() {
+        let name = member.name.clone();
+        send_request(leader, ClientPacket::GroupInvite { name })?;
+        await_packet(member.client, 0x006f, |_| true)?;
+        send_request(member.client, ClientPacket::GroupAccept)?;
+        await_packet(leader, 0x007d, |list| {
+            group_list_confirms(list, joined + 1, None)
+        })?;
+    }
+    if let Some((method, threshold)) = party_loot(*loot_method, *loot_threshold) {
+        // Only master loot names a looter.
+        send_request(
+            leader,
+            ClientPacket::LootMethod {
+                method,
+                target: (method == 2).then_some(Target::Character),
+                threshold,
+            },
+        )?;
+        await_packet(leader, 0x007d, |list| {
+            group_list_confirms(list, named.len(), Some((method, threshold)))
+        })?;
+    }
+    Ok(())
 }
 
 pub fn run_multi_file(invocation: &Invocation, scenario: &Scenario) -> Result<()> {
@@ -1017,6 +1152,32 @@ pub fn record(invocation: &Invocation, path: &str, golden: bool) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::prepare_recording;
+
+    #[test]
+    fn party_fixture_sets_a_loot_rule_only_when_it_names_one() {
+        assert_eq!(super::party_loot(None, None), None);
+        assert_eq!(super::party_loot(Some(2), None), Some((2, 2)));
+        assert_eq!(super::party_loot(None, Some(1)), Some((3, 1)));
+    }
+
+    #[test]
+    fn party_fixture_is_confirmed_by_the_member_count_and_loot_rule() {
+        use std::collections::BTreeMap;
+        use wire_client::decode::{Field, Packet};
+        let list = Packet {
+            opcode: 125,
+            fields: BTreeMap::from([
+                ("member_count".into(), Field::Unsigned(1)),
+                ("loot_method".into(), Field::Unsigned(3)),
+                ("loot_threshold".into(), Field::Unsigned(1)),
+            ]),
+        };
+        assert!(super::group_list_confirms(&list, 1, None));
+        assert!(super::group_list_confirms(&list, 1, Some((3, 1))));
+        assert!(!super::group_list_confirms(&list, 2, None));
+        assert!(!super::group_list_confirms(&list, 1, Some((2, 1))));
+        assert!(!super::group_list_confirms(&list, 1, Some((3, 2))));
+    }
 
     #[test]
     fn spell_fixture_requires_the_declared_spell_in_final_login() {
