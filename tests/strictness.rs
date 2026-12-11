@@ -1,7 +1,9 @@
 use std::collections::BTreeMap;
 
 use wire_client::compare::compare;
-use wire_client::strictness::{analyze, check_allowlist, StrictnessReport, Survivor};
+use wire_client::strictness::{
+    analyze, analyze_catalogue, check_allowlist, StrictnessReport, Survivor,
+};
 use wire_client::trace::{GoldenTrace, RecordedField, Sha256Digest, Trace};
 
 fn historical(scenario: &str, trace: &str) -> GoldenTrace {
@@ -24,6 +26,26 @@ fn report_is_byte_stable() {
     let first = serde_json::to_vec(&report).unwrap();
     let second = serde_json::to_vec(&analyze(&golden).unwrap()).unwrap();
     assert_eq!(first, second);
+}
+
+#[test]
+fn catalogue_reports_keep_their_order_and_match_one_scenario_at_a_time() {
+    let ids = [
+        "stand_state",
+        "connection_identity",
+        "ammunition",
+        "area_updates",
+    ];
+    let reports = analyze_catalogue(&ids).unwrap();
+    assert_eq!(reports.len(), ids.len());
+    for (id, report) in ids.iter().zip(&reports) {
+        let alone = analyze(&wire_client::catalogue::get(id).unwrap()).unwrap();
+        assert_eq!(
+            serde_json::to_vec(report).unwrap(),
+            serde_json::to_vec(&alone).unwrap()
+        );
+    }
+    assert!(analyze_catalogue(&["stand_state", "no_such_scenario"]).is_err());
 }
 
 #[test]

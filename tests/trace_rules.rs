@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use wire_client::compare::{
     compare, compare_observations, DeliberateDeviation, DeviationKind, DifferenceClass,
 };
-use wire_client::decode::{Field, Packet};
+use wire_client::decode::{decode, Field, Packet};
 use wire_client::scenario::{Observation, Scenario, Stream};
 use wire_client::trace::{GoldenTrace, Header, Provenance, RecordedField, Sha256Digest, Trace};
 
@@ -501,6 +501,70 @@ fn creature_movement_rule_keeps_character_and_malformed_moves_as_differences() {
     let report = compare_observations(&expected, &actual, 1000, &[]).unwrap();
     assert!(!report.is_match());
     assert!(report.differences.iter().any(|d| d.rule == "packet_decode"));
+}
+
+#[test]
+fn spell_execute_log_with_an_unknown_effect_keeps_its_caster_for_a_subject_rule() {
+    let rules = "[[rules.unexpected_packets]]\nname='ambient_spell_log'\nreason='Creatures log their own spells.'\ncheckpoint='query'\nopcode=588\nsubject_guid_high=61744";
+    let text = scenario(&[477], rules);
+    let parsed = Scenario::parse(&text).unwrap();
+    // A creature's spell with effect kind 2, which the decoder does not know.
+    let mut body = vec![0xc1, 9, 0x30, 0xf1];
+    for word in [133u32, 1, 2] {
+        body.extend(word.to_le_bytes());
+    }
+    body.extend([1, 3]);
+    body.extend(40u32.to_le_bytes());
+    assert!(decode(588, &body).is_err());
+    let observe = |body: &[u8]| {
+        Observation::from_frame_with_rules(
+            &parsed.steps[0],
+            588,
+            body,
+            &parsed.rules.unexpected_packets,
+        )
+    };
+    let creature = observe(body.as_slice());
+    assert_eq!(creature.stream, Stream::Unexpected);
+    assert_eq!(
+        creature.packet.fields["caster"],
+        Field::Guid(0xf130_0000_0000_0009)
+    );
+    assert_eq!(creature.packet.fields["spell"], Field::Unsigned(133));
+    let mut character_body = vec![1, 3];
+    character_body.extend(&body[4..]);
+    let character = observe(character_body.as_slice());
+    assert_eq!(character.packet.fields["caster"], Field::Guid(3));
+    // Only an unknown effect kind is let through: a truncated or garbled log stays malformed.
+    assert_eq!(observe(&body[..6]).stream, Stream::Malformed);
+    let mut too_many = body.clone();
+    too_many[8] = 4;
+    assert_eq!(observe(too_many.as_slice()).stream, Stream::Malformed);
+    let mut truncated_item = body[..12].to_vec();
+    truncated_item.extend(24u32.to_le_bytes());
+    truncated_item.extend(1u32.to_le_bytes());
+    assert_eq!(observe(truncated_item.as_slice()).stream, Stream::Malformed);
+    let mut unknown_after_item = body[..8].to_vec();
+    for word in [2u32, 24, 1, 5350, 2] {
+        unknown_after_item.extend(word.to_le_bytes());
+    }
+    assert_eq!(
+        observe(unknown_after_item.as_slice()).packet.fields["caster"],
+        Field::Guid(0xf130_0000_0000_0009)
+    );
+    let expected_observations = observations(&[Field::Unsigned(7)]);
+    let expected = golden(&text, &expected_observations, 1000);
+    let mut actual = expected_observations.clone();
+    actual.push(creature);
+    assert!(compare_observations(&expected, &actual, 1000, &[])
+        .unwrap()
+        .is_match());
+    actual.push(character);
+    let report = compare_observations(&expected, &actual, 1000, &[]).unwrap();
+    assert!(report
+        .differences
+        .iter()
+        .any(|d| d.rule == "unexpected_packet"));
 }
 
 #[test]
