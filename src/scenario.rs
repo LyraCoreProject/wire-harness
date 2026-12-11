@@ -898,6 +898,8 @@ pub enum ClientPacket {
     /// One button change, or two that swap.
     #[serde(rename = "CMSG_PET_SET_ACTION")]
     PetSetAction { buttons: Vec<PetButton> },
+    #[serde(rename = "CMSG_PET_ABANDON")]
+    PetAbandon,
     #[serde(rename = "CMSG_PET_RENAME")]
     PetRename { name: String },
     #[serde(rename = "CMSG_PET_NAME_QUERY")]
@@ -937,6 +939,8 @@ pub const PET_NUMBER: &str = "pet:number";
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Target {
+    /// The pet or charm named by the last pet bar the Character received.
+    Pet,
     Character,
     NamedCharacter(String),
     Fixture(String),
@@ -1526,7 +1530,7 @@ impl Scenario {
                         match player {
                             Target::Character => true,
                             Target::NamedCharacter(id) => ids.contains(id),
-                            Target::Fixture(_) => false,
+                            Target::Fixture(_) | Target::Pet => false,
                         },
                         "master loot goes to a known Character"
                     );
@@ -2203,9 +2207,10 @@ impl ClientPacket {
             Self::UnstablePet { .. }
                 | Self::PetAction { .. }
                 | Self::PetSetAction { .. }
+                | Self::PetAbandon
                 | Self::PetRename { .. }
                 | Self::PetNameQuery
-        )
+        ) || matches!(self.target(), Some(Target::Pet))
     }
 
     fn validate_pet(&self) -> Result<()> {
@@ -2461,6 +2466,7 @@ impl ClientPacket {
             Self::RequestPetInfo => Some(0x0179),
             Self::PetAction { .. }
             | Self::PetSetAction { .. }
+            | Self::PetAbandon
             | Self::PetRename { .. }
             | Self::UnlearnSkill { .. } => None,
         }
@@ -2616,6 +2622,7 @@ impl ClientPacket {
             | Self::GmTicketSystemStatus
             | Self::Bug { .. }
             | Self::PetSetAction { .. }
+            | Self::PetAbandon
             | Self::PetRename { .. }
             | Self::PetNameQuery
             | Self::RequestPetInfo
@@ -2784,6 +2791,7 @@ impl ClientPacket {
         };
         let guid = match self.target() {
             None => 0,
+            Some(Target::Pet) => pet()?,
             Some(Target::Character) => character_guid,
             Some(Target::NamedCharacter(id)) => {
                 *characters.get(id).context("unbound Character target")?
@@ -3346,7 +3354,9 @@ impl ClientPacket {
                     Target::NamedCharacter(id) => {
                         *characters.get(id).context("unbound Character target")?
                     }
-                    Target::Fixture(_) => anyhow::bail!("master loot goes to a Character"),
+                    Target::Fixture(_) | Target::Pet => {
+                        anyhow::bail!("master loot goes to a Character")
+                    }
                 };
                 let mut body = guid.to_le_bytes().to_vec();
                 body.push(*slot);
@@ -3473,6 +3483,7 @@ impl ClientPacket {
                 body.extend(guid.to_le_bytes());
                 (0x0175, body)
             }
+            Self::PetAbandon => (0x0176, pet()?.to_le_bytes().to_vec()),
             Self::PetRename { name } => {
                 let mut body = pet()?.to_le_bytes().to_vec();
                 body.extend(name.as_bytes());

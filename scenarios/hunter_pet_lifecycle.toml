@@ -1,0 +1,212 @@
+schema_version = 3
+id = "hunter_pet_lifecycle"
+behavior = "hunter_pet_lifecycle"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "per_object_fields"
+reason = "Compare every update field of every object, each field in its own order. vmangos puts their updates in one packet or in two."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Petlife"
+race = "dwarf"
+class = "hunter"
+level = 10
+at = { map = 1, x = 15500.0, y = 14100.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 1515
+
+[[fixtures]]
+verb = "spell"
+spell_id = 883
+
+[[fixtures]]
+verb = "spell"
+spell_id = 2641
+
+[[fixtures]]
+verb = "creature"
+id = "beast"
+entry = 1979
+offset = 15.0
+
+[[fixtures]]
+verb = "creature"
+id = "second_beast"
+entry = 1980
+offset = -15.0
+
+[[steps]]
+id = "tame"
+send = { opcode = "CMSG_CAST_SPELL", target = { fixture = "beast" }, spell_id = 1515 }
+[steps.checkpoint]
+# The tame channels for 20 s. The rest of the window lets the Hunter regenerate the beast's damage
+# and the tame's mana, and the tamed beast's spawn point refill, so none of that lands in a later
+# step. The refill, near 44.5 s, can also run the proc of the beast's last swing
+# (SpellCaster::UpdatePendingProcs), which gives the Hunter Defensive State for 5 s; the window ends
+# after it fades. The pet loses happiness every 7,500 ms; this length leaves one of those ticks well
+# inside the Dismiss Pet window.
+window_ms = 54500
+replies = [305, 304, 306, 313, 314, 377]
+broadcasts = [{ opcode = 588, stream = "execute_log" }, { opcode = 816, stream = "chain_targets" }, { opcode = 678, stream = "spell_failed_other" }, { opcode = 170, stream = "destroy" }, { opcode = 766, stream = "run_speed" }]
+expect = [
+  { opcode = 377, path = ["command"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
+
+[[steps]]
+id = "tame_again"
+send = { opcode = "CMSG_CAST_SPELL", target = { fixture = "second_beast" }, spell_id = 1515 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [371, 304]
+expect = [
+  { opcode = 371, path = ["reason"], value = { type = "unsigned", value = 5 }, count = 1 },
+]
+
+[[steps]]
+id = "dismiss"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 2641 }
+[steps.checkpoint]
+window_ms = 6000
+replies = [305, 304, 306, 377]
+broadcasts = [{ opcode = 169, stream = "values" }, { opcode = 170, stream = "destroy" }, { opcode = 588, stream = "execute_log" }]
+expect = [
+  { opcode = 377, path = ["guid"], value = { type = "guid", value = 0 }, count = 1 },
+]
+
+[[steps]]
+id = "call"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 883 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [305, 304, 306, 377]
+broadcasts = [{ opcode = 169, stream = "values" }, { opcode = 588, stream = "execute_log" }, { opcode = 766, stream = "run_speed" }]
+expect = [
+  { opcode = 377, path = ["command"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
+
+[[steps]]
+id = "abandon"
+send = { opcode = "CMSG_PET_ABANDON" }
+[steps.checkpoint]
+window_ms = 1000
+replies = [377]
+broadcasts = [{ opcode = 169, stream = "values" }, { opcode = 170, stream = "destroy" }, { opcode = 221, stream = "movement" }]
+expect = [
+  { opcode = 377, path = ["guid"], value = { type = "guid", value = 0 }, count = 1 },
+]
+
+[[rules.unexpected_packets]]
+name = "taming_updates"
+reason = "The beast fights back while it is tamed, then the Hunter regenerates, the new pet loses happiness, the beast's spawn point refills on the server's own clock and may run the proc of its last swing. None of it is part of the tame."
+checkpoint = "tame"
+opcode = 169
+
+[[rules.unexpected_packets]]
+name = "taming_movement"
+reason = "The beast fights back while it is tamed: its swings, their rolls, the Hunter's health and its path are not part of the tame."
+checkpoint = "tame"
+opcode = 221
+
+[[rules.unexpected_packets]]
+name = "taming_swings"
+reason = "The beast fights back while it is tamed: its swings, their rolls, the Hunter's health and its path are not part of the tame."
+checkpoint = "tame"
+opcode = 330
+
+[[rules.unexpected_packets]]
+name = "taming_aura_clock"
+reason = "The beast fights back while it is tamed: its swings, their rolls, the Hunter's health and its path are not part of the tame."
+checkpoint = "tame"
+opcode = 311
+
+[[rules.unexpected_packets]]
+name = "taming_reaction"
+reason = "The beast fights back while it is tamed: its swings, their rolls, the Hunter's health and its path are not part of the tame."
+checkpoint = "tame"
+opcode = 316
+
+[[rules.unexpected_packets]]
+name = "taming_attack_start"
+reason = "The beast fights back while it is tamed: its swings, their rolls, the Hunter's health and its path are not part of the tame."
+checkpoint = "tame"
+opcode = 323
+
+[[rules.unexpected_packets]]
+name = "taming_attack_stop"
+reason = "The beast fights back while it is tamed: its swings, their rolls, the Hunter's health and its path are not part of the tame."
+checkpoint = "tame"
+opcode = 324
+
+[[rules.unexpected_packets]]
+name = "taming_run_mode"
+reason = "The beast fights back while it is tamed: its swings, their rolls, the Hunter's health and its path are not part of the tame."
+checkpoint = "tame"
+opcode = 781
+
+[[rules.unexpected_packets]]
+name = "taming_walk_mode"
+reason = "The beast fights back while it is tamed: its swings, their rolls, the Hunter's health and its path are not part of the tame."
+checkpoint = "tame"
+opcode = 782
+
+[[rules.unexpected_packets]]
+name = "taming_emote"
+reason = "The beast fights back while it is tamed: its swings, their rolls, the Hunter's health and its path are not part of the tame."
+checkpoint = "tame"
+opcode = 259
+
+[[rules.identities]]
+name = "created_pet_number"
+reason = "The server allocates a new pet number for each fixture pet. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_139"]
+
+[[rules.identities]]
+name = "created_pet_guid_word"
+reason = "The low word of the pet's server-allocated GUID. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "owner_summon_guid_word"
+reason = "The Character's summon field repeats the pet's allocated GUID word. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_8"]
+
+[[rules.identities]]
+name = "summoned_by_guid_word"
+reason = "The pet names its owner by the Character's server-assigned GUID word. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_12"]
+
+[[rules.identities]]
+name = "created_by_guid_word"
+reason = "The pet names its creator by the Character's server-assigned GUID word. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_14"]
+
+[[rules.clocks]]
+name = "call_stamp"
+reason = "The pet carries its name's server timestamp. Clock consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_140"]
+tolerance_ms = 2000
+
+[[rules.clocks]]
+name = "create_clock"
+reason = "A CREATE carries the server's millisecond clock. Clock consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "movement", "timestamp"]
+tolerance_ms = 2000

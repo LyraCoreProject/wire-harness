@@ -277,6 +277,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/home_binding.json"),
     },
     Entry {
+        id: "hunter_pet_lifecycle",
+        scenario: include_str!("../scenarios/hunter_pet_lifecycle.toml"),
+        trace: include_str!("../traces/hunter_pet_lifecycle.json"),
+    },
+    Entry {
         id: "hunter_pet_rename",
         scenario: include_str!("../scenarios/hunter_pet_rename.toml"),
         trace: include_str!("../traces/hunter_pet_rename.json"),
