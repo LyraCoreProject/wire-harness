@@ -218,6 +218,13 @@ impl Analyzer<'_> {
         packet: &RecordedPacket,
         change: Change,
     ) -> Result<()> {
+        let golden = self.golden.trace();
+        debug_assert!(
+            candidate.header == golden.header
+                && candidate.roll_check == golden.roll_check
+                && candidate.spell_roll_check == golden.spell_roll_check,
+            "a mutation changes only packets"
+        );
         let source_index = match change {
             Change::Field(_) | Change::Timing => self
                 .golden

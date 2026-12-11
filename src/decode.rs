@@ -960,19 +960,37 @@ fn member_stats(body: &mut Body<'_>, set: &mut impl FnMut(&str, Field)) -> Resul
 }
 
 /// Decodes an undeclared packet that an Equivalence Rule limits by subject, so only its subject
-/// matters. A spell execute log with an effect kind this decoder does not know still names its
-/// caster and spell; a declared one still needs `decode`.
+/// matters. A spell execute log whose effects are well formed up to an effect kind this decoder
+/// does not know still names its caster and spell. Any other spell log that fails to decode stays
+/// malformed, and a declared one always needs `decode`.
 pub fn decode_unexpected(opcode: u16, body: &[u8]) -> Result<Packet> {
-    decode(opcode, body).or_else(|error| {
-        if opcode != 0x024c {
-            return Err(error);
-        }
+    let error = match decode(opcode, body) {
+        Ok(packet) => return Ok(packet),
+        Err(error) => error,
+    };
+    if opcode != 0x024c {
+        return Err(error);
+    }
+    let unknown_effect = |body: &[u8]| -> Result<Option<Packet>> {
         let mut body = Body(body);
         let mut fields = BTreeMap::new();
         fields.insert("caster".into(), body.packed_guid()?);
         fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
-        Ok(Packet { opcode, fields })
-    })
+        let count = body.u32()?;
+        ensure!(count <= 3, "too many spell execute effects");
+        for _ in 0..count {
+            if body.u32()? != 24 {
+                return Ok(Some(Packet { opcode, fields }));
+            }
+            let count = body.u32()?;
+            body.records(count, &["entry"])?;
+        }
+        Ok(None)
+    };
+    match unknown_effect(body) {
+        Ok(Some(packet)) => Ok(packet),
+        _ => Err(error),
+    }
 }
 
 /// Decodes a plaintext body. Unknown opcodes and trailing bytes fail instead of becoming opaque data.

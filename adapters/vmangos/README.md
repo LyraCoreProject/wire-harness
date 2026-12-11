@@ -245,12 +245,12 @@ The `game_event` Fixture Verb reads the event with `.event ID`, then sends `.eve
 `.event stop ID` when that changes it, and reads it again. Cleanup restores whether the event
 runs, not its calendar. Both commands rewrite the event's start time in memory
 (`GameEventMgr::StartEvent` and `StopEvent` with `overwrite`), and `CheckOneGameEvent` subtracts
-the leap days counted since the calendar's first year. So a yearly event that cleanup stopped can
-start again at the next event check: Children's Week, started and then stopped in December, runs
-again for about two days. No command reloads the calendar, so record a scenario with this verb
-last in a session, or restart the Reference Server after it; the server reads the calendar from
-`game_event` at startup. The commands are `HandleEventInfoCommand`, `HandleEventStartCommand` and `HandleEventStopCommand`
-in the pinned
+the leap days counted since the calendar's first year. So a yearly event that cleanup stopped
+can start again at the next event check: Children's Week, started and then stopped in December,
+runs again for about two days. No command reloads the calendar, so record a scenario with this
+verb last in a session, or restart the Reference Server after it; the server reads the calendar
+from `game_event` at startup. The commands are `HandleEventInfoCommand`,
+`HandleEventStartCommand` and `HandleEventStopCommand` in the pinned
 [ServerCommands.cpp](https://raw.githubusercontent.com/vmangos/core/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Commands/ServerCommands.cpp).
 
 The `quest` Fixture Verb uses `.quest add ENTRY CHARACTER`. The final login snapshot verifies

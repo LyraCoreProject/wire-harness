@@ -1557,9 +1557,6 @@ impl<'a> PreparedGolden<'a> {
 
     /// `compare` of the golden with a candidate, with no Deliberate Deviations.
     pub(crate) fn compare(&self, candidate: &Trace) -> Result<Comparison> {
-        if candidate.header != self.golden.trace().header {
-            return compare(self.golden, candidate, &[]);
-        }
         candidate.validate()?;
         let golden = self.unchanged();
         let (expected, expected_scoped) = self.views(&golden);
@@ -3166,29 +3163,47 @@ mod tests {
 
     #[test]
     fn kept_packets_count_from_the_start_and_then_from_the_end() {
-        let packets = crate::catalogue::get("stand_state")
+        let template = crate::catalogue::get("stand_state")
             .unwrap()
             .trace()
-            .packets[..4]
-            .to_vec();
+            .packets[0]
+            .clone();
+        let packet = |time| {
+            let mut packet = template.clone();
+            packet.received_after_ms = Some(time);
+            packet
+        };
+        let packets: Vec<_> = (0..4).map(packet).collect();
         assert_eq!(kept_packets(&packets, &packets), (4, 0));
         assert_eq!(kept_packets(&packets, &packets[..3]), (3, 0));
         assert_eq!(kept_packets(&packets, &packets[1..]), (0, 3));
         let mut changed = packets.clone();
-        changed[1].checkpoint = "changed".into();
+        changed[1] = packet(9);
         assert_eq!(kept_packets(&packets, &changed), (1, 2));
-        // A duplicate of the first packet keeps it at the start and the rest at the end.
         let mut duplicated = packets.clone();
-        duplicated.insert(0, packets[0].clone());
-        let kept = kept_packets(&packets, &duplicated);
-        assert!(kept.0 + kept.1 == 4 && kept.0 >= 1);
+        duplicated.insert(2, packets[2].clone());
+        assert_eq!(kept_packets(&packets, &duplicated), (3, 1));
+        // Equal neighbours: the start takes every packet it can, and the end takes the rest, so
+        // dropping either of two equal packets gives the same counts.
+        let equal = [packet(0), packet(0), packet(1)];
+        assert_eq!(kept_packets(&equal, &equal[1..]), (1, 1));
+        assert_eq!(kept_packets(&equal, &[packet(0), packet(1)]), (1, 1));
+        assert_eq!(kept_packets(&equal[..2], &equal[..1]), (1, 0));
+        assert_eq!(kept_packets(&equal[..2], &equal[1..2]), (1, 0));
     }
 
     /// The strictness analyzer compares through a prepared golden. Every kind of mutation it makes
-    /// must compare, and scope, exactly as the whole trace does.
+    /// must compare, and scope, exactly as the whole trace does: for one Character, and for two
+    /// that exclude their own updates and keep every object.
     #[test]
     fn prepared_golden_compares_and_scopes_as_the_whole_trace_does() {
-        let golden = crate::catalogue::get("stand_state").unwrap();
+        for id in ["stand_state", "duel_response"] {
+            prepared_golden_matches_the_whole_trace(id);
+        }
+    }
+
+    fn prepared_golden_matches_the_whole_trace(id: &str) {
+        let golden = crate::catalogue::get(id).unwrap();
         let rules = &golden.scenario().rules;
         assert!(rules.character_scope.is_some());
         let prepared = PreparedGolden::new(&golden).unwrap();
