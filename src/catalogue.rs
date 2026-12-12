@@ -407,6 +407,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/faction_preferences.json"),
     },
     Entry {
+        id: "failed_transfer",
+        scenario: include_str!("../scenarios/failed_transfer.toml"),
+        trace: include_str!("../traces/failed_transfer.json"),
+    },
+    Entry {
         id: "friends_and_ignores",
         scenario: include_str!("../scenarios/friends_and_ignores.toml"),
         trace: include_str!("../traces/friends_and_ignores.json"),
