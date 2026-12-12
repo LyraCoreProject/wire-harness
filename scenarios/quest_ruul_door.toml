@@ -1,0 +1,37 @@
+schema_version = 3
+id = "quest_ruul_door"
+behavior = "quest_progress"
+
+[opening]
+window_ms = 24000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Questreader"
+race = "orc"
+class = "warrior"
+level = 60
+at = { map = 1, x = 3323.0, y = -772.0, z = 172.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "giver"
+entry = 12818
+offset = 2.0
+
+[[steps]]
+id = "accept"
+send = { opcode = "CMSG_QUESTGIVER_ACCEPT_QUEST", target = { fixture = "giver" }, entry = 6482 }
+[steps.checkpoint]
+window_ms = 350
+replies = [382]
+broadcasts = [
+  { opcode = 169, stream = "objects" },
+  { opcode = 150, stream = "script_text" },
+  { opcode = 221, stream = "movement" },
+]
+
