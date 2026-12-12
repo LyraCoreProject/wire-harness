@@ -292,6 +292,16 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/eventai_aggro_talk.json"),
     },
     Entry {
+        id: "eventai_allistarj_net",
+        scenario: include_str!("../scenarios/eventai_allistarj_net.toml"),
+        trace: include_str!("../traces/eventai_allistarj_net.json"),
+    },
+    Entry {
+        id: "eventai_bowman",
+        scenario: include_str!("../scenarios/eventai_bowman.toml"),
+        trace: include_str!("../traces/eventai_bowman.json"),
+    },
+    Entry {
         id: "eventai_death_pyron",
         scenario: include_str!("../scenarios/eventai_death_pyron.toml"),
         trace: include_str!("../traces/eventai_death_pyron.json"),
