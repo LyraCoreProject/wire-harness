@@ -1,0 +1,73 @@
+schema_version = 3
+id = "quest_aurora_book"
+behavior = "quest_reward"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Bookwatch"
+race = "dwarf"
+class = "warrior"
+level = 55
+at = { map = 0, x = 3176.0, y = -4324.0, z = 100.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "quest"
+entry = 5247
+state = "complete"
+
+[[fixtures]]
+verb = "item"
+id = "bar"
+entry = 12655
+count = 1
+
+[[fixtures]]
+verb = "item"
+id = "crystals"
+entry = 11562
+count = 5
+
+[[fixtures]]
+verb = "item"
+id = "water"
+entry = 16973
+count = 1
+
+[[fixtures]]
+verb = "creature"
+id = "aurora"
+entry = 10304
+offset = 2.0
+
+# The refusal identifies the crystals before the three items are consumed.
+[[steps]]
+id = "identify_crystals"
+send = { opcode = "CMSG_AUTOEQUIP_ITEM", bag = 255, slot = 27 }
+[steps.checkpoint]
+window_ms = 250
+replies = [274]
+expect = [{ opcode = 274, path = ["reason"], value = { type = "unsigned", value = 20 }, count = 1 }]
+
+[[steps]]
+id = "reward"
+send = { opcode = "CMSG_QUESTGIVER_CHOOSE_REWARD", target = { fixture = "aurora" }, entry = 5247, choice = 0 }
+[steps.checkpoint]
+window_ms = 6950
+replies = [170, 170, 170, 292, 464, 401]
+broadcasts = [{ opcode = 179, stream = "book" }, { opcode = 221, stream = "movement" }, { opcode = 169, stream = "objects" }, { opcode = 150, stream = "chat" }]
+expect = [
+  { opcode = 401, path = ["entry"], value = { type = "unsigned", value = 5247 }, count = 1 },
+  { opcode = 179, path = ["animation"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
+[[rules.identities]]
+name = "spline_identity"
+reason = "Require an unsigned server-assigned spline ID. Identity consistency is unchecked: single sample."
+opcode = 221
+path = ["spline_id"]
