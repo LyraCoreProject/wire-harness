@@ -1,0 +1,58 @@
+schema_version = 3
+id = "energy_recovery"
+behavior = "resource_regeneration"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "fixture_object_updates"
+reason = "Compare every update field of the Character and the fixture creatures, each field in its own order. vmangos puts their updates in one packet or in two."
+all_objects = true
+packets = []
+
+[[rules.identities]]
+name = "target_guid_word"
+reason = "The struck totem's target repeats the server-assigned Character GUID word; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_16"]
+
+[[fixtures]]
+verb = "character"
+name = "Kick"
+race = "human"
+class = "rogue"
+level = 60
+at = { map = 0, x = -1155.0, y = 1652.0, z = 54.1667, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 1766
+
+[[fixtures]]
+verb = "creature"
+id = "victim"
+entry = 13838
+offset = 3.0
+
+[[steps]]
+id = "kick"
+send = { opcode = "CMSG_CAST_SPELL", target = { fixture = "victim" }, spell_id = 1766 }
+[steps.checkpoint]
+window_ms = 4600
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 316, stream = "target_reaction" },
+  { opcode = 592, stream = "damage_log" },
+]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_26"], value = { type = "unsigned", value = 95 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_26"], value = { type = "unsigned", value = 100 }, count = 1 },
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 1766 }, count = 1 },
+  { opcode = 592, path = ["spell"], value = { type = "unsigned", value = 1766 }, count = 1 },
+]

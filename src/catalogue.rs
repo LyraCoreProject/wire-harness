@@ -232,6 +232,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/duel_response.json"),
     },
     Entry {
+        id: "energy_recovery",
+        scenario: include_str!("../scenarios/energy_recovery.toml"),
+        trace: include_str!("../traces/energy_recovery.json"),
+    },
+    Entry {
         id: "equipment_accessories",
         scenario: include_str!("../scenarios/equipment_accessories.toml"),
         trace: include_str!("../traces/equipment_accessories.json"),
@@ -575,6 +580,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "hunter_pet_rename",
         scenario: include_str!("../scenarios/hunter_pet_rename.toml"),
         trace: include_str!("../traces/hunter_pet_rename.json"),
+    },
+    Entry {
+        id: "inn_rest_kill",
+        scenario: include_str!("../scenarios/inn_rest_kill.toml"),
+        trace: include_str!("../traces/inn_rest_kill.json"),
     },
     Entry {
         id: "inner_fire_ranged",
