@@ -340,3 +340,27 @@ fn item_enchant_time_update_decodes_item_slot_and_seconds() {
         assert!(decode(491, &body[..end]).is_err());
     }
 }
+
+#[test]
+fn sheath_request_sends_one_little_endian_state_word() {
+    let request = ClientPacket::SetSheathed { state: 1 };
+    assert_eq!(
+        request.encode(7, &BTreeMap::new()).unwrap(),
+        (0x01e0, vec![1, 0, 0, 0])
+    );
+}
+
+#[test]
+fn cooldown_event_requires_a_spell_and_an_unpacked_caster_guid() {
+    let caster = 0xf130_0000_0100_0007_u64;
+    let mut body = 1856_u32.to_le_bytes().to_vec();
+    body.extend(caster.to_le_bytes());
+    let event = decode(0x0135, &body).unwrap();
+    assert_eq!(event.fields["spell"], Field::Unsigned(1856));
+    assert_eq!(event.fields["caster"], Field::Guid(caster));
+    for end in 0..body.len() {
+        assert!(decode(0x0135, &body[..end]).is_err());
+    }
+    body.push(0);
+    assert!(decode(0x0135, &body).is_err());
+}

@@ -92,6 +92,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/battleground_state.json"),
     },
     Entry {
+        id: "block_both_strikes",
+        scenario: include_str!("../scenarios/block_both_strikes.toml"),
+        trace: include_str!("../traces/block_both_strikes.json"),
+    },
+    Entry {
         id: "bug_reports",
         scenario: include_str!("../scenarios/bug_reports.toml"),
         trace: include_str!("../traces/bug_reports.json"),
@@ -277,6 +282,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/equipment_two_hand.json"),
     },
     Entry {
+        id: "evade_return",
+        scenario: include_str!("../scenarios/evade_return.toml"),
+        trace: include_str!("../traces/evade_return.json"),
+    },
+    Entry {
         id: "eventai_aggro_talk",
         scenario: include_str!("../scenarios/eventai_aggro_talk.toml"),
         trace: include_str!("../traces/eventai_aggro_talk.json"),
@@ -312,6 +322,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/eventai_hp_rejuvenation.json"),
     },
     Entry {
+        id: "eventai_los_dreamscythe",
+        scenario: include_str!("../scenarios/eventai_los_dreamscythe.toml"),
+        trace: include_str!("../traces/eventai_los_dreamscythe.json"),
+    },
+    Entry {
         id: "eventai_nearby_object",
         scenario: include_str!("../scenarios/eventai_nearby_object.toml"),
         trace: include_str!("../traces/eventai_nearby_object.json"),
@@ -332,9 +347,19 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/eventai_range_corruption.json"),
     },
     Entry {
+        id: "eventai_reflection",
+        scenario: include_str!("../scenarios/eventai_reflection.toml"),
+        trace: include_str!("../traces/eventai_reflection.json"),
+    },
+    Entry {
         id: "eventai_root_dispel",
         scenario: include_str!("../scenarios/eventai_root_dispel.toml"),
         trace: include_str!("../traces/eventai_root_dispel.json"),
+    },
+    Entry {
+        id: "eventai_soul_drain",
+        scenario: include_str!("../scenarios/eventai_soul_drain.toml"),
+        trace: include_str!("../traces/eventai_soul_drain.json"),
     },
     Entry {
         id: "eventai_spawn_condition",
@@ -355,6 +380,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "eventai_timer_cat",
         scenario: include_str!("../scenarios/eventai_timer_cat.toml"),
         trace: include_str!("../traces/eventai_timer_cat.json"),
+    },
+    Entry {
+        id: "eventai_totem_evade",
+        scenario: include_str!("../scenarios/eventai_totem_evade.toml"),
+        trace: include_str!("../traces/eventai_totem_evade.json"),
     },
     Entry {
         id: "faction_debug_controls",
@@ -702,6 +732,16 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/loot_plugger_spazzring.json"),
     },
     Entry {
+        id: "loot_weavil_control",
+        scenario: include_str!("../scenarios/loot_weavil_control.toml"),
+        trace: include_str!("../traces/loot_weavil_control.json"),
+    },
+    Entry {
+        id: "loot_weavil_diary",
+        scenario: include_str!("../scenarios/loot_weavil_diary.toml"),
+        trace: include_str!("../traces/loot_weavil_diary.json"),
+    },
+    Entry {
         id: "lottery_requests",
         scenario: include_str!("../scenarios/lottery_requests.toml"),
         trace: include_str!("../traces/lottery_requests.json"),
@@ -867,6 +907,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/quest_creature_credit.json"),
     },
     Entry {
+        id: "quest_dalin_projection",
+        scenario: include_str!("../scenarios/quest_dalin_projection.toml"),
+        trace: include_str!("../traces/quest_dalin_projection.json"),
+    },
+    Entry {
         id: "quest_debug_controls",
         scenario: include_str!("../scenarios/quest_debug_controls.toml"),
         trace: include_str!("../traces/quest_debug_controls.json"),
@@ -880,6 +925,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "quest_item_payment",
         scenario: include_str!("../scenarios/quest_item_payment.toml"),
         trace: include_str!("../traces/quest_item_payment.json"),
+    },
+    Entry {
+        id: "quest_keeshan",
+        scenario: include_str!("../scenarios/quest_keeshan.toml"),
+        trace: include_str!("../traces/quest_keeshan.json"),
     },
     Entry {
         id: "quest_log",
@@ -910,6 +960,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "quest_sharing",
         scenario: include_str!("../scenarios/quest_sharing.toml"),
         trace: include_str!("../traces/quest_sharing.json"),
+    },
+    Entry {
+        id: "quest_zamek",
+        scenario: include_str!("../scenarios/quest_zamek.toml"),
+        trace: include_str!("../traces/quest_zamek.json"),
     },
     Entry {
         id: "raid_management",

@@ -1,0 +1,200 @@
+schema_version = 4
+id = "block_both_strikes"
+behavior = "spell_cast_kinds"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "duel_object_updates"
+reason = "Compare each duelist's update fields as the other duelist receives them, and the duel flag's, each field in its own order. vmangos writes the two duelists' updates in no fixed order and in one packet or in several."
+all_characters = true
+all_objects = true
+packets = []
+
+[[rules.identities]]
+name = "flag_guid_word"
+reason = "The flag's GUID word is server-assigned; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "flag_creator_word"
+reason = "The flag's creator repeats the server-assigned Character GUID word; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
+
+[[rules.identities]]
+name = "arbiter_guid_word"
+reason = "PLAYER_DUEL_ARBITER repeats the server-assigned flag GUID word; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_188"]
+
+[[characters]]
+id = "challenger"
+fixtures = [
+  { verb = "character", name = "Felstrike", race = "human", class = "priest", level = 60, at = { map = 1, x = 16100.0, y = 14700.0, z = 500.0, orientation = 0.0 } },
+  { verb = "spell", spell_id = 24332 },
+  { verb = "spell", spell_id = 16551 },
+]
+
+[[characters]]
+id = "challenged"
+fixtures = [
+  { verb = "character", name = "Blockward", race = "human", class = "warrior", level = 1, at = { map = 1, x = 16103.0, y = 14700.0, z = 500.0, orientation = 3.14159 } },
+  { verb = "spell", spell_id = 10021 },
+  { verb = "spell", spell_id = 18064 },
+  { verb = "spell", spell_id = 23120 },
+]
+
+[[steps]]
+id = "challenge"
+character = "challenger"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 7266, target = { named_character = "challenged" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "challenger"
+replies = [305, 304, 306, 359]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 304, path = ["result"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [{ opcode = 305, stream = "duel" }, { opcode = 306, stream = "duel" }, { opcode = 359, stream = "duel" }, { opcode = 169, stream = "objects" }]
+
+# Refusal: the target already has a challenge waiting.
+[[steps]]
+id = "challenge_again"
+character = "challenger"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 7266, target = { named_character = "challenged" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "challenger"
+replies = [304]
+expect = [
+  { opcode = 304, path = ["result"], value = { type = "unsigned", value = 2 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "challenged"
+
+# The window covers the three second countdown and the start.
+[[steps]]
+id = "accept"
+character = "challenged"
+send = { opcode = "CMSG_DUEL_ACCEPTED" }
+
+[steps.checkpoint]
+window_ms = 5000
+
+[[steps.checkpoint.characters]]
+character = "challenger"
+broadcasts = [{ opcode = 695, stream = "duel" }, { opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 695, path = ["countdown_ms"], value = { type = "unsigned", value = 3000 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [{ opcode = 695, stream = "duel" }, { opcode = 169, stream = "objects" }]
+
+# Black March Blessing reduces the incoming damage before block.
+[[steps]]
+id = "blessing"
+character = "challenged"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 23120 }
+[steps.checkpoint]
+window_ms = 1600
+[[steps.checkpoint.characters]]
+character = "challenger"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 305, stream = "spell" }, { opcode = 306, stream = "spell" }]
+
+[[steps.checkpoint.characters]]
+character = "challenged"
+replies = [305, 304, 306]
+expect = [{ opcode = 305, path = ["spell"], value = { type = "unsigned", value = 23120 }, count = 1 }]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 311, stream = "duration" }]
+
+# A drawn weapon and a shield are both required for player block.
+[[steps]]
+id = "draw_weapon"
+character = "challenged"
+send = { opcode = "CMSG_SETSHEATHED", state = 1 }
+[steps.checkpoint]
+window_ms = 750
+[[steps.checkpoint.characters]]
+character = "challenger"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "challenged"
+replies = []
+expect = [{ opcode = 169, path = ["objects", "0", "values", "field_164"], value = { type = "unsigned", value = 10241 }, count = 1 }]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+# The level gap removes dodge. The two passives cover the block penalty.
+[[steps]]
+id = "felstriker"
+character = "challenger"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 16551 }
+[steps.checkpoint]
+window_ms = 550
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 305, stream = "spell" }, { opcode = 306, stream = "spell" }]
+
+[[steps.checkpoint.characters]]
+character = "challenger"
+replies = [305, 304, 306]
+expect = [{ opcode = 305, path = ["spell"], value = { type = "unsigned", value = 16551 }, count = 1 }]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 311, stream = "duration" }]
+
+[[steps]]
+id = "refuse_strike"
+character = "challenger"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 24332, target = { named_character = "challenged" } }
+[steps.checkpoint]
+window_ms = 650
+[[steps.checkpoint.characters]]
+character = "challenger"
+replies = [305, 304, 306]
+expect = [{ opcode = 306, path = ["misses", "0", "reason"], value = { type = "unsigned", value = 5 }, count = 1 }]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 305, stream = "combat" }, { opcode = 306, stream = "combat" }]
+
+[[steps]]
+id = "swing"
+character = "challenger"
+send = { opcode = "CMSG_ATTACKSWING", target = { named_character = "challenged" } }
+[steps.checkpoint]
+window_ms = 900
+[[steps.checkpoint.characters]]
+character = "challenger"
+replies = [323]
+expect = [{ opcode = 330, path = ["victim_state"], value = { type = "unsigned", value = 5 }, count = 1 }]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 330, stream = "combat" }, { opcode = 259, stream = "emote" }]
+
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 323, stream = "combat" }, { opcode = 330, stream = "combat" }, { opcode = 259, stream = "emote" }]
+
+[[rules.identities]]
+name = "attack_target_guid_word"
+reason = "UNIT_FIELD_TARGET repeats the other duelist's assigned GUID low word. Require a 32-bit bijection across the two recipients."
+opcode = 169
+path = ["objects", "0", "values", "field_16"]

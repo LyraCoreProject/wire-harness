@@ -1,0 +1,66 @@
+schema_version = 3
+id = "loot_weavil_diary"
+behavior = "world_loot"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Diaryfinder"
+race = "human"
+class = "warlock"
+level = 60
+at = { map = 1, x = 15600.0, y = 16600.0, z = 200.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "quest"
+entry = 8620
+state = "incomplete"
+
+[[fixtures]]
+verb = "spell"
+spell_id = 18761
+
+[[fixtures]]
+verb = "creature"
+id = "weavil"
+entry = 15552
+offset = 4.0
+
+[[steps]]
+id = "solo_kill"
+send = { opcode = "CMSG_CAST_SPELL", target = { fixture = "weavil" }, spell_id = 18761 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [305, 304, 815, 501, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 324, stream = "death" },
+  { opcode = 782, stream = "death" },
+  { opcode = 221, stream = "death" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 18761 }, count = 1 },
+  { opcode = 815, path = ["spell"], value = { type = "unsigned", value = 18761 }, count = 1 },
+]
+
+[[steps]]
+id = "open_corpse"
+send = { opcode = "CMSG_LOOT", target = { fixture = "weavil" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [352]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 352, path = ["loot_type"], value = { type = "unsigned", value = 1 }, count = 1 },
+  { opcode = 352, path = ["items", "0", "entry"], value = { type = "unsigned", value = 21130 }, count = 1 },
+  { opcode = 352, path = ["items", "1", "entry"], value = { type = "unsigned", value = 21103 }, count = 1 },
+  { opcode = 352, path = ["items", "2", "entry"], value = { type = "unsigned", value = 21103 }, count = 1 },
+  { opcode = 352, path = ["items", "1", "slot"], value = { type = "unsigned", value = 1 }, count = 1 },
+  { opcode = 352, path = ["items", "2", "slot"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
