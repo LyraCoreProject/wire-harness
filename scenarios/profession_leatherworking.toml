@@ -1,0 +1,46 @@
+schema_version = 3
+id = "profession_leatherworking"
+behavior = "trainer_purchases"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Hidelearner"
+race = "undead"
+class = "warrior"
+level = 5
+at = { map = 1, x = 15560.0, y = 16252.1, z = 200.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "money"
+copper = 1000
+
+[[fixtures]]
+verb = "creature"
+id = "trainer"
+entry = 223
+offset = 2.0
+
+[[steps]]
+id = "buy_apprentice"
+send = { opcode = "CMSG_TRAINER_BUY_SPELL", target = { fixture = "trainer" }, spell_id = 2155 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [305, 306, 299, 299, 299, 299, 299, 299, 299, 435]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 2108 }, count = 1 },
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 2149 }, count = 1 },
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 2152 }, count = 1 },
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 2881 }, count = 1 },
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 7126 }, count = 1 },
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 9058 }, count = 1 },
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 9059 }, count = 1 },
+  { opcode = 435, path = ["spell"], value = { type = "unsigned", value = 2155 }, count = 1 },
+]

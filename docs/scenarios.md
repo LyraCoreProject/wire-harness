@@ -403,7 +403,8 @@ A tier 1 Realm must start without other Linen Cloth auctions or open tickets.
 
 Item requests name bag and slot bytes (the backpack is bag 255). A level 1 starting Character holds
 the first granted `item` fixture in slot 25 or later, after its own starting items. `CMSG_USE_ITEM`
-sends an empty target mask. The stand state, action button, ammunition, display toggle, page text
+sends an empty target mask by default. Set `item_target` to an item fixture ID to use the item
+on that fixture, as in `item_sharpening_stone`. The stand state, action button, ammunition, display toggle, page text
 and entry queries are typed too. `CMSG_SET_ACTION_BUTTON` and a refused
 `CMSG_ITEM_NAME_QUERY` have no reply, so their checkpoints may declare nothing.
 
@@ -613,7 +614,8 @@ creature is in view.
 
 `CMSG_CAST_SPELL` takes `spell_id` and an optional `target`. Omit `target` for a self effect
 such as Conjure Water; this sends an empty target mask. An explicit target uses the unit mask
-and a packed GUID. `CMSG_CANCEL_CAST` takes `spell_id`. The `cast_and_interrupt` scenario learns
+and a packed GUID. For an item enchant, set `item_target` to an item fixture ID and omit
+`target`. The request uses the item mask and a packed item GUID. `CMSG_CANCEL_CAST` takes `spell_id`. The `cast_and_interrupt` scenario learns
 Conjure Water (5504), interrupts it, completes a second cast to create two items 5350, and requires
 Fireball (133) on self to fail with bad-target reason 10. Its compared packets have no world-text fields.
 

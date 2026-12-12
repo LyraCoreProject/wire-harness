@@ -1,0 +1,60 @@
+schema_version = 3
+id = "game_event_ai_39_stop"
+behavior = "game_events"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "event_observer"
+reason = "Compare every Character field; what nearby creatures do on their own is independent of the requested replies."
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Eventtester"
+race = "human"
+class = "warrior"
+level = 10
+at = { map = 449, x = 16400.0, y = 14000.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "game_event"
+event = 39
+state = "stop"
+
+[[fixtures]]
+verb = "creature"
+id = "reveler"
+entry = 15694
+offset = 2.0
+
+[[steps]]
+id = "reveler_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "reveler" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 8081 }, count = 1 },
+]
+
+[[steps]]
+id = "kiss_reveler"
+send = { opcode = "CMSG_TEXT_EMOTE", text_emote = 58, emote_num = 0, target = { fixture = "reveler" } }
+[steps.checkpoint]
+window_ms = 1000
+broadcasts = [
+  { opcode = 259, stream = "emote" },
+  { opcode = 261, stream = "emote" },
+  { opcode = 305, stream = "spell" },
+  { opcode = 306, stream = "spell" },
+  { opcode = 169, stream = "values" },
+]
+expect = [
+  { opcode = 261, path = ["text_emote"], value = { type = "unsigned", value = 58 }, count = 1 },
+]

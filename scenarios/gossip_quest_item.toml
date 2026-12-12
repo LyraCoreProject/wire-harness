@@ -1,0 +1,75 @@
+schema_version = 3
+id = "gossip_quest_item"
+behavior = "gossip_conditions"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Questgear"
+race = "orc"
+class = "warrior"
+level = 10
+at = { map = 1, x = 16200.0, y = 16500.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "astor"
+entry = 6497
+offset = 2.0
+
+[[fixtures]]
+verb = "creature"
+id = "elder"
+entry = 15575
+offset = -2.0
+
+[[fixtures]]
+verb = "quest"
+entry = 1886
+state = "incomplete"
+
+[[steps]]
+id = "astor_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "astor" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 623 }, count = 1 },
+]
+
+[[steps]]
+id = "astor_submenu"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "astor" }, index = 0 }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 624 }, count = 1 },
+]
+
+[[steps]]
+id = "elder_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "elder" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 7935 }, count = 1 },
+]
+
+[[steps]]
+id = "elder_submenu"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "elder" }, index = 0 }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 8186 }, count = 1 },
+]

@@ -1,0 +1,38 @@
+schema_version = 3
+id = "eventai_ooc_talk"
+behavior = "creature_script_behavior"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Idleprobe"
+race = "undead"
+class = "mage"
+level = 60
+at = { map = 450, x = 16800.0, y = 14300.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "subject"
+entry = 263
+offset = 4.0
+
+
+[[steps]]
+id = "idle"
+send = { opcode = "CMSG_PING", sequence = 1, latency_ms = 0 }
+
+[steps.checkpoint]
+window_ms = 33000
+replies = [477]
+broadcasts = [{ opcode = 150, stream = "event_action" }]
+expect = [
+  { opcode = 150, path = ["kind"], value = { type = "unsigned", value = 11 }, count = 1 },
+]
+
