@@ -1960,6 +1960,9 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                 fields.insert(name.into(), body.float()?);
             }
         }
+        0x0040 => {
+            fields.insert("reason".into(), body.uint8()?);
+        }
         0x003f | 0x031e => {
             fields.insert("map".into(), Field::Unsigned(body.u32()?.into()));
         }
