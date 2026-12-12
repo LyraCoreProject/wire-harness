@@ -1,0 +1,46 @@
+schema_version = 3
+id = "quest_keeshan"
+behavior = "quest_progress"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[rules.identities]]
+name = "spline_identity"
+reason = "Require an unsigned server-assigned spline ID. Identity consistency is unchecked: single sample."
+opcode = 221
+path = ["spline_id"]
+
+[[fixtures]]
+verb = "character"
+name = "Keeshanwalk"
+race = "human"
+class = "warrior"
+level = 23
+at = { map = 450, x = -8750.0, y = -2187.0, z = 140.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "keeshan"
+entry = 349
+offset = 2.0
+
+[[steps]]
+id = "accept"
+send = { opcode = "CMSG_QUESTGIVER_ACCEPT_QUEST", target = { fixture = "keeshan" }, entry = 219 }
+[steps.checkpoint]
+window_ms = 2500
+replies = [382]
+broadcasts = [
+  { opcode = 169, stream = "objects" },
+  { opcode = 221, stream = "script_movement" },
+  { opcode = 259, stream = "script_emote" },
+  { opcode = 150, stream = "script_text" },
+]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_198"], value = { type = "unsigned", value = 219 }, count = 1 },
+]

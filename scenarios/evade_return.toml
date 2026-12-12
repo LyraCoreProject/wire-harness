@@ -1,0 +1,166 @@
+schema_version = 3
+id = "evade_return"
+behavior = "creature_script_behavior"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "combat_object_updates"
+reason = "Compare each object's updates independently of their grouping into packets."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Eventprobe"
+race = "human"
+class = "rogue"
+level = 60
+at = { map = 450, x = 16800.0, y = 14300.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "subject"
+entry = 2149
+offset = 25.0
+
+[[fixtures]]
+verb = "spell"
+spell_id = 7482
+
+# Let the creature reach its fixed melee destination before Vanish.
+[[fixtures]]
+verb = "spell"
+spell_id = 17674
+
+[[fixtures]]
+verb = "spell"
+spell_id = 1784
+
+[[fixtures]]
+verb = "spell"
+spell_id = 1856
+
+[[fixtures]]
+verb = "item"
+id = "reagent"
+entry = 5140
+count = 1
+
+[[steps]]
+id = "pull"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 7482, target = { fixture = "subject" } }
+[steps.checkpoint]
+window_ms = 3650
+replies = [305]
+broadcasts = [
+  { opcode = 330, stream = "swing" },
+  { opcode = 259, stream = "emote" },
+  { opcode = 324, stream = "aggro" },
+  { opcode = 794, stream = "root" },
+  { opcode = 772, stream = "root" },
+  { opcode = 311, stream = "aura" },
+  { opcode = 150, stream = "chat" },
+  { opcode = 169, stream = "objects" },
+  { opcode = 221, stream = "motion" },
+  { opcode = 304, stream = "cast_result" },
+  { opcode = 306, stream = "cast" },
+  { opcode = 316, stream = "aggro" },
+  { opcode = 323, stream = "aggro" },
+  { opcode = 592, stream = "damage" },
+  { opcode = 766, stream = "movement_speed" },
+  { opcode = 781, stream = "aggro" },
+  { opcode = 782, stream = "aggro" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 7482 }, count = 1 },
+]
+
+[[steps]]
+id = "vanish"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 1856 }
+[steps.checkpoint]
+window_ms = 1250
+replies = [305]
+broadcasts = [
+  { opcode = 678, stream = "interrupt" },
+  { opcode = 324, stream = "aggro" },
+  { opcode = 767, stream = "back" },
+  { opcode = 768, stream = "swim" },
+  { opcode = 170, stream = "destroy" },
+  { opcode = 533, stream = "destroy" },
+  { opcode = 308, stream = "cooldown" },
+  { opcode = 334, stream = "combat" },
+  { opcode = 588, stream = "log" },
+  { opcode = 794, stream = "root" },
+  { opcode = 772, stream = "root" },
+  { opcode = 311, stream = "aura" },
+  { opcode = 150, stream = "chat" },
+  { opcode = 169, stream = "objects" },
+  { opcode = 221, stream = "motion" },
+  { opcode = 304, stream = "cast_result" },
+  { opcode = 306, stream = "cast" },
+  { opcode = 316, stream = "aggro" },
+  { opcode = 323, stream = "aggro" },
+  { opcode = 592, stream = "damage" },
+  { opcode = 766, stream = "movement_speed" },
+  { opcode = 781, stream = "aggro" },
+  { opcode = 782, stream = "aggro" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 1856 }, count = 1 },
+]
+
+[[steps]]
+id = "returning"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 7482, target = { fixture = "subject" } }
+[steps.checkpoint]
+window_ms = 2200
+replies = [305]
+broadcasts = [
+  { opcode = 309, stream = "cooldown_event" },
+  { opcode = 678, stream = "interrupt" },
+  { opcode = 324, stream = "aggro" },
+  { opcode = 767, stream = "back" },
+  { opcode = 768, stream = "swim" },
+  { opcode = 170, stream = "destroy" },
+  { opcode = 533, stream = "destroy" },
+  { opcode = 308, stream = "cooldown" },
+  { opcode = 334, stream = "combat" },
+  { opcode = 588, stream = "log" },
+  { opcode = 794, stream = "root" },
+  { opcode = 772, stream = "root" },
+  { opcode = 311, stream = "aura" },
+  { opcode = 150, stream = "chat" },
+  { opcode = 169, stream = "objects" },
+  { opcode = 221, stream = "motion" },
+  { opcode = 304, stream = "cast_result" },
+  { opcode = 306, stream = "cast" },
+  { opcode = 316, stream = "aggro" },
+  { opcode = 323, stream = "aggro" },
+  { opcode = 592, stream = "damage" },
+  { opcode = 766, stream = "movement_speed" },
+  { opcode = 781, stream = "aggro" },
+  { opcode = 782, stream = "aggro" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 7482 }, count = 1 },
+  { opcode = 306, path = ["misses", "0", "reason"], value = { type = "unsigned", value = 6 }, count = 1 },
+]
+
+[[rules.identities]]
+name = "spline_identity"
+reason = "Preserve a bijection over server-assigned spline identifiers. Identity consistency is unchecked: single sample."
+opcode = 221
+path = ["spline_id"]
+
+[[rules.identities]]
+name = "combat_target_guid_word"
+reason = "Compare full target GUIDs across each participant's object updates."
+opcode = 169
+path = ["objects", "0", "values", "field_16"]

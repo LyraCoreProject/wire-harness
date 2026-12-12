@@ -2067,6 +2067,10 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                 }
             }
         }
+        0x0135 => {
+            fields.insert("spell".into(), body.uint32()?);
+            fields.insert("caster".into(), body.guid()?);
+        }
         0x0137 => {
             fields.insert("slot".into(), Field::Unsigned(body.u8()?.into()));
             fields.insert("duration".into(), Field::TimeMs(body.u32()?.into()));
