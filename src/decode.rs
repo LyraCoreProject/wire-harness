@@ -2088,6 +2088,35 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                 Field::Guid(u64::from_le_bytes(body.bytes()?)),
             );
         }
+        0x01d7 => {
+            for name in ["caster", "owner"] {
+                fields.insert(name.into(), Field::Guid(u64::from_le_bytes(body.bytes()?)));
+            }
+            for name in ["entry", "enchantment"] {
+                fields.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+            }
+            let affiliation = body.u8()?;
+            ensure!(affiliation <= 1, "invalid enchantment log affiliation");
+            fields.insert(
+                "show_affiliation".into(),
+                Field::Unsigned(affiliation.into()),
+            );
+        }
+        0x01eb => {
+            fields.insert(
+                "item".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+            fields.insert("slot".into(), Field::Unsigned(body.u32()?.into()));
+            fields.insert(
+                "duration_seconds".into(),
+                Field::Unsigned(body.u32()?.into()),
+            );
+            fields.insert(
+                "owner".into(),
+                Field::Guid(u64::from_le_bytes(body.bytes()?)),
+            );
+        }
         0x0131 | 0x0132 => {
             fields.insert("cast_item".into(), body.packed_guid()?);
             fields.insert("caster".into(), body.packed_guid()?);

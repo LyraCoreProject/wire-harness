@@ -480,7 +480,13 @@ pub enum ClientPacket {
         player: Target,
     },
     #[serde(rename = "CMSG_USE_ITEM")]
-    UseItem { bag: u8, slot: u8, spell_slot: u8 },
+    UseItem {
+        bag: u8,
+        slot: u8,
+        spell_slot: u8,
+        #[serde(default)]
+        item_target: Option<String>,
+    },
     #[serde(rename = "CMSG_READ_ITEM")]
     ReadItem { bag: u8, slot: u8 },
     #[serde(rename = "CMSG_AUTOEQUIP_ITEM")]
@@ -875,6 +881,8 @@ pub enum ClientPacket {
     CastSpell {
         #[serde(default)]
         target: Option<Target>,
+        #[serde(default)]
+        item_target: Option<String>,
         spell_id: u32,
     },
     #[serde(rename = "CMSG_CANCEL_CAST")]
@@ -2235,12 +2243,28 @@ impl ClientPacket {
     }
 
     fn validate_items(&self, fixtures: &[FixtureVerb]) -> Result<()> {
-        if let Self::SellItem { item, .. } | Self::AuctionSellItem { item, .. } = self {
+        let item = match self {
+            Self::SellItem { item, .. } | Self::AuctionSellItem { item, .. } => Some(item),
+            Self::UseItem { item_target, .. } => item_target.as_ref(),
+            Self::CastSpell {
+                target,
+                item_target,
+                ..
+            } => {
+                ensure!(
+                    target.is_none() || item_target.is_none(),
+                    "choose one spell target"
+                );
+                item_target.as_ref()
+            }
+            _ => None,
+        };
+        if let Some(item) = item {
             ensure!(
                 fixtures
                     .iter()
                     .any(|fixture| matches!(fixture, FixtureVerb::Item { id, .. } if id == item)),
-                "sell request names an unknown item fixture"
+                "request names an unknown item fixture"
             );
         }
         Ok(())
@@ -2801,6 +2825,27 @@ impl ClientPacket {
         if self.target().is_some() {
             ensure!(guid != 0, "target GUID must be nonzero");
         }
+        let append_spell_target = |body: &mut Vec<u8>, item: Option<&str>| -> Result<()> {
+            let (mask, target_guid) = match item {
+                Some(id) => {
+                    ensure!(guid == 0, "choose one spell target");
+                    let item_guid = handle(fixtures, id).context("unbound item target")?;
+                    ensure!(item_guid >> 48 == 0x4000, "target must be an item GUID");
+                    (0x10u16, item_guid)
+                }
+                None if guid != 0 => (2, guid),
+                None => (0, 0),
+            };
+            body.extend(mask.to_le_bytes());
+            if mask != 0 {
+                let bytes = target_guid.to_le_bytes();
+                body.push(bytes.iter().enumerate().fold(0u8, |mask, (index, byte)| {
+                    mask | (u8::from(*byte != 0) << index)
+                }));
+                body.extend(bytes.into_iter().filter(|byte| *byte != 0));
+            }
+            Ok(())
+        };
         let mail = |opcode: u32, mail_id: &Option<u32>| -> Result<(u32, Vec<u8>)> {
             let id = match mail_id {
                 Some(id) => *id,
@@ -3087,12 +3132,16 @@ impl ClientPacket {
                 body.extend(cstrings(&[name]));
                 (0x02c1, body)
             }
-            // The target mask is empty: the item acts on its user.
             Self::UseItem {
                 bag,
                 slot,
                 spell_slot,
-            } => (0x00ab, vec![*bag, *slot, *spell_slot, 0, 0]),
+                item_target,
+            } => {
+                let mut body = vec![*bag, *slot, *spell_slot];
+                append_spell_target(&mut body, item_target.as_deref())?;
+                (0x00ab, body)
+            }
             Self::ReadItem { bag, slot } => (0x00ad, vec![*bag, *slot]),
             Self::AutoequipItem { bag, slot } => (0x010a, vec![*bag, *slot]),
             Self::SwapItem {
@@ -3397,16 +3446,13 @@ impl ClientPacket {
                 };
                 (opcode, body)
             }
-            Self::CastSpell { spell_id, target } => {
+            Self::CastSpell {
+                spell_id,
+                item_target,
+                ..
+            } => {
                 let mut body = spell_id.to_le_bytes().to_vec();
-                body.extend(if target.is_some() { 2u16 } else { 0u16 }.to_le_bytes());
-                if target.is_some() {
-                    let bytes = guid.to_le_bytes();
-                    body.push(bytes.iter().enumerate().fold(0u8, |mask, (index, byte)| {
-                        mask | (u8::from(*byte != 0) << index)
-                    }));
-                    body.extend(bytes.into_iter().filter(|byte| *byte != 0));
-                }
+                append_spell_target(&mut body, item_target.as_deref())?;
                 (0x012e, body)
             }
             Self::CancelCast { spell_id } => (0x012f, spell_id.to_le_bytes().to_vec()),

@@ -1,0 +1,62 @@
+schema_version = 3
+id = "loot_plugger_spazzring"
+behavior = "world_loot"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[rules.random]]
+name = "pickpocket_copper"
+reason = "vmangos awards ten copper times the sum of independent rolls in 0..27 for level 55 Plugger Spazzring and 0..30 for the level 60 rogue."
+opcode = 352
+path = ["gold"]
+range = { type = "unsigned", minimum = 0, maximum = 570 }
+
+[[fixtures]]
+verb = "character"
+name = "Pocketfinder"
+race = "human"
+class = "rogue"
+level = 60
+at = { map = 0, x = -1155.0, y = 1652.0, z = 54.1667, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 1784
+
+[[fixtures]]
+verb = "spell"
+spell_id = 921
+
+[[fixtures]]
+verb = "creature"
+id = "plugger"
+entry = 9499
+offset = 3.0
+
+[[steps]]
+id = "stealth"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 1784 }
+[steps.checkpoint]
+window_ms = 600
+replies = [305, 304, 306]
+broadcasts = [{ opcode = 169, stream = "values" }, { opcode = 311, stream = "aura_duration" }, { opcode = 766, stream = "movement" }, { opcode = 767, stream = "movement" }, { opcode = 768, stream = "movement" }]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 1784 }, count = 1 },
+]
+
+[[steps]]
+id = "pick_pocket"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 921, target = { fixture = "plugger" } }
+[steps.checkpoint]
+window_ms = 600
+replies = [305, 304, 306, 352]
+expect = [
+  { opcode = 352, path = ["loot_type"], value = { type = "unsigned", value = 2 }, count = 1 },
+  { opcode = 352, path = ["items", "0", "entry"], value = { type = "unsigned", value = 11602 }, count = 1 },
+  { opcode = 352, path = ["items", "0", "count"], value = { type = "unsigned", value = 1 }, count = 1 },
+]

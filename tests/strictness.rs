@@ -334,3 +334,16 @@ fn taxi_node_emotes_require_a_creature_subject() {
         assert!(!compare(&golden, &candidate, &[]).unwrap().is_match());
     }
 }
+
+#[test]
+fn hearthstone_checks_the_transport_flag_on_the_retained_update() {
+    let golden = wire_client::catalogue::get("item_hearthstone").unwrap();
+    let report = analyze(&golden).unwrap();
+    assert!(report.unexplained_survivors.is_empty());
+    for change in ["remove", "plus_one"] {
+        assert!(report
+            .detected_mutations
+            .iter()
+            .any(|id| id.ends_with(&format!("/field_has_transport/{change}"))));
+    }
+}

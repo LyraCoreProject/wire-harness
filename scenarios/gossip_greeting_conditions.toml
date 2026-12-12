@@ -1,0 +1,130 @@
+schema_version = 3
+id = "gossip_greeting_conditions"
+behavior = "gossip_conditions"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Greeter"
+race = "human"
+class = "warrior"
+level = 10
+at = { map = 1, x = 16200.0, y = 16500.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "unrewarded"
+entry = 8962
+offset = 2.0
+
+[[fixtures]]
+verb = "creature"
+id = "untaken"
+entry = 4430
+offset = -2.0
+
+[[fixtures]]
+verb = "creature"
+id = "missing_items"
+entry = 9836
+offset = 2.5
+
+[[fixtures]]
+verb = "creature"
+id = "unskilled"
+entry = 6568
+offset = -2.5
+
+[[fixtures]]
+verb = "creature"
+id = "unknown_spell"
+entry = 7944
+offset = 3.0
+
+[[fixtures]]
+verb = "creature"
+id = "race_or_reputation"
+entry = 1261
+offset = -3.0
+
+[[fixtures]]
+verb = "creature"
+id = "source_entry"
+entry = 16384
+offset = 3.5
+
+[[steps]]
+id = "unrewarded_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "unrewarded" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 2273 }, count = 1 },
+]
+
+[[steps]]
+id = "untaken_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "untaken" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 780 }, count = 1 },
+]
+
+[[steps]]
+id = "missing_items_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "missing_items" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 2993 }, count = 1 },
+]
+
+[[steps]]
+id = "unskilled_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "unskilled" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 1933 }, count = 1 },
+]
+
+[[steps]]
+id = "unknown_spell_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "unknown_spell" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 2137 }, count = 1 },
+]
+
+[[steps]]
+id = "race_or_reputation_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "race_or_reputation" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 5856 }, count = 1 },
+]
+
+[[steps]]
+id = "source_entry_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "source_entry" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 8527 }, count = 1 },
+]
