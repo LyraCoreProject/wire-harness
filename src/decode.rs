@@ -1492,8 +1492,30 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                             .collect::<Result<_>>()?;
                         ("drains", Field::List(drains))
                     }
+                    10 | 30 | 67 => {
+                        ensure!(count <= 16, "too many spell execute targets");
+                        let targets = (0..count)
+                            .map(|_| {
+                                let guid = body.guid()?;
+                                let amount = body.uint32()?;
+                                let detail = if kind == 30 {
+                                    ("power", body.uint32()?)
+                                } else {
+                                    let critical = body.u8()?;
+                                    ensure!(critical <= 1, "invalid critical flag");
+                                    ("critical", Field::Unsigned(critical.into()))
+                                };
+                                Ok(Field::Object(BTreeMap::from([
+                                    ("guid".into(), guid),
+                                    ("amount".into(), amount),
+                                    (detail.0.into(), detail.1),
+                                ])))
+                            })
+                            .collect::<Result<_>>()?;
+                        ("targets", Field::List(targets))
+                    }
                     24 => ("items", body.records(count, &["entry"])?),
-                    28 | 56 | 63 | 102 => {
+                    28 | 38 | 56 | 63 | 79 | 87..=90 | 102 | 104 | 108 => {
                         ensure!(count <= 16, "too many spell execute targets");
                         let targets = (0..count)
                             .map(|_| Ok(Field::Guid(u64::from_le_bytes(body.bytes()?))))
@@ -1849,6 +1871,10 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
         0x0198 => {
             fields.insert("entry".into(), Field::Unsigned(body.u32()?.into()));
         }
+        0x0199 => {
+            body.unsigned_fields(&mut fields, &["entry", "target", "count", "required"])?;
+            fields.insert("guid".into(), body.guid()?);
+        }
         0x019a => {
             for name in ["entry", "count"] {
                 fields.insert(name.into(), Field::Unsigned(body.u32()?.into()));
@@ -1957,6 +1983,20 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
             fields.insert("blocked".into(), Field::Unsigned(body.u32()?.into()));
         }
+        0x0150 | 0x0151 => {
+            fields.insert("target".into(), body.packed_guid()?);
+            fields.insert("caster".into(), body.packed_guid()?);
+            fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
+            if opcode == 0x0151 {
+                fields.insert("power".into(), Field::Unsigned(body.u32()?.into()));
+            }
+            fields.insert("amount".into(), Field::Unsigned(body.u32()?.into()));
+            if opcode == 0x0150 {
+                let critical = body.u8()?;
+                ensure!(critical <= 1, "invalid critical flag");
+                fields.insert("critical".into(), Field::Unsigned(critical.into()));
+            }
+        }
         0x014e => (),
         0x0250 => {
             fields.insert("target".into(), body.packed_guid()?);
@@ -2002,12 +2042,21 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             fields.insert("spell".into(), Field::Unsigned(body.u32()?.into()));
             ensure!(body.u32()? == 1, "periodic aura log needs one record");
             let aura = body.u32()?;
-            ensure!(aura == 3, "unsupported periodic aura");
             fields.insert("aura".into(), Field::Unsigned(aura.into()));
-            for name in ["damage", "school", "absorbed"] {
-                fields.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+            match aura {
+                3 => {
+                    for name in ["damage", "school", "absorbed"] {
+                        fields.insert(name.into(), Field::Unsigned(body.u32()?.into()));
+                    }
+                    fields.insert("resisted".into(), body.i32()?);
+                }
+                64 => {
+                    fields.insert("power_type".into(), body.uint32()?);
+                    fields.insert("amount".into(), body.uint32()?);
+                    fields.insert("multiplier".into(), body.float()?);
+                }
+                _ => bail!("unsupported periodic aura"),
             }
-            fields.insert("resisted".into(), body.i32()?);
         }
         0x0330 => {
             fields.insert(
@@ -2209,7 +2258,7 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             fields.insert("guid".into(), body.packed_guid()?);
             fields.insert("enabled".into(), Field::Unsigned(body.u8()?.into()));
         }
-        0x00aa | 0x0215 => {
+        0x00aa | 0x0214 | 0x0215 => {
             fields.insert(
                 "guid".into(),
                 Field::Guid(u64::from_le_bytes(body.bytes()?)),

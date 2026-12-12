@@ -1,0 +1,84 @@
+schema_version = 3
+id = "equipment_two_hand"
+behavior = "bag_management"
+
+[opening]
+window_ms = 2500
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "equipment_updates"
+reason = "Compare every Character and item update, preserving the order of each field."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Bladeholder"
+race = "human"
+class = "warrior"
+level = 10
+at = { map = 1, x = 14300.0, y = 15200.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 202 # Two-Handed Swords
+
+[[fixtures]]
+verb = "item"
+id = "bastard_sword"
+entry = 1194 # Bastard Sword
+count = 1
+
+# Food and the Hearthstone occupy backpack slots 23 and 24. Each swap must
+# put the fixture entry in the visible item field of the chosen equipment slot.
+
+[[steps]]
+id = "equip_bastard_sword"
+send = { opcode = "CMSG_SWAP_INV_ITEM", source_slot = 25, destination_slot = 15 }
+[steps.checkpoint]
+window_ms = 750
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_440"], value = { type = "unsigned", value = 1194 }, count = 1 },
+]
+
+[[rules.identities]]
+name = "item_low_word"
+reason = "The item repeats its allocated GUID word."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "owner_low_word"
+reason = "The owner is the Character assigned for this recording."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
+
+[[rules.identities]]
+name = "contained_low_word"
+reason = "These items are contained by the Character assigned for this recording."
+opcode = 169
+path = ["objects", "0", "values", "field_8"]
+
+[[rules.identities]]
+name = "equipment_slot_15"
+reason = "The equipment slot links the allocated item GUID. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_516"]
+
+[[rules.identities]]
+name = "backpack_slot_25"
+reason = "The backpack slot links the allocated item GUID. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_536"]
+
+[[rules.identities]]
+name = "backpack_slot_26"
+reason = "The unequipped shield moves to the next empty backpack slot. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_538"]

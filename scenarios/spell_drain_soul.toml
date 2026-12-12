@@ -1,0 +1,66 @@
+schema_version = 3
+id = "spell_drain_soul"
+behavior = "spell_cast_kinds"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "fixture_object_updates"
+reason = "Compare every update field of the Character and the fixture creatures, each field in its own order. vmangos puts their updates in one packet or in two."
+all_objects = true
+packets = []
+
+[[rules.identities]]
+name = "target_guid_word"
+reason = "The struck totem's target repeats the server-assigned Character GUID word; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_16"]
+
+[[rules.identities]]
+name = "channel_object_guid_word"
+reason = "The low word of the channelled creature's allocated GUID differs between fixtures; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_20"]
+
+[[fixtures]]
+verb = "character"
+name = "Drainsoul"
+race = "human"
+class = "warlock"
+level = 60
+at = { map = 0, x = -1155.0, y = 1652.0, z = 54.1667, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 1120
+
+[[fixtures]]
+verb = "creature"
+id = "victim"
+entry = 13838
+offset = 10.0
+
+[[steps]]
+id = "drain_soul"
+send = { opcode = "CMSG_CAST_SPELL", target = { fixture = "victim" }, spell_id = 1120 }
+[steps.checkpoint]
+window_ms = 3800
+replies = [305, 304, 306, 313]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 316, stream = "target_reaction" },
+  { opcode = 816, stream = "chain_targets" },
+  { opcode = 590, stream = "periodic_log" },
+  { opcode = 311, stream = "aura_duration" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 1120 }, count = 1 },
+  { opcode = 313, path = ["duration"], value = { type = "time_ms", value = 15000 }, count = 1 },
+  { opcode = 590, path = ["spell"], value = { type = "unsigned", value = 1120 }, count = 1 },
+  { opcode = 590, path = ["damage"], value = { type = "unsigned", value = 11 }, count = 1 },
+]

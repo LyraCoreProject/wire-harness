@@ -1,0 +1,54 @@
+schema_version = 3
+id = "spell_polymorph"
+behavior = "spell_cast_kinds"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "fixture_object_updates"
+reason = "Compare every update field of the Character and the fixture creatures, each field in its own order. vmangos puts their updates in one packet or in two."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Sheepmaker"
+race = "human"
+class = "mage"
+level = 60
+at = { map = 0, x = -1155.0, y = 1608.0, z = 54.1667, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 118
+
+[[fixtures]]
+verb = "creature"
+id = "victim"
+entry = 1574
+offset = 10.0
+
+[[steps]]
+id = "polymorph"
+send = { opcode = "CMSG_CAST_SPELL", target = { fixture = "victim" }, spell_id = 118 }
+[steps.checkpoint]
+window_ms = 1900
+replies = [305, 304, 306, 588]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 316, stream = "target_reaction" },
+  { opcode = 323, stream = "target_attack" },
+  { opcode = 781, stream = "target_run_mode" },
+  { opcode = 766, stream = "target_run_speed" },
+]
+expect = [
+  { opcode = 305, path = ["duration"], value = { type = "time_ms", value = 1500 }, count = 1 },
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 118 }, count = 1 },
+  { opcode = 588, path = ["effects", "0", "kind"], value = { type = "unsigned", value = 108 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_79"], value = { type = "unsigned", value = 118 }, count = 1 },
+]

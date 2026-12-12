@@ -168,6 +168,25 @@ fn periodic_damage_log_keeps_both_units_and_the_damage_record() {
 }
 
 #[test]
+fn periodic_mana_leech_log_keeps_power_amount_and_gain_multiplier() {
+    let mut body = vec![1, 9, 1, 7];
+    for value in [5138_u32, 1, 64, 0, 44] {
+        body.extend(value.to_le_bytes());
+    }
+    body.extend(1.0_f32.to_le_bytes());
+    let packet = decode(590, &body).unwrap();
+    assert_eq!(packet.fields["aura"], Field::Unsigned(64));
+    assert_eq!(packet.fields["power_type"], Field::Unsigned(0));
+    assert_eq!(packet.fields["amount"], Field::Unsigned(44));
+    assert_eq!(packet.fields["multiplier"], Field::Float(1.0));
+    for end in 0..body.len() {
+        assert!(decode(590, &body[..end]).is_err());
+    }
+    body[24..].copy_from_slice(&f32::NAN.to_le_bytes());
+    assert!(decode(590, &body).is_err());
+}
+
+#[test]
 fn chain_targets_and_run_speed_keep_their_units() {
     let mut body = 7_u64.to_le_bytes().to_vec();
     body.extend(15407_u32.to_le_bytes());
@@ -183,5 +202,71 @@ fn chain_targets_and_run_speed_keep_their_units() {
         let speed = decode(opcode, &[1, 9, 0, 0, 128, 64]).unwrap();
         assert_eq!(speed.fields["guid"], Field::Guid(9));
         assert_eq!(speed.fields["speed"], Field::Float(4.0));
+    }
+}
+
+#[test]
+fn summon_animation_and_resource_logs_keep_their_full_payloads() {
+    let guid = 0xf130_0012_3400_0001_u64;
+    assert_eq!(
+        decode(532, &guid.to_le_bytes()).unwrap().fields["guid"],
+        Field::Guid(guid)
+    );
+    for opcode in [336, 337] {
+        let mut body = vec![1, 9, 1, 7];
+        body.extend(3591u32.to_le_bytes());
+        if opcode == 337 {
+            body.extend(1u32.to_le_bytes());
+        }
+        body.extend(100u32.to_le_bytes());
+        if opcode == 336 {
+            body.push(0);
+        }
+        let packet = decode(opcode, &body).unwrap();
+        assert_eq!(packet.fields["target"], Field::Guid(9));
+        assert_eq!(packet.fields["amount"], Field::Unsigned(100));
+        for end in 0..body.len() {
+            assert!(decode(opcode, &body[..end]).is_err());
+        }
+        body.push(0);
+        assert!(decode(opcode, &body).is_err());
+    }
+    for effect in [10u32, 30, 38, 67, 79, 87, 88, 89, 90, 104] {
+        let mut body = vec![1, 7];
+        for word in [3591u32, 1, effect, 1] {
+            body.extend(word.to_le_bytes());
+        }
+        body.extend(guid.to_le_bytes());
+        if effect == 30 {
+            body.extend([0; 8]);
+        }
+        if effect == 10 || effect == 67 {
+            body.extend([0; 5]);
+        }
+        assert!(decode(588, &body).is_ok());
+        for end in 0..body.len() {
+            assert!(decode(588, &body[..end]).is_err());
+        }
+    }
+}
+
+#[test]
+fn polymorph_execute_log_names_the_dispel_mechanic_target() {
+    let mut body = vec![1, 7];
+    for word in [118_u32, 1, 108, 1] {
+        body.extend(word.to_le_bytes());
+    }
+    let target = 0xf130_0006_2600_0009_u64;
+    body.extend(target.to_le_bytes());
+    let packet = decode(588, &body).unwrap();
+    assert_eq!(
+        packet.fields["effects"],
+        Field::List(vec![Field::Object(BTreeMap::from([
+            ("kind".into(), Field::Unsigned(108)),
+            ("targets".into(), Field::List(vec![Field::Guid(target)])),
+        ]))])
+    );
+    for end in 0..body.len() {
+        assert!(decode(588, &body[..end]).is_err());
     }
 }
