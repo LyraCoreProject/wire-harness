@@ -622,6 +622,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/item_use.json"),
     },
     Entry {
+        id: "kill_bogling",
+        scenario: include_str!("../scenarios/kill_bogling.toml"),
+        trace: include_str!("../traces/kill_bogling.json"),
+    },
+    Entry {
         id: "legacy_macro_request",
         scenario: include_str!("../scenarios/legacy_macro_request.toml"),
         trace: include_str!("../traces/legacy_macro_request.json"),
@@ -640,6 +645,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "legacy_spell_controls",
         scenario: include_str!("../scenarios/legacy_spell_controls.toml"),
         trace: include_str!("../traces/legacy_spell_controls.json"),
+    },
+    Entry {
+        id: "level_sarkoth",
+        scenario: include_str!("../scenarios/level_sarkoth.toml"),
+        trace: include_str!("../traces/level_sarkoth.json"),
     },
     Entry {
         id: "lfg_preferences",
@@ -900,6 +910,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "seal_swing",
         scenario: include_str!("../scenarios/seal_swing.toml"),
         trace: include_str!("../traces/seal_swing.json"),
+    },
+    Entry {
+        id: "skill_enchant_bracer",
+        scenario: include_str!("../scenarios/skill_enchant_bracer.toml"),
+        trace: include_str!("../traces/skill_enchant_bracer.json"),
     },
     Entry {
         id: "skill_unlearning",

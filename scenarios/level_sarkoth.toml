@@ -1,0 +1,56 @@
+# Sarkoth awards 450 XP. Level 1 costs 400, leaving 50 toward level 3.
+schema_version = 3
+id = "level_sarkoth"
+behavior = "character_leveling"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Tuskrise"
+race = "orc"
+class = "warrior"
+level = 1
+at = { map = 1, x = 15700.0, y = 16600.0, z = 200.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "item"
+id = "claw"
+entry = 4905
+count = 1
+
+[[fixtures]]
+verb = "quest"
+entry = 790
+state = "complete"
+
+[[fixtures]]
+verb = "creature"
+id = "hanazua"
+entry = 3287
+offset = 2.0
+
+[[steps]]
+id = "turn_in"
+send = { opcode = "CMSG_QUESTGIVER_CHOOSE_REWARD", target = { fixture = "hanazua" }, entry = 790, choice = 0 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [170, 292, 292, 464, 468, 401, 392]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 464, path = ["kind"], value = { type = "unsigned", value = 1 }, count = 1 },
+  { opcode = 464, path = ["xp"], value = { type = "unsigned", value = 450 }, count = 1 },
+  { opcode = 468, path = ["level"], value = { type = "unsigned", value = 2 }, count = 1 },
+  { opcode = 468, path = ["health"], value = { type = "unsigned", value = 19 }, count = 1 },
+  { opcode = 468, path = ["stamina"], value = { type = "unsigned", value = 1 }, count = 1 },
+  { opcode = 401, path = ["entry"], value = { type = "unsigned", value = 790 }, count = 1 },
+  { opcode = 401, path = ["xp"], value = { type = "unsigned", value = 450 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_34"], value = { type = "unsigned", value = 2 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_716"], value = { type = "unsigned", value = 50 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_717"], value = { type = "unsigned", value = 900 }, count = 1 },
+]
