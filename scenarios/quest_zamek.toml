@@ -1,0 +1,46 @@
+schema_version = 3
+id = "quest_zamek"
+behavior = "quest_reward"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[rules.identities]]
+name = "spline_identity"
+reason = "Require an unsigned server-assigned spline ID. Identity consistency is unchecked: single sample."
+opcode = 221
+path = ["spline_id"]
+
+[[fixtures]]
+verb = "character"
+name = "Zamekrun"
+race = "orc"
+class = "warrior"
+level = 35
+at = { map = 450, x = -6220.0, y = -3910.0, z = -60.5, orientation = 0.0 }
+
+[[fixtures]]
+verb = "quest"
+entry = 1190
+state = "complete"
+
+[[fixtures]]
+verb = "creature"
+id = "zamek"
+entry = 4709
+offset = 2.0
+
+[[steps]]
+id = "reward"
+send = { opcode = "CMSG_QUESTGIVER_CHOOSE_REWARD", target = { fixture = "zamek" }, entry = 1191, choice = 0 }
+[steps.checkpoint]
+window_ms = 2200
+replies = [401]
+broadcasts = [{ opcode = 781, stream = "run" }, { opcode = 221, stream = "waypoint" }, { opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 401, path = ["entry"], value = { type = "unsigned", value = 1191 }, count = 1 },
+]

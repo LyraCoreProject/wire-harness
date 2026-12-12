@@ -867,6 +867,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/quest_creature_credit.json"),
     },
     Entry {
+        id: "quest_dalin_projection",
+        scenario: include_str!("../scenarios/quest_dalin_projection.toml"),
+        trace: include_str!("../traces/quest_dalin_projection.json"),
+    },
+    Entry {
         id: "quest_debug_controls",
         scenario: include_str!("../scenarios/quest_debug_controls.toml"),
         trace: include_str!("../traces/quest_debug_controls.json"),
@@ -880,6 +885,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "quest_item_payment",
         scenario: include_str!("../scenarios/quest_item_payment.toml"),
         trace: include_str!("../traces/quest_item_payment.json"),
+    },
+    Entry {
+        id: "quest_keeshan",
+        scenario: include_str!("../scenarios/quest_keeshan.toml"),
+        trace: include_str!("../traces/quest_keeshan.json"),
     },
     Entry {
         id: "quest_log",
@@ -910,6 +920,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "quest_sharing",
         scenario: include_str!("../scenarios/quest_sharing.toml"),
         trace: include_str!("../traces/quest_sharing.json"),
+    },
+    Entry {
+        id: "quest_zamek",
+        scenario: include_str!("../scenarios/quest_zamek.toml"),
+        trace: include_str!("../traces/quest_zamek.json"),
     },
     Entry {
         id: "raid_management",

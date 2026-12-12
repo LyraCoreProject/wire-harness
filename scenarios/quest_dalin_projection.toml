@@ -1,0 +1,68 @@
+schema_version = 3
+id = "quest_dalin_projection"
+behavior = "quest_progress"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+
+[[fixtures]]
+verb = "character"
+name = "Purehearts"
+race = "undead"
+class = "warlock"
+level = 20
+at = { map = 450, x = 1775.0, y = 59.0, z = -61.5, orientation = 0.0 }
+
+[[fixtures]]
+verb = "quest"
+entry = 1472
+state = "complete"
+
+[[fixtures]]
+verb = "creature"
+id = "godrick"
+entry = 5693
+offset = 2.0
+
+[[steps]]
+id = "reward_prerequisite"
+send = { opcode = "CMSG_QUESTGIVER_CHOOSE_REWARD", target = { fixture = "godrick" }, entry = 1472, choice = 0 }
+checkpoint = { window_ms = 800, replies = [464, 401, 392], broadcasts = [{ opcode = 169, stream = "objects" }] }
+
+[[steps]]
+id = "accept"
+send = { opcode = "CMSG_QUESTGIVER_ACCEPT_QUEST", target = { fixture = "godrick" }, entry = 1476 }
+[steps.checkpoint]
+window_ms = 16500
+replies = [382]
+broadcasts = [
+  { opcode = 169, stream = "objects" },
+  { opcode = 170, stream = "despawn" },
+  { opcode = 305, stream = "cast" },
+  { opcode = 306, stream = "spell" },
+  { opcode = 259, stream = "script_emote" },
+  { opcode = 150, stream = "script_text" },
+]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_198"], value = { type = "unsigned", value = 1476 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_3"], value = { type = "unsigned", value = 5691 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_3"], value = { type = "unsigned", value = 5692 }, count = 1 },
+]
+
+[[rules.clocks]]
+name = "projection_create_clock"
+reason = "Compare elapsed server time between the two projection creates."
+opcode = 169
+path = ["objects", "0", "movement", "timestamp"]
+tolerance_ms = 100
+
+[[rules.identities]]
+name = "projection_guid_word"
+reason = "Require a bijection between the allocated low GUID words of Dalin and Comar."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
