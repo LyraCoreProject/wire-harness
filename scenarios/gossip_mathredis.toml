@@ -1,0 +1,52 @@
+schema_version = 3
+id = "gossip_mathredis"
+behavior = "creature_script_behavior"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Loreseeker"
+race = "orc"
+class = "warrior"
+level = 60
+at = { map = 450, x = 15700.0, y = 16600.0, z = 200.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "item"
+id = "libram"
+entry = 11732
+count = 1
+
+[[fixtures]]
+verb = "creature"
+id = "mathredis"
+entry = 9836
+offset = 2.0
+
+[[steps]]
+id = "hello"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "mathredis" } }
+[steps.checkpoint]
+window_ms = 1000
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 2994 }, count = 1 },
+  { opcode = 381, path = ["options", "0", "index"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps]]
+id = "answer"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "mathredis" }, index = 0 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [382]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_147"], value = { type = "unsigned", value = 2 }, count = 1 },
+]
