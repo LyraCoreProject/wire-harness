@@ -312,6 +312,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/eventai_hp_rejuvenation.json"),
     },
     Entry {
+        id: "eventai_los_dreamscythe",
+        scenario: include_str!("../scenarios/eventai_los_dreamscythe.toml"),
+        trace: include_str!("../traces/eventai_los_dreamscythe.json"),
+    },
+    Entry {
         id: "eventai_nearby_object",
         scenario: include_str!("../scenarios/eventai_nearby_object.toml"),
         trace: include_str!("../traces/eventai_nearby_object.json"),
@@ -332,9 +337,19 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/eventai_range_corruption.json"),
     },
     Entry {
+        id: "eventai_reflection",
+        scenario: include_str!("../scenarios/eventai_reflection.toml"),
+        trace: include_str!("../traces/eventai_reflection.json"),
+    },
+    Entry {
         id: "eventai_root_dispel",
         scenario: include_str!("../scenarios/eventai_root_dispel.toml"),
         trace: include_str!("../traces/eventai_root_dispel.json"),
+    },
+    Entry {
+        id: "eventai_soul_drain",
+        scenario: include_str!("../scenarios/eventai_soul_drain.toml"),
+        trace: include_str!("../traces/eventai_soul_drain.json"),
     },
     Entry {
         id: "eventai_spawn_condition",
@@ -355,6 +370,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "eventai_timer_cat",
         scenario: include_str!("../scenarios/eventai_timer_cat.toml"),
         trace: include_str!("../traces/eventai_timer_cat.json"),
+    },
+    Entry {
+        id: "eventai_totem_evade",
+        scenario: include_str!("../scenarios/eventai_totem_evade.toml"),
+        trace: include_str!("../traces/eventai_totem_evade.json"),
     },
     Entry {
         id: "faction_debug_controls",
