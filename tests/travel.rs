@@ -78,3 +78,36 @@ fn ritual_execute_log_names_the_summoning_portal() {
         assert!(decode(588, &body[..end]).is_err());
     }
 }
+
+#[test]
+fn transfer_aborted_has_exactly_one_reason_byte() {
+    for reason in [1, 2, 3, 5] {
+        let packet = decode(0x0040, &[reason]).unwrap();
+        assert_eq!(packet.fields["reason"], Field::Unsigned(reason.into()));
+    }
+    assert!(decode(0x0040, &[]).is_err());
+    assert!(decode(0x0040, &[1, 0]).is_err());
+}
+
+#[test]
+fn full_instance_requires_the_refusal_and_return_map_for_the_late_player() {
+    use wire_client::compare::compare;
+    use wire_client::trace::RecordedField;
+
+    let golden = wire_client::catalogue::get("failed_transfer").unwrap();
+    assert!(compare(&golden, golden.trace(), &[]).unwrap().is_match());
+    for (opcode, key, wrong) in [(64, "reason", 2), (63, "map", 429), (62, "map", 429)] {
+        let mut candidate = golden.trace().clone();
+        let packet = candidate
+            .packets
+            .iter_mut()
+            .find(|p| p.checkpoint == "full" && p.opcode == opcode)
+            .unwrap();
+        assert_eq!(packet.character.as_deref(), Some("late"));
+        assert_eq!(packet.fields[key], RecordedField::Unsigned(1));
+        packet
+            .fields
+            .insert(key.into(), RecordedField::Unsigned(wrong));
+        assert!(!compare(&golden, &candidate, &[]).unwrap().is_match());
+    }
+}

@@ -1,0 +1,633 @@
+# The sixth member starts transferring before the fifth takes the last slot in Dire Maul.
+# Keep each successful arrival open through a full 5.2 s heartbeat so that the
+# out-of-range party stats stay with the arrival that caused them.
+schema_version = 4
+id = "failed_transfer"
+behavior = "failed_transfer"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "Compare all six members’ transfer messages and peer CREATEs. Nearby creatures and the recipient’s login object updates are outside this check."
+all_characters = true
+creates_only = true
+packets = [
+  { opcode = 221, paths = [["guid"]] },
+  { opcode = 170, paths = [["guid"]] },
+  { opcode = 259, paths = [["guid"]] },
+  { opcode = 305, paths = [["caster"], ["targets"]] },
+  { opcode = 306, paths = [["caster"], ["targets"], ["hits"], ["misses"]] },
+  { opcode = 781, paths = [["guid"]] },
+]
+
+[[rules.data_fields]]
+name = "login_game_time"
+reason = "The world port repeats the login calendar time."
+opcode = 66
+path = ["game_time"]
+
+
+
+[[rules.identities]]
+name = "create_guid_word"
+reason = "The CREATE values field_0 repeats the server-assigned Character GUID word. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.clocks]]
+name = "create_movement_clock"
+reason = "The CREATE movement timestamp uses the Reference Server's monotonic clock. Clock consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "movement", "timestamp"]
+tolerance_ms = 100
+
+
+[[characters]]
+id = "first"
+fixtures = [
+    { verb = "character", name = "Portfirst", race = "human", class = "warrior", level = 60, at = { map = 1, x = -4028.21, y = 123.966, z = 26.8109, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "second"
+fixtures = [
+    { verb = "character", name = "Portsecond", race = "human", class = "warrior", level = 60, at = { map = 1, x = -4028.21, y = 123.966, z = 26.8109, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "third"
+fixtures = [
+    { verb = "character", name = "Portthird", race = "human", class = "warrior", level = 60, at = { map = 1, x = -4028.21, y = 123.966, z = 26.8109, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "fourth"
+fixtures = [
+    { verb = "character", name = "Portfourth", race = "human", class = "warrior", level = 60, at = { map = 1, x = -4028.21, y = 123.966, z = 26.8109, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "lead"
+fixtures = [
+    { verb = "character", name = "Portlead", race = "human", class = "warrior", level = 60, at = { map = 1, x = -4028.21, y = 123.966, z = 26.8109, orientation = 0.0 } },
+    { verb = "party", members = ["first", "second", "third", "fourth"] },
+]
+
+[[characters]]
+id = "late"
+fixtures = [
+    { verb = "character", name = "Portlate", race = "human", class = "warrior", level = 60, at = { map = 1, x = -4028.21, y = 123.966, z = 26.8109, orientation = 0.0 } },
+]
+
+[[steps]]
+id = "convert"
+character = "lead"
+send = { opcode = "CMSG_GROUP_RAID_CONVERT" }
+
+[steps.checkpoint]
+window_ms = 500
+
+[[steps.checkpoint.characters]]
+character = "first"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "fourth"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [127, 125]
+expect = [{ opcode = 127, path = ["result"], value = { type = "unsigned", value = 0 }, count = 1 }]
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "late"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps]]
+id = "invite"
+character = "lead"
+send = { opcode = "CMSG_GROUP_INVITE", name = "Portlate" }
+
+[steps.checkpoint]
+window_ms = 500
+
+[[steps.checkpoint.characters]]
+character = "first"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "fourth"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [127]
+expect = [{ opcode = 127, path = ["result"], value = { type = "unsigned", value = 0 }, count = 1 }]
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "late"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }, { opcode = 111, stream = "invite" }]
+
+[[steps]]
+id = "accept"
+character = "late"
+send = { opcode = "CMSG_GROUP_ACCEPT" }
+
+[steps.checkpoint]
+window_ms = 6000
+
+[[steps.checkpoint.characters]]
+character = "first"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "fourth"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "late"
+replies = [125]
+expect = [{ opcode = 125, path = ["member_count"], value = { type = "unsigned", value = 5 }, count = 1 }]
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps]]
+id = "enter_first"
+character = "first"
+send = { opcode = "CMSG_AREATRIGGER", trigger_id = 3185 }
+
+[steps.checkpoint]
+window_ms = 500
+
+[[steps.checkpoint.characters]]
+character = "first"
+replies = [334, 63, 62, 811]
+expect = [{ opcode = 62, path = ["map"], value = { type = "unsigned", value = 429 }, count = 1 }]
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "fourth"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "late"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps]]
+id = "arrive_first"
+character = "first"
+send = { opcode = "MSG_MOVE_WORLDPORT_ACK" }
+
+[steps.checkpoint]
+window_ms = 6000
+
+[[steps.checkpoint.characters]]
+character = "first"
+replies = [542, 341, 253, 297, 290, 66, 706, 756, 311, 306]
+broadcasts = [{ opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "fourth"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "late"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps]]
+id = "enter_second"
+character = "second"
+send = { opcode = "CMSG_AREATRIGGER", trigger_id = 3185 }
+
+[steps.checkpoint]
+window_ms = 500
+
+[[steps.checkpoint.characters]]
+character = "first"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [334, 63, 62, 811]
+expect = [{ opcode = 62, path = ["map"], value = { type = "unsigned", value = 429 }, count = 1 }]
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "fourth"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "late"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps]]
+id = "arrive_second"
+character = "second"
+send = { opcode = "MSG_MOVE_WORLDPORT_ACK" }
+
+[steps.checkpoint]
+window_ms = 6000
+
+[[steps.checkpoint.characters]]
+character = "first"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+replies = [542, 341, 253, 297, 290, 66, 706, 756, 311, 306]
+broadcasts = [{ opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "fourth"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "late"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps]]
+id = "enter_third"
+character = "third"
+send = { opcode = "CMSG_AREATRIGGER", trigger_id = 3185 }
+
+[steps.checkpoint]
+window_ms = 500
+
+[[steps.checkpoint.characters]]
+character = "first"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+replies = [334, 63, 62, 811]
+expect = [{ opcode = 62, path = ["map"], value = { type = "unsigned", value = 429 }, count = 1 }]
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "fourth"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "late"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps]]
+id = "arrive_third"
+character = "third"
+send = { opcode = "MSG_MOVE_WORLDPORT_ACK" }
+
+[steps.checkpoint]
+window_ms = 6000
+
+[[steps.checkpoint.characters]]
+character = "first"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+replies = [542, 341, 253, 297, 290, 66, 706, 756, 311, 306]
+broadcasts = [{ opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "fourth"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "late"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps]]
+id = "enter_fourth"
+character = "fourth"
+send = { opcode = "CMSG_AREATRIGGER", trigger_id = 3185 }
+
+[steps.checkpoint]
+window_ms = 500
+
+[[steps.checkpoint.characters]]
+character = "first"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "fourth"
+replies = [334, 63, 62, 811]
+expect = [{ opcode = 62, path = ["map"], value = { type = "unsigned", value = 429 }, count = 1 }]
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "late"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps]]
+id = "arrive_fourth"
+character = "fourth"
+send = { opcode = "MSG_MOVE_WORLDPORT_ACK" }
+
+[steps.checkpoint]
+window_ms = 6000
+
+[[steps.checkpoint.characters]]
+character = "first"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "fourth"
+replies = [542, 341, 253, 297, 290, 66, 706, 756, 311, 306]
+broadcasts = [{ opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "late"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps]]
+id = "enter_late"
+character = "late"
+send = { opcode = "CMSG_AREATRIGGER", trigger_id = 3185 }
+
+[steps.checkpoint]
+window_ms = 500
+
+[[steps.checkpoint.characters]]
+character = "first"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "fourth"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "late"
+replies = [334, 63, 62, 811]
+expect = [{ opcode = 62, path = ["map"], value = { type = "unsigned", value = 429 }, count = 1 }]
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps]]
+id = "enter_lead"
+character = "lead"
+send = { opcode = "CMSG_AREATRIGGER", trigger_id = 3185 }
+
+[steps.checkpoint]
+window_ms = 500
+
+[[steps.checkpoint.characters]]
+character = "first"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "fourth"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [334, 63, 62, 811]
+expect = [{ opcode = 62, path = ["map"], value = { type = "unsigned", value = 429 }, count = 1 }]
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "late"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps]]
+id = "arrive_lead"
+character = "lead"
+send = { opcode = "MSG_MOVE_WORLDPORT_ACK" }
+
+[steps.checkpoint]
+window_ms = 6000
+
+[[steps.checkpoint.characters]]
+character = "first"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "fourth"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "lead"
+replies = [542, 341, 253, 297, 290, 66, 706, 756, 311, 306]
+broadcasts = [{ opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "late"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps]]
+id = "full"
+character = "late"
+send = { opcode = "MSG_MOVE_WORLDPORT_ACK" }
+
+[steps.checkpoint]
+window_ms = 500
+
+[[steps.checkpoint.characters]]
+character = "first"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "second"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "third"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "fourth"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "lead"
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[steps.checkpoint.characters]]
+character = "late"
+replies = [542, 341, 253, 297, 290, 66, 64, 334, 63, 62, 811]
+expect = [{ opcode = 64, path = ["reason"], value = { type = "unsigned", value = 1 }, count = 1 }, { opcode = 62, path = ["map"], value = { type = "unsigned", value = 1 }, count = 1 }]
+broadcasts = [{ opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 259, stream = "emote" }, { opcode = 781, stream = "movement" }, { opcode = 305, stream = "spell" }, { opcode = 169, stream = "objects" }, { opcode = 170, stream = "departure" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "party_stats" }]
+
+[[rules.unexpected_packets]]
+name = "initial_spell_order_arrive_first"
+reason = "The world port repeats the login spell list in session-dependent hash order."
+checkpoint = "arrive_first"
+character = "first"
+opcode = 298
+
+[[rules.unexpected_packets]]
+name = "initial_spell_order_arrive_second"
+reason = "The world port repeats the login spell list in session-dependent hash order."
+checkpoint = "arrive_second"
+character = "second"
+opcode = 298
+
+[[rules.unexpected_packets]]
+name = "initial_spell_order_arrive_third"
+reason = "The world port repeats the login spell list in session-dependent hash order."
+checkpoint = "arrive_third"
+character = "third"
+opcode = 298
+
+[[rules.unexpected_packets]]
+name = "initial_spell_order_arrive_fourth"
+reason = "The world port repeats the login spell list in session-dependent hash order."
+checkpoint = "arrive_fourth"
+character = "fourth"
+opcode = 298
+
+[[rules.unexpected_packets]]
+name = "initial_spell_order_arrive_lead"
+reason = "The world port repeats the login spell list in session-dependent hash order."
+checkpoint = "arrive_lead"
+character = "lead"
+opcode = 298
+
+[[rules.unexpected_packets]]
+name = "initial_spell_order_full"
+reason = "The world port repeats the login spell list in session-dependent hash order."
+checkpoint = "full"
+character = "late"
+opcode = 298
