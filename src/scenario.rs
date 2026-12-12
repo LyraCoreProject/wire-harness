@@ -530,6 +530,8 @@ pub enum ClientPacket {
     SetActionButton { button: u8, packed: u32 },
     #[serde(rename = "CMSG_STANDSTATECHANGE")]
     StandStateChange { state: u32 },
+    #[serde(rename = "CMSG_SETSHEATHED")]
+    SetSheathed { state: u32 },
     #[serde(rename = "CMSG_TOGGLE_HELM")]
     ToggleHelm,
     #[serde(rename = "CMSG_TOGGLE_CLOAK")]
@@ -2388,6 +2390,7 @@ impl ClientPacket {
             | Self::SetAmmo { .. }
             | Self::SetActionButton { .. }
             | Self::StandStateChange { .. }
+            | Self::SetSheathed { .. }
             | Self::ToggleHelm
             | Self::ToggleCloak => None,
             Self::GameobjUse { .. } | Self::NextCinematicCamera | Self::CompleteCinematic => None,
@@ -2615,6 +2618,7 @@ impl ClientPacket {
             | Self::SetAmmo { .. }
             | Self::SetActionButton { .. }
             | Self::StandStateChange { .. }
+            | Self::SetSheathed { .. }
             | Self::ToggleHelm
             | Self::ToggleCloak
             | Self::NextCinematicCamera
@@ -3232,6 +3236,7 @@ impl ClientPacket {
                 body.extend(packed.to_le_bytes());
                 (0x0128, body)
             }
+            Self::SetSheathed { state } => (0x01e0, state.to_le_bytes().to_vec()),
             Self::StandStateChange { state } => (0x0101, state.to_le_bytes().to_vec()),
             Self::ToggleHelm => (0x02b9, vec![]),
             Self::ToggleCloak => (0x02ba, vec![]),

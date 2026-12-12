@@ -92,6 +92,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/battleground_state.json"),
     },
     Entry {
+        id: "block_both_strikes",
+        scenario: include_str!("../scenarios/block_both_strikes.toml"),
+        trace: include_str!("../traces/block_both_strikes.json"),
+    },
+    Entry {
         id: "bug_reports",
         scenario: include_str!("../scenarios/bug_reports.toml"),
         trace: include_str!("../traces/bug_reports.json"),
@@ -275,6 +280,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "equipment_two_hand",
         scenario: include_str!("../scenarios/equipment_two_hand.toml"),
         trace: include_str!("../traces/equipment_two_hand.json"),
+    },
+    Entry {
+        id: "evade_return",
+        scenario: include_str!("../scenarios/evade_return.toml"),
+        trace: include_str!("../traces/evade_return.json"),
     },
     Entry {
         id: "eventai_aggro_talk",
