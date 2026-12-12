@@ -53,43 +53,75 @@ fn kill_logs_distinguish_caster_victim_and_spell() {
     }
 }
 
-#[test]
-fn solo_kill_credits_the_killer_for_the_logged_victim() {
+// A creature and its attacker can share a packet or arrive separately.
+fn character_updates<'a>(trace: &'a wire_client::trace::Trace, field: &str) -> Vec<(&'a str, u64)> {
     use wire_client::trace::RecordedField::{Guid, List, Object, Unsigned};
 
-    let golden = wire_client::catalogue::get("kill_bogling").unwrap();
-    let trace = golden.trace();
     let player = Guid(trace.header.character_guid);
-    let packets = &trace.packets;
-    let log = |opcode| {
-        &packets
-            .iter()
-            .find(|p| p.checkpoint == "solo_kill" && p.opcode == opcode)
-            .unwrap()
-            .fields
-    };
-    assert_eq!(log(501)["killer"], player);
-    assert_eq!(log(501)["victim"], log(815)["victim"]);
-    assert_eq!(log(464)["guid"], log(501)["victim"]);
-    assert_eq!(log(464)["xp"], Unsigned(70));
-
-    // The corpse and the Character can share an update or arrive separately.
-    let mut gains = Vec::new();
-    for packet in packets.iter().filter(|p| p.checkpoint == "solo_kill") {
+    let mut updates = Vec::new();
+    for packet in trace.packets.iter().filter(|p| p.opcode == 169) {
         let Some(List(objects)) = packet.fields.get("objects") else {
             continue;
         };
         for object in objects {
             let Object(fields) = object else {
-                panic!("invalid update object");
+                panic!("invalid update object")
             };
-            if fields["guid"] == player {
-                let Object(values) = &fields["values"] else {
-                    panic!("missing Character values");
-                };
-                gains.extend(values.get("field_716"));
+            if fields.get("guid") != Some(&player) {
+                continue;
+            }
+            if let Some(Object(values)) = fields.get("values") {
+                if let Some(Unsigned(value)) = values.get(field) {
+                    updates.push((packet.checkpoint.as_str(), *value));
+                }
             }
         }
     }
-    assert_eq!(gains, [&Unsigned(70)]);
+    updates
+}
+
+#[test]
+fn solo_kill_credits_the_killer_for_the_logged_victim() {
+    use wire_client::trace::RecordedField::{Guid, Unsigned};
+
+    for (scenario, base, total) in [("kill_bogling", 70, 70), ("inn_rest_kill", 320, 321)] {
+        let golden = wire_client::catalogue::get(scenario).unwrap();
+        let trace = golden.trace();
+        let log = |opcode| {
+            &trace
+                .packets
+                .iter()
+                .find(|p| p.checkpoint == "solo_kill" && p.opcode == opcode)
+                .unwrap()
+                .fields
+        };
+        assert_eq!(log(501)["killer"], Guid(trace.header.character_guid));
+        assert_eq!(log(501)["victim"], log(815)["victim"]);
+        assert_eq!(log(464)["guid"], log(501)["victim"]);
+        assert_eq!(log(464)["base_xp"], Unsigned(base));
+        assert_eq!(log(464)["xp"], Unsigned(total));
+        let xp = character_updates(trace, "field_716");
+        assert_eq!(
+            xp.iter()
+                .copied()
+                .filter(|(step, _)| *step == "solo_kill")
+                .collect::<Vec<_>>(),
+            [("solo_kill", total)]
+        );
+        if scenario == "inn_rest_kill" {
+            assert_eq!(
+                character_updates(trace, "field_1175"),
+                [("enter_inn", 1), ("solo_kill", 0)]
+            );
+        }
+    }
+}
+
+#[test]
+fn kick_spends_energy_before_the_rogue_recovers_to_the_cap() {
+    let golden = wire_client::catalogue::get("energy_recovery").unwrap();
+    assert_eq!(
+        character_updates(golden.trace(), "field_26"),
+        [("opening", 100), ("kick", 75), ("kick", 95), ("kick", 100)]
+    );
 }
