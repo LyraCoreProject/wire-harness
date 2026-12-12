@@ -15,11 +15,18 @@ pub enum RandomRange {
     Unsigned { minimum: u64, maximum: u64 },
     Signed { minimum: i64, maximum: i64 },
     Float { minimum: f64, maximum: f64 },
+    SingleUnsignedObject { choices: Vec<BTreeMap<String, u64>> },
 }
 
 impl RandomRange {
     fn valid(&self) -> bool {
         match self {
+            Self::SingleUnsignedObject { choices } => choices.first().is_some_and(|first| {
+                !first.is_empty()
+                    && first.keys().all(|key| identifier(key))
+                    && choices.iter().all(|choice| choice.keys().eq(first.keys()))
+                    && choices.iter().collect::<BTreeSet<_>>().len() == choices.len()
+            }),
             Self::Unsigned { minimum, maximum } => minimum <= maximum,
             Self::Signed { minimum, maximum } => minimum <= maximum,
             Self::Float { minimum, maximum } => {
@@ -30,6 +37,17 @@ impl RandomRange {
 
     fn contains(&self, value: &Field) -> bool {
         match (self, value) {
+            (Self::SingleUnsignedObject { choices }, Field::List(items)) => {
+                let [Field::Object(item)] = items.as_slice() else {
+                    return false;
+                };
+                choices.iter().any(|choice| {
+                    choice.len() == item.len()
+                        && choice
+                            .iter()
+                            .all(|(key, value)| item.get(key) == Some(&Field::Unsigned(*value)))
+                })
+            }
             (Self::Unsigned { minimum, maximum }, Field::Unsigned(value)) => {
                 (minimum..=maximum).contains(&value)
             }
