@@ -1412,6 +1412,29 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             }
             fields.insert("standings".into(), Field::List(standings));
         }
+        0x032f => {
+            fields.insert("victim".into(), body.guid()?);
+            fields.insert("spell".into(), body.uint32()?);
+        }
+        0x01d4 => {
+            // SMSG_LEVELUP_INFO carries all five power gains, even for non-mana classes.
+            for name in [
+                "level",
+                "health",
+                "mana",
+                "rage",
+                "focus",
+                "energy",
+                "happiness",
+                "strength",
+                "agility",
+                "stamina",
+                "intellect",
+                "spirit",
+            ] {
+                fields.insert(name.into(), body.uint32()?);
+            }
+        }
         0x01d0 => {
             fields.insert(
                 "guid".into(),
