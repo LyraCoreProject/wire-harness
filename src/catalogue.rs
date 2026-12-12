@@ -332,6 +332,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/eventai_los_dreamscythe.json"),
     },
     Entry {
+        id: "eventai_mekkatorque_sound",
+        scenario: include_str!("../scenarios/eventai_mekkatorque_sound.toml"),
+        trace: include_str!("../traces/eventai_mekkatorque_sound.json"),
+    },
+    Entry {
         id: "eventai_nearby_object",
         scenario: include_str!("../scenarios/eventai_nearby_object.toml"),
         trace: include_str!("../traces/eventai_nearby_object.json"),
@@ -1010,6 +1015,16 @@ pub const ENTRIES: &[Entry] = &[
         id: "quest_sharing",
         scenario: include_str!("../scenarios/quest_sharing.toml"),
         trace: include_str!("../traces/quest_sharing.json"),
+    },
+    Entry {
+        id: "quest_spectral_lockbox",
+        scenario: include_str!("../scenarios/quest_spectral_lockbox.toml"),
+        trace: include_str!("../traces/quest_spectral_lockbox.json"),
+    },
+    Entry {
+        id: "quest_tammra_sapling",
+        scenario: include_str!("../scenarios/quest_tammra_sapling.toml"),
+        trace: include_str!("../traces/quest_tammra_sapling.json"),
     },
     Entry {
         id: "quest_zamek",
