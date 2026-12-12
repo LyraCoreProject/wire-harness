@@ -547,6 +547,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/gossip_greeting_conditions.json"),
     },
     Entry {
+        id: "gossip_holograms",
+        scenario: include_str!("../scenarios/gossip_holograms.toml"),
+        trace: include_str!("../traces/gossip_holograms.json"),
+    },
+    Entry {
         id: "gossip_menu",
         scenario: include_str!("../scenarios/gossip_menu.toml"),
         trace: include_str!("../traces/gossip_menu.json"),
