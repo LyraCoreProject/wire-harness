@@ -35,6 +35,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/ammunition.json"),
     },
     Entry {
+        id: "area_discovery",
+        scenario: include_str!("../scenarios/area_discovery.toml"),
+        trace: include_str!("../traces/area_discovery.json"),
+    },
+    Entry {
         id: "area_updates",
         scenario: include_str!("../scenarios/area_updates.toml"),
         trace: include_str!("../traces/area_updates.json"),
@@ -235,6 +240,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "energy_recovery",
         scenario: include_str!("../scenarios/energy_recovery.toml"),
         trace: include_str!("../traces/energy_recovery.json"),
+    },
+    Entry {
+        id: "environmental_timers",
+        scenario: include_str!("../scenarios/environmental_timers.toml"),
+        trace: include_str!("../traces/environmental_timers.json"),
     },
     Entry {
         id: "equipment_accessories",
@@ -937,6 +947,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/skill_unlearning.json"),
     },
     Entry {
+        id: "soul_siphon_kill",
+        scenario: include_str!("../scenarios/soul_siphon_kill.toml"),
+        trace: include_str!("../traces/soul_siphon_kill.json"),
+    },
+    Entry {
         id: "spell_area_empty",
         scenario: include_str!("../scenarios/spell_area_empty.toml"),
         trace: include_str!("../traces/spell_area_empty.json"),
@@ -1262,6 +1277,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "world_state_controls",
         scenario: include_str!("../scenarios/world_state_controls.toml"),
         trace: include_str!("../traces/world_state_controls.json"),
+    },
+    Entry {
+        id: "wyvern_break",
+        scenario: include_str!("../scenarios/wyvern_break.toml"),
+        trace: include_str!("../traces/wyvern_break.json"),
     },
 ];
 

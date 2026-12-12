@@ -1,0 +1,45 @@
+schema_version = 3
+id = "area_discovery"
+behavior = "area_discovery"
+
+[opening]
+window_ms = 1500
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Wayfinder"
+race = "human"
+class = "warrior"
+level = 5
+at = { map = 1, x = -2583.0, y = 2970.0, z = 900.0, orientation = 0.0 }
+
+[[steps]]
+id = "select"
+send = { opcode = "CMSG_SET_ACTIVE_MOVER", target = "character" }
+checkpoint = { window_ms = 1000 }
+
+# Cross from the Twin Colossals into the Ruins of Ravenwind, high above the terrain.
+# Area flag 356 sets bit 4 of explored word 11. Level 5 caps the award at level 10 XP.
+[[steps]]
+id = "discover"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = -2583.0, y = 2964.0, z = 900.0, orientation = 0.0 } }
+[steps.checkpoint]
+window_ms = 1500
+replies = [464, 504]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 504, path = ["area"], value = { type = "unsigned", value = 1114 }, count = 1 },
+  { opcode = 504, path = ["experience"], value = { type = "unsigned", value = 85 }, count = 1 },
+  { opcode = 464, path = ["xp"], value = { type = "unsigned", value = 85 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_716"], value = { type = "unsigned", value = 85 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_1122"], value = { type = "unsigned", value = 16 }, count = 1 },
+]
+
+[[steps]]
+id = "already_explored"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = -2583.0, y = 2961.0, z = 900.0, orientation = 0.0 } }
+checkpoint = { window_ms = 1500 }

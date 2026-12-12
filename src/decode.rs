@@ -1416,6 +1416,15 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             fields.insert("victim".into(), body.guid()?);
             fields.insert("spell".into(), body.uint32()?);
         }
+        0x01d9 => {
+            body.unsigned_fields(&mut fields, &["timer", "remaining", "duration"])?;
+            fields.insert("scale".into(), body.i32()?);
+            fields.insert("paused".into(), body.uint8()?);
+            fields.insert("spell".into(), body.uint32()?);
+        }
+        0x01db => {
+            fields.insert("timer".into(), body.uint32()?);
+        }
         0x01d4 => {
             // SMSG_LEVELUP_INFO carries all five power gains, even for non-mana classes.
             for name in [

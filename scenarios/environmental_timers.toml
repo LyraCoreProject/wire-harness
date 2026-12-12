@@ -1,0 +1,45 @@
+schema_version = 3
+id = "environmental_timers"
+behavior = "environmental_timers"
+
+[opening]
+window_ms = 1500
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# At x = -280 the deep-water flag begins at y = -5600 on Kalimdor.
+[[fixtures]]
+verb = "character"
+name = "Tidewalkerx"
+race = "human"
+class = "warrior"
+level = 60
+at = { map = 1, x = -280.0, y = -5598.0, z = 0.0, orientation = 0.0 }
+
+[[steps]]
+id = "select"
+send = { opcode = "CMSG_SET_ACTIVE_MOVER", target = "character" }
+checkpoint = { window_ms = 1000 }
+
+[[steps]]
+id = "open_sea"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = -280.0, y = -5602.0, z = 0.0, orientation = 0.0 } }
+[steps.checkpoint]
+window_ms = 300
+broadcasts = [{ opcode = 504, stream = "explore" }, { opcode = 169, stream = "values" }, { opcode = 473, stream = "timer" }]
+expect = [
+  { opcode = 473, path = ["timer"], value = { type = "unsigned", value = 0 }, count = 1 },
+  { opcode = 473, path = ["remaining"], value = { type = "unsigned", value = 60000 }, count = 1 },
+  { opcode = 473, path = ["duration"], value = { type = "unsigned", value = 60000 }, count = 1 },
+  { opcode = 473, path = ["scale"], value = { type = "signed", value = -1 }, count = 1 },
+]
+
+[[steps]]
+id = "return"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = -280.0, y = -5598.0, z = 0.0, orientation = 0.0 } }
+[steps.checkpoint]
+window_ms = 1500
+broadcasts = [{ opcode = 475, stream = "timer" }, { opcode = 504, stream = "explore" }, { opcode = 169, stream = "values" }]
+expect = [{ opcode = 475, path = ["timer"], value = { type = "unsigned", value = 0 }, count = 1 }]
