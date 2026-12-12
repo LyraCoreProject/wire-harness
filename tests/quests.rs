@@ -102,3 +102,36 @@ fn quest_replies_name_the_giver_seen_during_opening() {
         .iter()
         .any(|difference| difference.rule == "fixture_guid"));
 }
+
+#[test]
+fn spawn_status_preserves_both_guid_parts_and_rejects_other_requests() {
+    let fixtures = BTreeMap::new();
+    for (gameobject, high) in [(false, 0xf130u64), (true, 0xf110u64)] {
+        let target = Target::Spawn {
+            entry: 0x123456,
+            guid: 0xabcdef,
+            gameobject,
+        };
+        let query = ClientPacket::QuestgiverStatus {
+            target: target.clone(),
+        };
+        let expected = (high << 48) | 0x123456abcdef;
+        assert_eq!(
+            query.encode(1, &fixtures).unwrap(),
+            (0x0182, expected.to_le_bytes().to_vec())
+        );
+        assert!(ClientPacket::QuestgiverQuery { target, entry: 1 }
+            .encode(1, &fixtures)
+            .is_err());
+    }
+    for (entry, guid) in [(0, 1), (1, 0), (1 << 24, 1), (1, 1 << 24)] {
+        let target = Target::Spawn {
+            entry,
+            guid,
+            gameobject: false,
+        };
+        assert!(ClientPacket::QuestgiverStatus { target }
+            .encode(1, &fixtures)
+            .is_err());
+    }
+}

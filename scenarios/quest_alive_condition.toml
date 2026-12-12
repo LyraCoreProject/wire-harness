@@ -1,0 +1,38 @@
+schema_version = 3
+id = "quest_alive_condition"
+behavior = "quest_progress"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Questreader"
+race = "human"
+class = "warrior"
+level = 60
+at = { map = 1, x = 16200.0, y = 16500.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "giver"
+entry = 8380
+offset = 2.0
+
+[[steps]]
+id = "accept"
+send = { opcode = "CMSG_QUESTGIVER_ACCEPT_QUEST", target = { fixture = "giver" }, entry = 3382 }
+[steps.checkpoint]
+window_ms = 800
+replies = [382]
+broadcasts = [
+  { opcode = 169, stream = "objects" },
+  { opcode = 150, stream = "script_text" },
+]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_198"], value = { type = "unsigned", value = 3382 }, count = 1 },
+]

@@ -1,0 +1,29 @@
+schema_version = 3
+id = "game_event_status_27_start"
+behavior = "game_events"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Eventtester"
+race = "human"
+class = "warrior"
+level = 10
+at = { map = 0, x = -9536.82, y = -1216.28, z = 548.15, orientation = 0.0 }
+
+[[fixtures]]
+verb = "game_event"
+event = 27
+state = "start"
+
+[[steps]]
+id = "day_creature"
+send = { opcode = "CMSG_QUESTGIVER_STATUS_QUERY", target = { spawn = { entry = 801, guid = 86354, gameobject = false } } }
+checkpoint = { window_ms = 500, silent = true, replies = [81] }
+

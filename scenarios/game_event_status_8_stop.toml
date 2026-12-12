@@ -1,0 +1,34 @@
+schema_version = 3
+id = "game_event_status_8_stop"
+behavior = "game_events"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Eventtester"
+race = "human"
+class = "warrior"
+level = 10
+at = { map = 0, x = 100.0, y = -1717.0, z = 220.35, orientation = 0.0 }
+
+[[fixtures]]
+verb = "game_event"
+event = 8
+state = "stop"
+
+[[steps]]
+id = "apothecary"
+send = { opcode = "CMSG_QUESTGIVER_STATUS_QUERY", target = { spawn = { entry = 16107, guid = 3494, gameobject = false } } }
+checkpoint = { window_ms = 500, silent = true, replies = [81] }
+
+[[steps]]
+id = "cauldron"
+send = { opcode = "CMSG_QUESTGIVER_STATUS_QUERY", target = { spawn = { entry = 181073, guid = 73232, gameobject = true } } }
+checkpoint = { window_ms = 500, silent = true, replies = [81] }
+
