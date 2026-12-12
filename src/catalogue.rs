@@ -517,6 +517,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/loot_collection.json"),
     },
     Entry {
+        id: "loot_dragons_eye",
+        scenario: include_str!("../scenarios/loot_dragons_eye.toml"),
+        trace: include_str!("../traces/loot_dragons_eye.json"),
+    },
+    Entry {
         id: "loot_muddy_churning_waters",
         scenario: include_str!("../scenarios/loot_muddy_churning_waters.toml"),
         trace: include_str!("../traces/loot_muddy_churning_waters.json"),
