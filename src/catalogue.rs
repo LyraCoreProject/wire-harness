@@ -437,6 +437,36 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/game_event_ai_39_stop.json"),
     },
     Entry {
+        id: "game_event_amorous_8_start",
+        scenario: include_str!("../scenarios/game_event_amorous_8_start.toml"),
+        trace: include_str!("../traces/game_event_amorous_8_start.json"),
+    },
+    Entry {
+        id: "game_event_amorous_8_stop",
+        scenario: include_str!("../scenarios/game_event_amorous_8_stop.toml"),
+        trace: include_str!("../traces/game_event_amorous_8_stop.json"),
+    },
+    Entry {
+        id: "game_event_gandling_2_start",
+        scenario: include_str!("../scenarios/game_event_gandling_2_start.toml"),
+        trace: include_str!("../traces/game_event_gandling_2_start.json"),
+    },
+    Entry {
+        id: "game_event_gandling_2_stop",
+        scenario: include_str!("../scenarios/game_event_gandling_2_stop.toml"),
+        trace: include_str!("../traces/game_event_gandling_2_stop.json"),
+    },
+    Entry {
+        id: "game_event_guard_34_start",
+        scenario: include_str!("../scenarios/game_event_guard_34_start.toml"),
+        trace: include_str!("../traces/game_event_guard_34_start.json"),
+    },
+    Entry {
+        id: "game_event_guard_34_stop",
+        scenario: include_str!("../scenarios/game_event_guard_34_stop.toml"),
+        trace: include_str!("../traces/game_event_guard_34_stop.json"),
+    },
+    Entry {
         id: "game_event_status_27_start",
         scenario: include_str!("../scenarios/game_event_status_27_start.toml"),
         trace: include_str!("../traces/game_event_status_27_start.json"),

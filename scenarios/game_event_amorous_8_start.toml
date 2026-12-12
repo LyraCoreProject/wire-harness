@@ -1,0 +1,28 @@
+schema_version = 3
+id = "game_event_amorous_8_start"
+behavior = "game_events"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Eventtester"
+race = "human"
+class = "warrior"
+level = 10
+at = { map = 0, x = -5170.23, y = -754.75, z = 464.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "game_event"
+event = 8
+state = "start"
+
+[[steps]]
+id = "check_spawn"
+send = { opcode = "CMSG_QUESTGIVER_STATUS_QUERY", target = { spawn = { entry = 5595, guid = 140, gameobject = false } } }
+checkpoint = { window_ms = 500, replies = [387] }
