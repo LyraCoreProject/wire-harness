@@ -147,6 +147,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/cheetah_impact.json"),
     },
     Entry {
+        id: "cheetah_magic",
+        scenario: include_str!("../scenarios/cheetah_magic.toml"),
+        trace: include_str!("../traces/cheetah_magic.json"),
+    },
+    Entry {
         id: "cinematics",
         scenario: include_str!("../scenarios/cinematics.toml"),
         trace: include_str!("../traces/cinematics.json"),
@@ -217,6 +222,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/dodge_both_strikes.json"),
     },
     Entry {
+        id: "duel_periodic_break",
+        scenario: include_str!("../scenarios/duel_periodic_break.toml"),
+        trace: include_str!("../traces/duel_periodic_break.json"),
+    },
+    Entry {
         id: "duel_response",
         scenario: include_str!("../scenarios/duel_response.toml"),
         trace: include_str!("../traces/duel_response.json"),
@@ -262,6 +272,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/eventai_death_pyron.json"),
     },
     Entry {
+        id: "eventai_distance_condition",
+        scenario: include_str!("../scenarios/eventai_distance_condition.toml"),
+        trace: include_str!("../traces/eventai_distance_condition.json"),
+    },
+    Entry {
         id: "eventai_emote_taruc",
         scenario: include_str!("../scenarios/eventai_emote_taruc.toml"),
         trace: include_str!("../traces/eventai_emote_taruc.json"),
@@ -282,9 +297,19 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/eventai_hp_rejuvenation.json"),
     },
     Entry {
+        id: "eventai_nearby_object",
+        scenario: include_str!("../scenarios/eventai_nearby_object.toml"),
+        trace: include_str!("../traces/eventai_nearby_object.json"),
+    },
+    Entry {
         id: "eventai_ooc_talk",
         scenario: include_str!("../scenarios/eventai_ooc_talk.toml"),
         trace: include_str!("../traces/eventai_ooc_talk.json"),
+    },
+    Entry {
+        id: "eventai_player_condition",
+        scenario: include_str!("../scenarios/eventai_player_condition.toml"),
+        trace: include_str!("../traces/eventai_player_condition.json"),
     },
     Entry {
         id: "eventai_range_corruption",
@@ -295,6 +320,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "eventai_root_dispel",
         scenario: include_str!("../scenarios/eventai_root_dispel.toml"),
         trace: include_str!("../traces/eventai_root_dispel.json"),
+    },
+    Entry {
+        id: "eventai_spawn_condition",
+        scenario: include_str!("../scenarios/eventai_spawn_condition.toml"),
+        trace: include_str!("../traces/eventai_spawn_condition.json"),
     },
     Entry {
         id: "eventai_spawn_dorius",
@@ -360,6 +390,36 @@ pub const ENTRIES: &[Entry] = &[
         id: "game_event_ai_39_stop",
         scenario: include_str!("../scenarios/game_event_ai_39_stop.toml"),
         trace: include_str!("../traces/game_event_ai_39_stop.json"),
+    },
+    Entry {
+        id: "game_event_status_27_start",
+        scenario: include_str!("../scenarios/game_event_status_27_start.toml"),
+        trace: include_str!("../traces/game_event_status_27_start.json"),
+    },
+    Entry {
+        id: "game_event_status_27_stop",
+        scenario: include_str!("../scenarios/game_event_status_27_stop.toml"),
+        trace: include_str!("../traces/game_event_status_27_stop.json"),
+    },
+    Entry {
+        id: "game_event_status_8_start",
+        scenario: include_str!("../scenarios/game_event_status_8_start.toml"),
+        trace: include_str!("../traces/game_event_status_8_start.json"),
+    },
+    Entry {
+        id: "game_event_status_8_stop",
+        scenario: include_str!("../scenarios/game_event_status_8_stop.toml"),
+        trace: include_str!("../traces/game_event_status_8_stop.json"),
+    },
+    Entry {
+        id: "game_event_switch_27_start",
+        scenario: include_str!("../scenarios/game_event_switch_27_start.toml"),
+        trace: include_str!("../traces/game_event_switch_27_start.json"),
+    },
+    Entry {
+        id: "game_event_switch_27_stop",
+        scenario: include_str!("../scenarios/game_event_switch_27_stop.toml"),
+        trace: include_str!("../traces/game_event_switch_27_stop.json"),
     },
     Entry {
         id: "game_events",
@@ -437,6 +497,16 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/gossip_menu.json"),
     },
     Entry {
+        id: "gossip_nearby_condition",
+        scenario: include_str!("../scenarios/gossip_nearby_condition.toml"),
+        trace: include_str!("../traces/gossip_nearby_condition.json"),
+    },
+    Entry {
+        id: "gossip_option_conditions",
+        scenario: include_str!("../scenarios/gossip_option_conditions.toml"),
+        trace: include_str!("../traces/gossip_option_conditions.json"),
+    },
+    Entry {
         id: "gossip_quest_item",
         scenario: include_str!("../scenarios/gossip_quest_item.toml"),
         trace: include_str!("../traces/gossip_quest_item.json"),
@@ -445,6 +515,21 @@ pub const ENTRIES: &[Entry] = &[
         id: "gossip_service_options",
         scenario: include_str!("../scenarios/gossip_service_options.toml"),
         trace: include_str!("../traces/gossip_service_options.json"),
+    },
+    Entry {
+        id: "gossip_skill_condition",
+        scenario: include_str!("../scenarios/gossip_skill_condition.toml"),
+        trace: include_str!("../traces/gossip_skill_condition.json"),
+    },
+    Entry {
+        id: "gossip_state_conditions",
+        scenario: include_str!("../scenarios/gossip_state_conditions.toml"),
+        trace: include_str!("../traces/gossip_state_conditions.json"),
+    },
+    Entry {
+        id: "gossip_world_conditions",
+        scenario: include_str!("../scenarios/gossip_world_conditions.toml"),
+        trace: include_str!("../traces/gossip_world_conditions.json"),
     },
     Entry {
         id: "guild_authority",
@@ -627,6 +712,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/operator_commands.json"),
     },
     Entry {
+        id: "parry_both_strikes",
+        scenario: include_str!("../scenarios/parry_both_strikes.toml"),
+        trace: include_str!("../traces/parry_both_strikes.json"),
+    },
+    Entry {
         id: "party_leadership",
         scenario: include_str!("../scenarios/party_leadership.toml"),
         trace: include_str!("../traces/party_leadership.json"),
@@ -660,6 +750,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "portal_entry",
         scenario: include_str!("../scenarios/portal_entry.toml"),
         trace: include_str!("../traces/portal_entry.json"),
+    },
+    Entry {
+        id: "portal_rank_condition",
+        scenario: include_str!("../scenarios/portal_rank_condition.toml"),
+        trace: include_str!("../traces/portal_rank_condition.json"),
     },
     Entry {
         id: "profession_alchemy",
@@ -705,6 +800,16 @@ pub const ENTRIES: &[Entry] = &[
         id: "pvp_flags_and_honor",
         scenario: include_str!("../scenarios/pvp_flags_and_honor.toml"),
         trace: include_str!("../traces/pvp_flags_and_honor.json"),
+    },
+    Entry {
+        id: "quest_alive_condition",
+        scenario: include_str!("../scenarios/quest_alive_condition.toml"),
+        trace: include_str!("../traces/quest_alive_condition.json"),
+    },
+    Entry {
+        id: "quest_area_condition",
+        scenario: include_str!("../scenarios/quest_area_condition.toml"),
+        trace: include_str!("../traces/quest_area_condition.json"),
     },
     Entry {
         id: "quest_cave_mushrooms_turn",
@@ -777,6 +882,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/readable_pages.json"),
     },
     Entry {
+        id: "reflect_magic",
+        scenario: include_str!("../scenarios/reflect_magic.toml"),
+        trace: include_str!("../traces/reflect_magic.json"),
+    },
+    Entry {
         id: "repeated_tidal_stun",
         scenario: include_str!("../scenarios/repeated_tidal_stun.toml"),
         trace: include_str!("../traces/repeated_tidal_stun.json"),
@@ -785,6 +895,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "reputation_gain",
         scenario: include_str!("../scenarios/reputation_gain.toml"),
         trace: include_str!("../traces/reputation_gain.json"),
+    },
+    Entry {
+        id: "seal_swing",
+        scenario: include_str!("../scenarios/seal_swing.toml"),
+        trace: include_str!("../traces/seal_swing.json"),
     },
     Entry {
         id: "skill_unlearning",
@@ -1087,6 +1202,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "who_search",
         scenario: include_str!("../scenarios/who_search.toml"),
         trace: include_str!("../traces/who_search.json"),
+    },
+    Entry {
+        id: "wisdom_strike",
+        scenario: include_str!("../scenarios/wisdom_strike.toml"),
+        trace: include_str!("../traces/wisdom_strike.json"),
     },
     Entry {
         id: "world_controls",

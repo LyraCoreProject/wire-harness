@@ -1,0 +1,23 @@
+schema_version = 3
+id = "portal_rank_condition"
+behavior = "map_and_trigger_rules"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Honorprobe"
+race = "human"
+class = "warrior"
+level = 60
+at = { map = 0, x = -8768.08, y = 409.205, z = 103.921, orientation = 0.0 }
+
+[[steps]]
+id = "rank_refusal"
+send = { opcode = "CMSG_AREATRIGGER", trigger_id = 2532 }
+checkpoint = { window_ms = 500, replies = [696] }

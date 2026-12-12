@@ -1,0 +1,164 @@
+schema_version = 4
+id = "wisdom_strike"
+behavior = "auto_attack"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "duel_object_updates"
+reason = "Compare each duelist's update fields as the other duelist receives them, and the duel flag's, each field in its own order. vmangos writes the two duelists' updates in no fixed order and in one packet or in several."
+all_characters = true
+all_objects = true
+packets = []
+
+[[rules.identities]]
+name = "flag_guid_word"
+reason = "The flag's GUID word is server-assigned; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "flag_creator_word"
+reason = "The flag's creator repeats the server-assigned Character GUID word; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
+
+[[rules.identities]]
+name = "arbiter_guid_word"
+reason = "PLAYER_DUEL_ARBITER repeats the server-assigned flag GUID word; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_188"]
+
+[[characters]]
+id = "challenger"
+fixtures = [
+  { verb = "character", name = "Maceswing", race = "human", class = "paladin", level = 60, at = { map = 1, x = 16100.0, y = 14700.0, z = 500.0, orientation = 0.0 } },
+  { verb = "spell", spell_id = 2816 },
+  { verb = "spell", spell_id = 22839 },
+  { verb = "spell", spell_id = 16551 },
+  { verb = "spell", spell_id = 20166 },
+]
+
+[[characters]]
+id = "challenged"
+fixtures = [
+  { verb = "character", name = "Maceward", race = "human", class = "priest", level = 60, at = { map = 1, x = 16103.0, y = 14700.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[steps]]
+id = "challenge"
+character = "challenger"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 7266, target = { named_character = "challenged" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "challenger"
+replies = [305, 304, 306, 359]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 304, path = ["result"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [{ opcode = 305, stream = "duel" }, { opcode = 306, stream = "duel" }, { opcode = 359, stream = "duel" }, { opcode = 169, stream = "objects" }]
+
+# The window covers the three second countdown and the start.
+[[steps]]
+id = "accept"
+character = "challenged"
+send = { opcode = "CMSG_DUEL_ACCEPTED" }
+
+[steps.checkpoint]
+window_ms = 5000
+
+[[steps.checkpoint.characters]]
+character = "challenger"
+broadcasts = [{ opcode = 695, stream = "duel" }, { opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 695, path = ["countdown_ms"], value = { type = "unsigned", value = 3000 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [{ opcode = 695, stream = "duel" }, { opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "seal"
+character = "challenger"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 20166 }
+[steps.checkpoint]
+window_ms = 1800
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 305, stream = "spell" }, { opcode = 306, stream = "spell" }]
+
+[[steps.checkpoint.characters]]
+character = "challenger"
+replies = [305, 304, 306]
+expect = [{ opcode = 305, path = ["spell"], value = { type = "unsigned", value = 20166 }, count = 1 }]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 311, stream = "duration" }]
+
+[[steps]]
+id = "barkskin"
+character = "challenger"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 22839 }
+[steps.checkpoint]
+window_ms = 1800
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 305, stream = "spell" }, { opcode = 306, stream = "spell" }]
+
+[[steps.checkpoint.characters]]
+character = "challenger"
+replies = [305, 304, 306]
+expect = [{ opcode = 305, path = ["spell"], value = { type = "unsigned", value = 22839 }, count = 1 }]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 311, stream = "duration" }]
+
+# Felstriker grants +100% hit and crit. From behind the standing priest cannot dodge,
+# parry or block.
+[[steps]]
+id = "felstriker"
+character = "challenger"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 16551 }
+[steps.checkpoint]
+window_ms = 550
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 305, stream = "spell" }, { opcode = 306, stream = "spell" }]
+
+[[steps.checkpoint.characters]]
+character = "challenger"
+replies = [305, 304, 306]
+expect = [{ opcode = 305, path = ["spell"], value = { type = "unsigned", value = 16551 }, count = 1 }]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 311, stream = "duration" }]
+
+# Barkskin slows the 2900 ms Battleworn Hammer past the 3000 ms threshold for 20 PPM.
+[[steps]]
+id = "strike"
+character = "challenger"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 2816, target = { named_character = "challenged" } }
+[steps.checkpoint]
+window_ms = 1050
+[[steps.checkpoint.characters]]
+character = "challenger"
+replies = [305, 304, 306, 306]
+expect = [{ opcode = 337, path = ["spell"], value = { type = "unsigned", value = 20168 }, count = 1 }]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 592, stream = "damage" }, { opcode = 337, stream = "mana" }]
+
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 305, stream = "spell" }, { opcode = 306, stream = "spell" }, { opcode = 592, stream = "damage" }, { opcode = 337, stream = "mana" }]
+
+[[rules.identities]]
+name = "attack_target_guid_word"
+reason = "UNIT_FIELD_TARGET repeats the other duelist's assigned GUID low word. Require a 32-bit bijection across the two recipients."
+opcode = 169
+path = ["objects", "0", "values", "field_16"]

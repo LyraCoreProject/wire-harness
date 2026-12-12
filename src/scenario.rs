@@ -952,6 +952,12 @@ pub enum Target {
     Character,
     NamedCharacter(String),
     Fixture(String),
+    /// A patch-pinned world spawn, including when its event is inactive.
+    Spawn {
+        entry: u32,
+        guid: u32,
+        gameobject: bool,
+    },
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1538,7 +1544,7 @@ impl Scenario {
                         match player {
                             Target::Character => true,
                             Target::NamedCharacter(id) => ids.contains(id),
-                            Target::Fixture(_) | Target::Pet => false,
+                            Target::Fixture(_) | Target::Pet | Target::Spawn { .. } => false,
                         },
                         "master loot goes to a known Character"
                     );
@@ -1955,6 +1961,16 @@ impl ClientPacket {
 
     /// A gameobject use, a mailbox request and a meeting stone join name a gameobject fixture,
     /// and no other request does.
+    fn validate_spawn(&self, entry: u32, guid: u32) -> Result<()> {
+        ensure!(
+            matches!(self, Self::QuestgiverStatus { .. })
+                && (1..=0xffffff).contains(&entry)
+                && (1..=0xffffff).contains(&guid),
+            "spawn targets require a status query and nonzero 24-bit entry and GUID"
+        );
+        Ok(())
+    }
+
     fn validate_gameobject_target(&self, fixtures: &[FixtureVerb]) -> Result<()> {
         let gameobject = |id: &str| {
             fixtures
@@ -1975,6 +1991,7 @@ impl ClientPacket {
                 | Self::MeetingStoneJoin { .. }
         );
         match self.target() {
+            Some(Target::Spawn { entry, guid, .. }) => self.validate_spawn(*entry, *guid)?,
             Some(Target::Fixture(id)) if names_gameobject => ensure!(
                 gameobject(id),
                 "request names an unknown gameobject fixture"
@@ -2020,6 +2037,8 @@ impl ClientPacket {
     /// - An `unhandled` request is discarded before it reaches a queue.
     /// - `CMSG_GOSSIP_HELLO` and `CMSG_GOSSIP_SELECT_OPTION` are `PACKET_PROCESS_MAP` too
     ///   (`Opcodes.cpp:464-465`).
+    /// - Questgiver status is map-queued (Opcodes.cpp:471). A missing spawn returns
+    ///   immediately without a reply in HandleQuestgiverStatusQueryOpcode.
     /// - `CMSG_STANDSTATECHANGE` is `PACKET_PROCESS_MAP` (`Opcodes.cpp:338`), and a refused state
     ///   returns before it touches the Character.
     /// - `CMSG_BUG` is `STATUS_NEVER` and `PACKET_PROCESS_MAP` (`Opcodes.cpp:543`): the session
@@ -2039,6 +2058,9 @@ impl ClientPacket {
         matches!(
             self,
             Self::Unhandled { .. }
+                | Self::QuestgiverStatus {
+                    target: Target::Spawn { .. }
+                }
                 | Self::Bug { .. }
                 | Self::GossipHello { .. }
                 | Self::GossipSelectOption { .. }
@@ -2816,6 +2838,15 @@ impl ClientPacket {
         let guid = match self.target() {
             None => 0,
             Some(Target::Pet) => pet()?,
+            Some(Target::Spawn {
+                entry,
+                guid,
+                gameobject,
+            }) => {
+                self.validate_spawn(*entry, *guid)?;
+                let high = if *gameobject { 0xf110_u64 } else { 0xf130_u64 };
+                (high << 48) | (u64::from(*entry) << 24) | u64::from(*guid)
+            }
             Some(Target::Character) => character_guid,
             Some(Target::NamedCharacter(id)) => {
                 *characters.get(id).context("unbound Character target")?
@@ -3403,7 +3434,7 @@ impl ClientPacket {
                     Target::NamedCharacter(id) => {
                         *characters.get(id).context("unbound Character target")?
                     }
-                    Target::Fixture(_) | Target::Pet => {
+                    Target::Fixture(_) | Target::Pet | Target::Spawn { .. } => {
                         anyhow::bail!("master loot goes to a Character")
                     }
                 };

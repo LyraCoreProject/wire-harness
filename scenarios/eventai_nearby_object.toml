@@ -1,0 +1,48 @@
+schema_version = 3
+id = "eventai_nearby_object"
+behavior = "creature_script_behavior"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Idleprobe"
+race = "undead"
+class = "mage"
+level = 60
+at = { map = 450, x = 16800.0, y = 14300.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "subject"
+entry = 8668
+offset = -20.0
+
+
+[[fixtures]]
+verb = "gameobject"
+id = "azsharite"
+entry = 152620
+offset = 70.0
+
+[[steps]]
+id = "roar"
+send = { opcode = "CMSG_TEXT_EMOTE", text_emote = 75, emote_num = 0, target = { fixture = "subject" } }
+[steps.checkpoint]
+window_ms = 2000
+broadcasts = [
+  { opcode = 259, stream = "emote" },
+  { opcode = 261, stream = "emote" },
+  { opcode = 150, stream = "speech" },
+  { opcode = 221, stream = "movement" },
+  { opcode = 781, stream = "run_mode" },
+  { opcode = 169, stream = "values" },
+]
+expect = [
+  { opcode = 261, path = ["text_emote"], value = { type = "unsigned", value = 75 }, count = 1 },
+]
