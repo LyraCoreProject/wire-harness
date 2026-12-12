@@ -1,0 +1,125 @@
+schema_version = 4
+id = "remote_camera"
+behavior = "remote_camera"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "Compare every object field across updates, including each participant's own fields."
+all_objects = true
+packets = []
+
+[[characters]]
+id = "caster"
+fixtures = [
+    { verb = "character", name = "Viewcaster", race = "human", class = "priest", level = 60, at = { map = 1, x = 16000.0, y = 12000.0, z = 500.0, orientation = 0.0 } },
+    { verb = "spell", spell_id = 10909 },
+]
+
+[[characters]]
+id = "subject"
+fixtures = [
+    { verb = "character", name = "Viewsubject", race = "human", class = "warrior", level = 60, at = { map = 1, x = 16072.0, y = 12000.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "witness"
+fixtures = [
+    { verb = "character", name = "Viewwitness", race = "human", class = "warrior", level = 60, at = { map = 1, x = 16144.0, y = 12000.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[steps]]
+id = "mind_vision"
+character = "caster"
+send = { opcode = "CMSG_CAST_SPELL", target = { named_character = "subject" }, spell_id = 10909 }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "caster"
+creates = ["witness"]
+replies = [305, 304, 306, 313]
+broadcasts = [{ opcode = 169, stream = "stream_169" }, { opcode = 311, stream = "stream_311" }, { opcode = 816, stream = "stream_816" }]
+expect = [{ opcode = 306, path = ["spell"], value = { type = "unsigned", value = 10909 }, count = 1 }]
+
+[[steps.checkpoint.characters]]
+character = "subject"
+broadcasts = [{ opcode = 169, stream = "stream_169" }, { opcode = 305, stream = "stream_305" }, { opcode = 306, stream = "stream_306" }, { opcode = 311, stream = "stream_311" }, { opcode = 816, stream = "stream_816" }]
+
+[[steps.checkpoint.characters]]
+character = "witness"
+broadcasts = [{ opcode = 169, stream = "stream_169" }, { opcode = 305, stream = "stream_305" }, { opcode = 306, stream = "stream_306" }, { opcode = 311, stream = "stream_311" }, { opcode = 816, stream = "stream_816" }]
+
+[[steps]]
+id = "body_view"
+character = "caster"
+send = { opcode = "CMSG_FAR_SIGHT", enabled = false }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "caster"
+broadcasts = [{ opcode = 169, stream = "stream_169" }]
+expect = [{ opcode = 169, path = ["objects", "0", "kind"], value = { type = "unsigned", value = 4 }, count = 1 }]
+
+[[steps.checkpoint.characters]]
+character = "subject"
+broadcasts = [{ opcode = 169, stream = "stream_169" }]
+
+[[steps.checkpoint.characters]]
+character = "witness"
+broadcasts = [{ opcode = 169, stream = "stream_169" }]
+
+[[steps]]
+id = "remote_view"
+character = "caster"
+send = { opcode = "CMSG_FAR_SIGHT", enabled = true }
+
+[steps.checkpoint]
+window_ms = 1000
+
+[[steps.checkpoint.characters]]
+character = "caster"
+creates = ["witness"]
+broadcasts = [{ opcode = 169, stream = "stream_169" }]
+expect = [{ opcode = 169, path = ["objects", "0", "kind"], value = { type = "unsigned", value = 2 }, count = 1 }]
+
+[[steps.checkpoint.characters]]
+character = "subject"
+broadcasts = [{ opcode = 169, stream = "stream_169" }]
+
+[[steps.checkpoint.characters]]
+character = "witness"
+broadcasts = [{ opcode = 169, stream = "stream_169" }]
+[[rules.identities]]
+name = "create_guid_word"
+reason = "The CREATE values field_0 repeats the server-assigned Character GUID word. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.clocks]]
+name = "create_movement_clock"
+reason = "The CREATE movement timestamp uses the Reference Server's monotonic clock. Clock consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "movement", "timestamp"]
+tolerance_ms = 100
+[[rules.identities]]
+name = "farsight_guid_word"
+reason = "The Priest's farsight field holds the subject's server-assigned GUID word. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_712"]
+
+[[rules.identities]]
+name = "channel_object_word"
+reason = "The Priest's channel object field holds the subject's server-assigned GUID word. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_20"]
+

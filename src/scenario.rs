@@ -416,6 +416,14 @@ pub enum ClientPacket {
     // World, connection and account preference requests.
     #[serde(rename = "CMSG_PLAYED_TIME")]
     PlayedTime,
+    #[serde(rename = "CMSG_SET_SELECTION")]
+    SetSelection { target: Target },
+    #[serde(rename = "CMSG_GAMEOBJ_USE_SUMMONING_PORTAL")]
+    UseSummoningPortal,
+    #[serde(rename = "CMSG_FAR_SIGHT")]
+    FarSight { enabled: bool },
+    #[serde(rename = "CMSG_SUMMON_RESPONSE")]
+    SummonResponse { target: Target },
     #[serde(rename = "CMSG_AREATRIGGER")]
     AreaTrigger { trigger_id: u32 },
     #[serde(rename = "CMSG_ZONEUPDATE")]
@@ -2402,7 +2410,11 @@ impl ClientPacket {
             Self::CharCreate { .. } => Some(0x003a),
             Self::CharDelete { .. } => Some(0x003c),
             Self::CharRename { .. } => Some(0x02c8),
-            Self::AreaTrigger { .. }
+            Self::SummonResponse { .. } => Some(0x00c7),
+            Self::SetSelection { .. }
+            | Self::UseSummoningPortal
+            | Self::FarSight { .. }
+            | Self::AreaTrigger { .. }
             | Self::ZoneUpdate { .. }
             | Self::SetFactionAtWar { .. }
             | Self::SetFactionInactive { .. }
@@ -2621,6 +2633,8 @@ impl ClientPacket {
             | Self::BattlegroundPlayerPositions
             | Self::WorldportAck
             | Self::PlayedTime
+            | Self::UseSummoningPortal
+            | Self::FarSight { .. }
             | Self::AreaTrigger { .. }
             | Self::ZoneUpdate { .. }
             | Self::SetFactionAtWar { .. }
@@ -2721,6 +2735,8 @@ impl ClientPacket {
             | Self::ActivateTaxiExpress { target, .. }
             | Self::ReclaimCorpse { target }
             | Self::QuestPushResult { target, .. }
+            | Self::SetSelection { target }
+            | Self::SummonResponse { target }
             | Self::GroupUninviteGuid { target }
             | Self::GroupSetLeader { target }
             | Self::RequestPartyMemberStats { target }
@@ -3361,6 +3377,13 @@ impl ClientPacket {
             Self::BattlegroundPlayerPositions => (0x02e9, vec![]),
             Self::WorldportAck => (0x00dc, vec![]),
             Self::PlayedTime => (0x01cc, vec![]),
+            Self::SetSelection { .. } => (0x013d, guid.to_le_bytes().to_vec()),
+            Self::UseSummoningPortal => {
+                let portal = handle(fixtures, "summoning_portal")?;
+                (0x00b1, portal.to_le_bytes().to_vec())
+            }
+            Self::FarSight { enabled } => (0x027a, vec![u8::from(*enabled)]),
+            Self::SummonResponse { .. } => (0x02ac, guid.to_le_bytes().to_vec()),
             Self::AreaTrigger { trigger_id } => (0x00b4, trigger_id.to_le_bytes().to_vec()),
             Self::ZoneUpdate { zone_id } => (0x01f4, zone_id.to_le_bytes().to_vec()),
             Self::SetFactionAtWar {
