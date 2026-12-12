@@ -257,6 +257,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/eventai_ooc_talk.json"),
     },
     Entry {
+        id: "eventai_range_corruption",
+        scenario: include_str!("../scenarios/eventai_range_corruption.toml"),
+        trace: include_str!("../traces/eventai_range_corruption.json"),
+    },
+    Entry {
         id: "eventai_timer_cat",
         scenario: include_str!("../scenarios/eventai_timer_cat.toml"),
         trace: include_str!("../traces/eventai_timer_cat.json"),
