@@ -942,6 +942,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/quest_area_condition.json"),
     },
     Entry {
+        id: "quest_aurora_book",
+        scenario: include_str!("../scenarios/quest_aurora_book.toml"),
+        trace: include_str!("../traces/quest_aurora_book.json"),
+    },
+    Entry {
         id: "quest_cave_mushrooms_turn",
         scenario: include_str!("../scenarios/quest_cave_mushrooms_turn.toml"),
         trace: include_str!("../traces/quest_cave_mushrooms_turn.json"),

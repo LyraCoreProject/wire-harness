@@ -1939,6 +1939,10 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
         0x0269 => {
             fields.insert("delay".into(), Field::Unsigned(body.u32()?.into()));
         }
+        0x00b3 => {
+            fields.insert("guid".into(), body.guid()?);
+            fields.insert("animation".into(), Field::Unsigned(body.u32()?.into()));
+        }
         0x0278 => {
             fields.insert("sound".into(), Field::Unsigned(body.u32()?.into()));
             fields.insert("source".into(), body.guid()?);
