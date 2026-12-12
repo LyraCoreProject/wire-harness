@@ -1,0 +1,71 @@
+schema_version = 3
+id = "gossip_event_conditions"
+behavior = "gossip_conditions"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Fairgoer"
+race = "human"
+class = "warrior"
+level = 10
+at = { map = 1, x = 16200.0, y = 16500.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "reveler"
+entry = 15694
+offset = 2.0
+
+[[fixtures]]
+verb = "creature"
+id = "team"
+entry = 9021
+offset = -2.0
+
+[[fixtures]]
+verb = "creature"
+id = "reputation"
+entry = 6771
+offset = 2.5
+
+[[fixtures]]
+verb = "game_event"
+event = 39
+state = "stop"
+
+[[steps]]
+id = "reveler_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "reveler" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 8081 }, count = 1 },
+]
+
+[[steps]]
+id = "team_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "team" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 2474 }, count = 1 },
+]
+
+[[steps]]
+id = "reputation_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "reputation" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 5938 }, count = 1 },
+]

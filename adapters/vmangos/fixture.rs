@@ -360,6 +360,7 @@ const PET_BEAST_OFFSET: f32 = 3.0;
 fn tame(client: &mut WireClient, beast: u64) -> Result<()> {
     use wire_client::scenario::{ClientPacket, Target};
     let cast = ClientPacket::CastSpell {
+        item_target: None,
         target: Some(Target::Fixture("beast".into())),
         spell_id: INSTANT_TAME_SPELL,
     };

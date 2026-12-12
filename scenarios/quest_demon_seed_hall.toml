@@ -1,0 +1,59 @@
+schema_version = 3
+id = "quest_demon_seed_hall"
+behavior = "quest_progress"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[rules.identities]]
+name = "spline_identity"
+reason = "Require an unsigned server-assigned spline ID. Identity consistency is unchecked: single sample."
+opcode = 221
+path = ["spline_id"]
+
+# Stage the giver on an empty part of map 450 to isolate its first scripted movement. The packet still carries
+# the world script's absolute destination. The return trip is outside the checkpoint.
+[[fixtures]]
+verb = "character"
+name = "Seedhall"
+race = "orc"
+class = "warrior"
+level = 20
+at = { map = 450, x = 253.0, y = -3696.0, z = 26.4771, orientation = 0.0 }
+
+[[fixtures]]
+verb = "quest"
+entry = 809
+state = "complete"
+
+[[fixtures]]
+verb = "creature"
+id = "akzeloth"
+entry = 3521
+offset = 2.0
+
+[[steps]]
+id = "reward_prerequisite"
+send = { opcode = "CMSG_QUESTGIVER_CHOOSE_REWARD", target = { fixture = "akzeloth" }, entry = 809, choice = 0 }
+checkpoint = { window_ms = 800, replies = [292, 292, 464, 401, 392], broadcasts = [{ opcode = 169, stream = "objects" }] }
+
+[[steps]]
+id = "accept"
+send = { opcode = "CMSG_QUESTGIVER_ACCEPT_QUEST", target = { fixture = "akzeloth" }, entry = 924 }
+[steps.checkpoint]
+window_ms = 2300
+replies = [382]
+broadcasts = [
+  { opcode = 169, stream = "objects" },
+  { opcode = 221, stream = "script_movement" },
+  { opcode = 259, stream = "script_emote" },
+  { opcode = 150, stream = "script_text" },
+]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_198"], value = { type = "unsigned", value = 924 }, count = 1 },
+  { opcode = 221, path = ["facing_angle"], value = { type = "float", value = 6.0 }, count = 1 },
+]

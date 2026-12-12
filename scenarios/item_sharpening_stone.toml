@@ -1,0 +1,51 @@
+schema_version = 3
+id = "item_sharpening_stone"
+behavior = "item_use"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "enchant_updates"
+reason = "Compare each Character and item update field per object, independent of packet grouping."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Stonesmith"
+race = "human"
+class = "warrior"
+level = 10
+at = { map = 1, x = 16740.0, y = 14100.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "item"
+id = "sword"
+entry = 25
+count = 1
+
+[[fixtures]]
+verb = "item"
+id = "stone"
+entry = 2862
+count = 1
+
+[[steps]]
+id = "enchant"
+send = { opcode = "CMSG_USE_ITEM", bag = 255, slot = 26, spell_slot = 0, item_target = "sword" }
+[steps.checkpoint]
+window_ms = 6000
+replies = [305, 304, 306, 471, 491, 170]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+]
+expect = [
+  { opcode = 471, path = ["enchantment"], value = { type = "unsigned", value = 40 }, count = 1 },
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 2828 }, count = 1 },
+  { opcode = 306, path = ["targets", "flags"], value = { type = "unsigned", value = 16 }, count = 1 },
+]

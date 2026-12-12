@@ -1,0 +1,47 @@
+schema_version = 3
+id = "quest_cave_mushrooms_turn"
+behavior = "quest_progress"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[rules.identities]]
+name = "spline_identity"
+reason = "Require an unsigned server-assigned spline ID. Identity consistency is unchecked: single sample."
+opcode = 221
+path = ["spline_id"]
+
+[[fixtures]]
+verb = "character"
+name = "Mushroomturn"
+race = "nightelf"
+class = "warrior"
+level = 23
+at = { map = 1, x = 15950.0, y = 16540.0, z = 200.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "barithras"
+entry = 3583
+offset = 2.0
+
+[[steps]]
+id = "accept"
+send = { opcode = "CMSG_QUESTGIVER_ACCEPT_QUEST", target = { fixture = "barithras" }, entry = 947 }
+[steps.checkpoint]
+window_ms = 3950
+replies = [382]
+broadcasts = [
+  { opcode = 169, stream = "objects" },
+  { opcode = 221, stream = "script_movement" },
+  { opcode = 259, stream = "script_emote" },
+  { opcode = 150, stream = "script_text" },
+]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_198"], value = { type = "unsigned", value = 947 }, count = 1 },
+  { opcode = 221, path = ["facing_angle"], value = { type = "float", value = 5.131269931793213 }, count = 1 },
+]

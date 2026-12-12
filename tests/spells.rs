@@ -5,6 +5,7 @@ use wire_client::scenario::{ClientPacket, Scenario, Target};
 #[test]
 fn spell_requests_use_unit_target_mask_and_packed_guid() {
     let request = ClientPacket::CastSpell {
+        item_target: None,
         target: Some(Target::Character),
         spell_id: 5504,
     };
@@ -74,6 +75,7 @@ fn spell_failures_keep_result_reason_and_interrupted_caster() {
 fn self_effect_cast_omits_explicit_unit_target() {
     assert_eq!(
         ClientPacket::CastSpell {
+            item_target: None,
             target: None,
             spell_id: 5504
         }
@@ -268,5 +270,73 @@ fn polymorph_execute_log_names_the_dispel_mechanic_target() {
     );
     for end in 0..body.len() {
         assert!(decode(588, &body[..end]).is_err());
+    }
+}
+
+#[test]
+fn spell_requests_use_item_target_mask_and_packed_guid() {
+    let fixtures = BTreeMap::from([("bracers".to_owned(), 0x4000_0000_0000_0201)]);
+    for (request, opcode, prefix) in [
+        (
+            ClientPacket::CastSpell {
+                item_target: Some("bracers".into()),
+                target: None,
+                spell_id: 7418,
+            },
+            302,
+            vec![250, 28, 0, 0],
+        ),
+        (
+            ClientPacket::UseItem {
+                bag: 255,
+                slot: 26,
+                spell_slot: 0,
+                item_target: Some("bracers".into()),
+            },
+            171,
+            vec![255, 26, 0],
+        ),
+    ] {
+        let mut body = prefix;
+        body.extend([16, 0, 131, 1, 2, 64]);
+        assert_eq!(request.encode(7, &fixtures).unwrap(), (opcode, body));
+        assert!(request.encode(7, &BTreeMap::new()).is_err());
+    }
+}
+
+#[test]
+fn enchantment_log_decodes_id_entry_and_participants() {
+    let mut body = 7u64.to_le_bytes().to_vec();
+    body.extend(9u64.to_le_bytes());
+    body.extend(2384u32.to_le_bytes());
+    body.extend(41u32.to_le_bytes());
+    body.push(0);
+    let packet = decode(471, &body).unwrap();
+    assert_eq!(packet.fields["caster"], Field::Guid(7));
+    assert_eq!(packet.fields["owner"], Field::Guid(9));
+    assert_eq!(packet.fields["entry"], Field::Unsigned(2384));
+    assert_eq!(packet.fields["enchantment"], Field::Unsigned(41));
+    assert_eq!(packet.fields["show_affiliation"], Field::Unsigned(0));
+    for end in 0..body.len() {
+        assert!(decode(471, &body[..end]).is_err());
+    }
+    body[24] = 2;
+    assert!(decode(471, &body).is_err());
+}
+
+#[test]
+fn item_enchant_time_update_decodes_item_slot_and_seconds() {
+    let guid = 0x4000_0000_0000_0201u64;
+    let mut body = guid.to_le_bytes().to_vec();
+    body.extend(1u32.to_le_bytes());
+    body.extend(1800u32.to_le_bytes());
+    body.extend(7u64.to_le_bytes());
+    let packet = decode(491, &body).unwrap();
+    assert_eq!(packet.fields["item"], Field::Guid(guid));
+    assert_eq!(packet.fields["slot"], Field::Unsigned(1));
+    assert_eq!(packet.fields["duration_seconds"], Field::Unsigned(1800));
+    assert_eq!(packet.fields["owner"], Field::Guid(7));
+    for end in 0..body.len() {
+        assert!(decode(491, &body[..end]).is_err());
     }
 }

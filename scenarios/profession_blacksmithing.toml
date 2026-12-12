@@ -1,0 +1,44 @@
+schema_version = 3
+id = "profession_blacksmithing"
+behavior = "trainer_purchases"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Smithlearner"
+race = "human"
+class = "warrior"
+level = 5
+at = { map = 1, x = 15540.0, y = 16252.1, z = 200.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "money"
+copper = 1000
+
+[[fixtures]]
+verb = "creature"
+id = "trainer"
+entry = 514
+offset = 2.0
+
+[[steps]]
+id = "buy_apprentice"
+send = { opcode = "CMSG_TRAINER_BUY_SPELL", target = { fixture = "trainer" }, spell_id = 2020 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [305, 306, 299, 299, 299, 299, 299, 435]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 2018 }, count = 1 },
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 2660 }, count = 1 },
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 2663 }, count = 1 },
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 3115 }, count = 1 },
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 12260 }, count = 1 },
+  { opcode = 435, path = ["spell"], value = { type = "unsigned", value = 2020 }, count = 1 },
+]
