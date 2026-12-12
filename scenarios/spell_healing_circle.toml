@@ -1,0 +1,59 @@
+# No eligible creatures are nearby. Sacred Cleansing includes the caster in its hit list.
+schema_version = 3
+id = "spell_healing_circle"
+behavior = "spell_cast_kinds"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "character_updates"
+reason = "Compare every Character field in order across object update packets."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Circlecast"
+race = "human"
+class = "priest"
+level = 60
+at = { map = 0, x = -1155.0, y = 1652.0, z = 54.1667, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 22458
+
+[[fixtures]]
+verb = "spell"
+spell_id = 8913
+
+[[steps]]
+id = "healing_circle"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 22458 }
+[steps.checkpoint]
+window_ms = 3600
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 22458 }, count = 1 },
+]
+
+[[steps]]
+id = "sacred_cleansing"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 8913 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 8913 }, count = 1 },
+]

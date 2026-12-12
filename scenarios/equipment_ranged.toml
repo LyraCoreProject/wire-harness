@@ -1,0 +1,149 @@
+schema_version = 3
+id = "equipment_ranged"
+behavior = "bag_management"
+
+[opening]
+window_ms = 2500
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "equipment_updates"
+reason = "Compare every Character and item update, preserving the order of each field."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Rangeholder"
+race = "human"
+class = "warrior"
+level = 10
+at = { map = 1, x = 14500.0, y = 15200.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 264 # Bows
+
+[[fixtures]]
+verb = "spell"
+spell_id = 266 # Guns
+
+[[fixtures]]
+verb = "spell"
+spell_id = 2567 # Thrown
+
+[[fixtures]]
+verb = "item"
+id = "shortbow"
+entry = 2505 # Polished Shortbow
+count = 1
+
+[[fixtures]]
+verb = "item"
+id = "blunderbuss"
+entry = 2510 # Solid Blunderbuss
+count = 1
+
+[[fixtures]]
+verb = "item"
+id = "throwing_knife"
+entry = 2947 # Small Throwing Knife
+count = 1
+
+# Food and the Hearthstone occupy backpack slots 23 and 24. Store displaced
+# items separately so each request moves one item. Check the visible entry
+# on both removal and equip.
+
+[[steps]]
+id = "equip_shortbow"
+send = { opcode = "CMSG_SWAP_INV_ITEM", source_slot = 25, destination_slot = 17 }
+[steps.checkpoint]
+window_ms = 750
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_464"], value = { type = "unsigned", value = 2505 }, count = 1 },
+]
+
+[[steps]]
+id = "store_shortbow"
+send = { opcode = "CMSG_SWAP_INV_ITEM", source_slot = 17, destination_slot = 25 }
+[steps.checkpoint]
+window_ms = 750
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_464"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps]]
+id = "equip_blunderbuss"
+send = { opcode = "CMSG_SWAP_INV_ITEM", source_slot = 26, destination_slot = 17 }
+[steps.checkpoint]
+window_ms = 750
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_464"], value = { type = "unsigned", value = 2510 }, count = 1 },
+]
+
+[[steps]]
+id = "store_blunderbuss"
+send = { opcode = "CMSG_SWAP_INV_ITEM", source_slot = 17, destination_slot = 26 }
+[steps.checkpoint]
+window_ms = 750
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_464"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps]]
+id = "equip_throwing_knife"
+send = { opcode = "CMSG_SWAP_INV_ITEM", source_slot = 27, destination_slot = 17 }
+[steps.checkpoint]
+window_ms = 750
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_464"], value = { type = "unsigned", value = 2947 }, count = 1 },
+]
+
+[[rules.identities]]
+name = "item_low_word"
+reason = "The item repeats its allocated GUID word."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "owner_low_word"
+reason = "The owner is the Character assigned for this recording."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
+
+[[rules.identities]]
+name = "contained_low_word"
+reason = "These items are contained by the Character assigned for this recording."
+opcode = 169
+path = ["objects", "0", "values", "field_8"]
+
+[[rules.identities]]
+name = "equipment_slot_17"
+reason = "The equipment slot links the allocated item GUID."
+opcode = 169
+path = ["objects", "0", "values", "field_520"]
+
+[[rules.identities]]
+name = "backpack_slot_25"
+reason = "The backpack slot links the allocated item GUID."
+opcode = 169
+path = ["objects", "0", "values", "field_536"]
+
+[[rules.identities]]
+name = "backpack_slot_26"
+reason = "The backpack slot links the allocated item GUID."
+opcode = 169
+path = ["objects", "0", "values", "field_538"]

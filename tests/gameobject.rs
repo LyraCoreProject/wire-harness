@@ -223,3 +223,35 @@ fn every_object_in_a_use_update_must_be_the_used_gate() {
         .iter()
         .any(|difference| difference.rule == "fixture_guid" && difference.checkpoint == "barrier"));
 }
+
+#[test]
+fn sitting_updates_the_actor_and_still_binds_the_chair() {
+    use wire_client::trace::RecordedField;
+    let golden = wire_client::catalogue::get("gameobject_chair").unwrap();
+    let mut candidate = golden.trace().clone();
+    assert!(wire_client::compare::compare(&golden, &candidate, &[])
+        .unwrap()
+        .is_match());
+    let updated = candidate
+        .packets
+        .iter_mut()
+        .filter(|packet| packet.checkpoint == "sit" && packet.opcode == 169)
+        .find_map(|packet| match packet.fields.get_mut("objects") {
+            Some(RecordedField::List(objects)) => match objects.first_mut() {
+                Some(RecordedField::Object(object)) => object.get_mut("guid"),
+                _ => None,
+            },
+            _ => None,
+        })
+        .unwrap();
+    assert_eq!(
+        *updated,
+        RecordedField::Guid(candidate.header.character_guid)
+    );
+    *updated = RecordedField::Guid(candidate.header.character_guid + 1);
+    let comparison = wire_client::compare::compare(&golden, &candidate, &[]).unwrap();
+    assert!(comparison
+        .differences
+        .iter()
+        .any(|d| d.rule == "fixture_guid" && d.checkpoint == "sit"));
+}

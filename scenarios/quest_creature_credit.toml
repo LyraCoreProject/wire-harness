@@ -1,0 +1,78 @@
+# Lost in Battle counts one Beaten Corpse (10668) when the Character inspects it.
+# Mankrik accepts the quest after the inspection.
+schema_version = 3
+id = "quest_creature_credit"
+behavior = "quest_progress"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Lostscout"
+race = "orc"
+class = "warrior"
+level = 20
+at = { map = 1, x = 15700.0, y = 16600.0, z = 200.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "quest"
+entry = 4921
+state = "incomplete"
+
+[[fixtures]]
+verb = "creature"
+id = "corpse"
+entry = 10668
+offset = 2.0
+
+[[fixtures]]
+verb = "creature"
+id = "mankrik"
+entry = 3432
+offset = -2.0
+
+[[steps]]
+id = "hello"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "corpse" } }
+[steps.checkpoint]
+window_ms = 1000
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 3557 }, count = 1 },
+  { opcode = 381, path = ["options", "0", "index"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps]]
+id = "inspect"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "corpse" }, index = 0 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [381, 409]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 3558 }, count = 1 },
+  { opcode = 409, path = ["entry"], value = { type = "unsigned", value = 4921 }, count = 1 },
+  { opcode = 409, path = ["target"], value = { type = "unsigned", value = 10668 }, count = 1 },
+  { opcode = 409, path = ["count"], value = { type = "unsigned", value = 1 }, count = 1 },
+  { opcode = 409, path = ["required"], value = { type = "unsigned", value = 1 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_199"], value = { type = "unsigned", value = 16777217 }, count = 1 },
+]
+
+[[steps]]
+id = "turn_in"
+send = { opcode = "CMSG_QUESTGIVER_CHOOSE_REWARD", target = { fixture = "mankrik" }, entry = 4921, choice = 0 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [292, 464, 401]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 401, path = ["entry"], value = { type = "unsigned", value = 4921 }, count = 1 },
+  { opcode = 401, path = ["xp"], value = { type = "unsigned", value = 1150 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_198"], value = { type = "unsigned", value = 0 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_1176"], value = { type = "unsigned", value = 900 }, count = 1 },
+]

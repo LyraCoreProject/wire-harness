@@ -197,9 +197,34 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/duel_response.json"),
     },
     Entry {
+        id: "equipment_accessories",
+        scenario: include_str!("../scenarios/equipment_accessories.toml"),
+        trace: include_str!("../traces/equipment_accessories.json"),
+    },
+    Entry {
+        id: "equipment_armor",
+        scenario: include_str!("../scenarios/equipment_armor.toml"),
+        trace: include_str!("../traces/equipment_armor.json"),
+    },
+    Entry {
         id: "equipment_display",
         scenario: include_str!("../scenarios/equipment_display.toml"),
         trace: include_str!("../traces/equipment_display.json"),
+    },
+    Entry {
+        id: "equipment_hands",
+        scenario: include_str!("../scenarios/equipment_hands.toml"),
+        trace: include_str!("../traces/equipment_hands.json"),
+    },
+    Entry {
+        id: "equipment_ranged",
+        scenario: include_str!("../scenarios/equipment_ranged.toml"),
+        trace: include_str!("../traces/equipment_ranged.json"),
+    },
+    Entry {
+        id: "equipment_two_hand",
+        scenario: include_str!("../scenarios/equipment_two_hand.toml"),
+        trace: include_str!("../traces/equipment_two_hand.json"),
     },
     Entry {
         id: "faction_debug_controls",
@@ -222,9 +247,39 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/game_events.json"),
     },
     Entry {
+        id: "gameobject_chair",
+        scenario: include_str!("../scenarios/gameobject_chair.toml"),
+        trace: include_str!("../traces/gameobject_chair.json"),
+    },
+    Entry {
+        id: "gameobject_chest",
+        scenario: include_str!("../scenarios/gameobject_chest.toml"),
+        trace: include_str!("../traces/gameobject_chest.json"),
+    },
+    Entry {
+        id: "gameobject_cleanup",
+        scenario: include_str!("../scenarios/gameobject_cleanup.toml"),
+        trace: include_str!("../traces/gameobject_cleanup.json"),
+    },
+    Entry {
+        id: "gameobject_goober",
+        scenario: include_str!("../scenarios/gameobject_goober.toml"),
+        trace: include_str!("../traces/gameobject_goober.json"),
+    },
+    Entry {
         id: "gameobject_interaction",
         scenario: include_str!("../scenarios/gameobject_interaction.toml"),
         trace: include_str!("../traces/gameobject_interaction.json"),
+    },
+    Entry {
+        id: "gameobject_questgiver",
+        scenario: include_str!("../scenarios/gameobject_questgiver.toml"),
+        trace: include_str!("../traces/gameobject_questgiver.json"),
+    },
+    Entry {
+        id: "gameobject_spell_focus",
+        scenario: include_str!("../scenarios/gameobject_spell_focus.toml"),
+        trace: include_str!("../traces/gameobject_spell_focus.json"),
     },
     Entry {
         id: "gameobject_world",
@@ -245,6 +300,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "gossip_menu",
         scenario: include_str!("../scenarios/gossip_menu.toml"),
         trace: include_str!("../traces/gossip_menu.json"),
+    },
+    Entry {
+        id: "gossip_service_options",
+        scenario: include_str!("../scenarios/gossip_service_options.toml"),
+        trace: include_str!("../traces/gossip_service_options.json"),
     },
     Entry {
         id: "guild_authority",
@@ -432,14 +492,29 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/quest_completion.json"),
     },
     Entry {
+        id: "quest_creature_credit",
+        scenario: include_str!("../scenarios/quest_creature_credit.toml"),
+        trace: include_str!("../traces/quest_creature_credit.json"),
+    },
+    Entry {
         id: "quest_debug_controls",
         scenario: include_str!("../scenarios/quest_debug_controls.toml"),
         trace: include_str!("../traces/quest_debug_controls.json"),
     },
     Entry {
+        id: "quest_item_payment",
+        scenario: include_str!("../scenarios/quest_item_payment.toml"),
+        trace: include_str!("../traces/quest_item_payment.json"),
+    },
+    Entry {
         id: "quest_log",
         scenario: include_str!("../scenarios/quest_log.toml"),
         trace: include_str!("../traces/quest_log.json"),
+    },
+    Entry {
+        id: "quest_lore_event",
+        scenario: include_str!("../scenarios/quest_lore_event.toml"),
+        trace: include_str!("../traces/quest_lore_event.json"),
     },
     Entry {
         id: "quest_offers",
@@ -482,6 +557,26 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/skill_unlearning.json"),
     },
     Entry {
+        id: "spell_area_empty",
+        scenario: include_str!("../scenarios/spell_area_empty.toml"),
+        trace: include_str!("../traces/spell_area_empty.json"),
+    },
+    Entry {
+        id: "spell_astral_recall",
+        scenario: include_str!("../scenarios/spell_astral_recall.toml"),
+        trace: include_str!("../traces/spell_astral_recall.json"),
+    },
+    Entry {
+        id: "spell_backstab",
+        scenario: include_str!("../scenarios/spell_backstab.toml"),
+        trace: include_str!("../traces/spell_backstab.json"),
+    },
+    Entry {
+        id: "spell_bloodrage",
+        scenario: include_str!("../scenarios/spell_bloodrage.toml"),
+        trace: include_str!("../traces/spell_bloodrage.json"),
+    },
+    Entry {
         id: "spell_cast_channel",
         scenario: include_str!("../scenarios/spell_cast_channel.toml"),
         trace: include_str!("../traces/spell_cast_channel.json"),
@@ -492,9 +587,79 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/spell_cast_kinds.json"),
     },
     Entry {
+        id: "spell_channel_drain_mana",
+        scenario: include_str!("../scenarios/spell_channel_drain_mana.toml"),
+        trace: include_str!("../traces/spell_channel_drain_mana.json"),
+    },
+    Entry {
+        id: "spell_curse_replacement",
+        scenario: include_str!("../scenarios/spell_curse_replacement.toml"),
+        trace: include_str!("../traces/spell_curse_replacement.json"),
+    },
+    Entry {
         id: "spell_direct_damage_outcomes",
         scenario: include_str!("../scenarios/spell_direct_damage_outcomes.toml"),
         trace: include_str!("../traces/spell_direct_damage_outcomes.json"),
+    },
+    Entry {
+        id: "spell_drain_life",
+        scenario: include_str!("../scenarios/spell_drain_life.toml"),
+        trace: include_str!("../traces/spell_drain_life.json"),
+    },
+    Entry {
+        id: "spell_drain_soul",
+        scenario: include_str!("../scenarios/spell_drain_soul.toml"),
+        trace: include_str!("../traces/spell_drain_soul.json"),
+    },
+    Entry {
+        id: "spell_druid_buffs",
+        scenario: include_str!("../scenarios/spell_druid_buffs.toml"),
+        trace: include_str!("../traces/spell_druid_buffs.json"),
+    },
+    Entry {
+        id: "spell_hallow_buffs",
+        scenario: include_str!("../scenarios/spell_hallow_buffs.toml"),
+        trace: include_str!("../traces/spell_hallow_buffs.json"),
+    },
+    Entry {
+        id: "spell_healing_circle",
+        scenario: include_str!("../scenarios/spell_healing_circle.toml"),
+        trace: include_str!("../traces/spell_healing_circle.json"),
+    },
+    Entry {
+        id: "spell_health_funnel",
+        scenario: include_str!("../scenarios/spell_health_funnel.toml"),
+        trace: include_str!("../traces/spell_health_funnel.json"),
+    },
+    Entry {
+        id: "spell_hex_of_weakness",
+        scenario: include_str!("../scenarios/spell_hex_of_weakness.toml"),
+        trace: include_str!("../traces/spell_hex_of_weakness.json"),
+    },
+    Entry {
+        id: "spell_hunter_tracking",
+        scenario: include_str!("../scenarios/spell_hunter_tracking.toml"),
+        trace: include_str!("../traces/spell_hunter_tracking.json"),
+    },
+    Entry {
+        id: "spell_hunter_trap",
+        scenario: include_str!("../scenarios/spell_hunter_trap.toml"),
+        trace: include_str!("../traces/spell_hunter_trap.json"),
+    },
+    Entry {
+        id: "spell_ignite_mana",
+        scenario: include_str!("../scenarios/spell_ignite_mana.toml"),
+        trace: include_str!("../traces/spell_ignite_mana.json"),
+    },
+    Entry {
+        id: "spell_insect_swarm",
+        scenario: include_str!("../scenarios/spell_insect_swarm.toml"),
+        trace: include_str!("../traces/spell_insect_swarm.json"),
+    },
+    Entry {
+        id: "spell_kick",
+        scenario: include_str!("../scenarios/spell_kick.toml"),
+        trace: include_str!("../traces/spell_kick.json"),
     },
     Entry {
         id: "spell_learning_links",
@@ -507,9 +672,79 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/spell_mage_buffs.json"),
     },
     Entry {
+        id: "spell_mage_shields",
+        scenario: include_str!("../scenarios/spell_mage_shields.toml"),
+        trace: include_str!("../traces/spell_mage_shields.json"),
+    },
+    Entry {
+        id: "spell_mind_soothe",
+        scenario: include_str!("../scenarios/spell_mind_soothe.toml"),
+        trace: include_str!("../traces/spell_mind_soothe.json"),
+    },
+    Entry {
+        id: "spell_overwhelming_musk",
+        scenario: include_str!("../scenarios/spell_overwhelming_musk.toml"),
+        trace: include_str!("../traces/spell_overwhelming_musk.json"),
+    },
+    Entry {
+        id: "spell_paladin_aura",
+        scenario: include_str!("../scenarios/spell_paladin_aura.toml"),
+        trace: include_str!("../traces/spell_paladin_aura.json"),
+    },
+    Entry {
+        id: "spell_paladin_protection",
+        scenario: include_str!("../scenarios/spell_paladin_protection.toml"),
+        trace: include_str!("../traces/spell_paladin_protection.json"),
+    },
+    Entry {
+        id: "spell_phasing_stealth",
+        scenario: include_str!("../scenarios/spell_phasing_stealth.toml"),
+        trace: include_str!("../traces/spell_phasing_stealth.json"),
+    },
+    Entry {
+        id: "spell_polymorph",
+        scenario: include_str!("../scenarios/spell_polymorph.toml"),
+        trace: include_str!("../traces/spell_polymorph.json"),
+    },
+    Entry {
         id: "spell_priest_buffs",
         scenario: include_str!("../scenarios/spell_priest_buffs.toml"),
         trace: include_str!("../traces/spell_priest_buffs.json"),
+    },
+    Entry {
+        id: "spell_priest_defenses",
+        scenario: include_str!("../scenarios/spell_priest_defenses.toml"),
+        trace: include_str!("../traces/spell_priest_defenses.json"),
+    },
+    Entry {
+        id: "spell_radiation_cloud",
+        scenario: include_str!("../scenarios/spell_radiation_cloud.toml"),
+        trace: include_str!("../traces/spell_radiation_cloud.json"),
+    },
+    Entry {
+        id: "spell_totem_elements",
+        scenario: include_str!("../scenarios/spell_totem_elements.toml"),
+        trace: include_str!("../traces/spell_totem_elements.json"),
+    },
+    Entry {
+        id: "spell_vampiric_embrace_heal",
+        scenario: include_str!("../scenarios/spell_vampiric_embrace_heal.toml"),
+        trace: include_str!("../traces/spell_vampiric_embrace_heal.json"),
+    },
+    Entry {
+        id: "spell_vanish",
+        scenario: include_str!("../scenarios/spell_vanish.toml"),
+        trace: include_str!("../traces/spell_vanish.json"),
+    },
+    Entry {
+        id: "spell_warlock_senses",
+        scenario: include_str!("../scenarios/spell_warlock_senses.toml"),
+        trace: include_str!("../traces/spell_warlock_senses.json"),
+    },
+    Entry {
+        id: "spell_whirlwind",
+        scenario: include_str!("../scenarios/spell_whirlwind.toml"),
+        trace: include_str!("../traces/spell_whirlwind.json"),
     },
     Entry {
         id: "stand_state",

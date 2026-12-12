@@ -1,0 +1,46 @@
+schema_version = 3
+id = "gameobject_chair"
+behavior = "gameobject_interaction"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Chairsitter"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 449, x = 16000.0, y = 14300.0, z = 500.0, orientation = 0.0 }
+
+# One slot at the centre of the Wooden Chair, height 1 (medium).
+[[fixtures]]
+verb = "gameobject"
+id = "chair"
+entry = 2413
+offset = 2.0
+
+[[steps]]
+id = "sit"
+send = { opcode = "CMSG_GAMEOBJ_USE", target = { fixture = "chair" } }
+[steps.checkpoint]
+window_ms = 1000
+replies = [669, 199, 504]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 199, path = ["position", "x"], value = { type = "float", value = 16002.0 }, count = 1 },
+  { opcode = 199, path = ["position", "y"], value = { type = "float", value = 14300.0 }, count = 1 },
+  { opcode = 199, path = ["position", "z"], value = { type = "float", value = 500.0 }, count = 1 },
+  { opcode = 669, path = ["state"], value = { type = "unsigned", value = 5 }, count = 1 },
+]
+
+[[rules.clocks]]
+name = "seat_clock_origin"
+reason = "The server timestamps the seat teleport with its own process clock. Clock consistency is unchecked: single sample."
+opcode = 199
+path = ["timestamp"]
+tolerance_ms = 100

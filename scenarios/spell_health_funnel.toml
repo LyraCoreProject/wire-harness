@@ -1,0 +1,114 @@
+schema_version = 3
+id = "spell_health_funnel"
+behavior = "spell_cast_kinds"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "warlock_and_imp_updates"
+reason = "Compare the warlock and imp fields in order per object, independent of update packet grouping."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Soulfunnel"
+race = "gnome"
+class = "warlock"
+level = 60
+at = { map = 1, x = 16500.0, y = 14400.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 688
+
+[[fixtures]]
+verb = "spell"
+spell_id = 755
+
+[[steps]]
+id = "summon_imp"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 688 }
+[steps.checkpoint]
+window_ms = 11100
+replies = [305, 304, 306, 377]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 588, stream = "execute_log" },
+  { opcode = 766, stream = "run_speed" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 688 }, count = 1 },
+]
+
+[[steps]]
+id = "channel"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 755 }
+[steps.checkpoint]
+window_ms = 11200
+replies = [305, 304, 306, 313, 314]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 311, stream = "aura_duration" },
+  { opcode = 590, stream = "periodic_heal" },
+  { opcode = 816, stream = "chain_targets" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 755 }, count = 1 },
+  { opcode = 313, path = ["duration"], value = { type = "time_ms", value = 10000 }, count = 1 },
+]
+
+[[rules.identities]]
+name = "imp_guid_word"
+reason = "The imp's CREATE carries its allocated GUID word. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "summon_guid_word"
+reason = "The warlock's summon field carries the allocated imp GUID word. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_8"]
+
+[[rules.identities]]
+name = "summoner_guid_word"
+reason = "The imp names its summoner by the warlock's allocated GUID word. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_12"]
+
+[[rules.identities]]
+name = "creator_guid_word"
+reason = "The imp names its creator by the warlock's allocated GUID word. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_14"]
+
+[[rules.identities]]
+name = "channel_pet_guid"
+reason = "The warlock's channel object carries the allocated imp GUID word. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_20"]
+
+[[rules.identities]]
+name = "imp_pet_number"
+reason = "The imp's pet number is allocated during summoning. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_139"]
+
+[[rules.clocks]]
+name = "imp_create_clock"
+reason = "The imp's CREATE uses the server's millisecond clock. Clock consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "movement", "timestamp"]
+tolerance_ms = 100
+
+[[rules.clocks]]
+name = "imp_name_clock"
+reason = "The imp's name timestamp uses the server's wall clock. Clock consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_140"]
+tolerance_ms = 2000

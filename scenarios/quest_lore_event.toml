@@ -1,0 +1,54 @@
+# Test of Lore awards event credit for giving Braug Dimspirit the correct answer,
+# Neltharion, at index 1 of the four answers.
+schema_version = 3
+id = "quest_lore_event"
+behavior = "quest_progress"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Loreseeker"
+race = "orc"
+class = "warrior"
+level = 30
+at = { map = 1, x = 15700.0, y = 16600.0, z = 200.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "quest"
+entry = 6627
+state = "incomplete"
+
+[[fixtures]]
+verb = "creature"
+id = "braug"
+entry = 4489
+offset = 2.0
+
+[[steps]]
+id = "hello"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "braug" } }
+[steps.checkpoint]
+window_ms = 1000
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 5820 }, count = 1 },
+  { opcode = 381, path = ["options", "3", "index"], value = { type = "unsigned", value = 3 }, count = 1 },
+]
+
+[[steps]]
+id = "answer"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "braug" }, index = 1 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [382, 408]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 408, path = ["entry"], value = { type = "unsigned", value = 6627 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_199"], value = { type = "unsigned", value = 16777216 }, count = 1 },
+]
