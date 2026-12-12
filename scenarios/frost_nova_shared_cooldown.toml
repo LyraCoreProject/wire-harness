@@ -1,0 +1,57 @@
+schema_version = 3
+id = "frost_nova_shared_cooldown"
+behavior = "spell_cooldowns"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "fixture_object_updates"
+reason = "Compare every update field of the Character and nearby objects, each field in its own order. vmangos puts their updates in one packet or in two."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Iceclock"
+race = "human"
+class = "mage"
+level = 60
+at = { map = 0, x = -1155.0, y = 1652.0, z = 54.1667, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 122
+
+[[fixtures]]
+verb = "spell"
+spell_id = 865
+
+# Both ranks have category 35 and a 25 s recovery. Wait past the 1.5 s global cooldown.
+[[steps]]
+id = "rank_one"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 122 }
+[steps.checkpoint]
+window_ms = 1900
+replies = [305, 304, 306]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 122 }, count = 1 },
+]
+
+[[steps]]
+id = "rank_two_not_ready"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 865 }
+[steps.checkpoint]
+window_ms = 500
+replies = [304]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 304, path = ["spell"], value = { type = "unsigned", value = 865 }, count = 1 },
+  { opcode = 304, path = ["result"], value = { type = "unsigned", value = 2 }, count = 1 },
+  { opcode = 304, path = ["reason"], value = { type = "unsigned", value = 60 }, count = 1 },
+]

@@ -1,0 +1,179 @@
+schema_version = 4
+id = "repeated_tidal_stun"
+behavior = "diminishing_returns"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "duel_object_updates"
+reason = "Compare each duelist's update fields as the other duelist receives them, and the duel flag's, each field in its own order. vmangos writes the two duelists' updates in no fixed order and in one packet or in several."
+all_characters = true
+all_objects = true
+packets = []
+
+[[rules.identities]]
+name = "flag_guid_word"
+reason = "The flag's GUID word is server-assigned; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "flag_creator_word"
+reason = "The flag's creator repeats the server-assigned Character GUID word; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
+
+[[rules.identities]]
+name = "arbiter_guid_word"
+reason = "PLAYER_DUEL_ARBITER repeats the server-assigned flag GUID word; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_188"]
+
+[[characters]]
+id = "challenger"
+fixtures = [
+  { verb = "character", name = "Tidecaster", race = "human", class = "paladin", level = 60, at = { map = 1, x = 16100.0, y = 14700.0, z = 500.0, orientation = 0.0 } },
+  { verb = "spell", spell_id = 835 },
+]
+
+[[characters]]
+id = "challenged"
+fixtures = [
+  { verb = "character", name = "Tidebound", race = "human", class = "paladin", level = 60, at = { map = 1, x = 16103.0, y = 14700.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[steps]]
+id = "challenge"
+character = "challenger"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 7266, target = { named_character = "challenged" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "challenger"
+replies = [305, 304, 306, 359]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 304, path = ["result"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [{ opcode = 305, stream = "duel" }, { opcode = 306, stream = "duel" }, { opcode = 359, stream = "duel" }, { opcode = 169, stream = "objects" }]
+
+# The window covers the three second countdown and the start.
+[[steps]]
+id = "accept"
+character = "challenged"
+send = { opcode = "CMSG_DUEL_ACCEPTED" }
+
+[steps.checkpoint]
+window_ms = 5000
+
+[[steps.checkpoint.characters]]
+character = "challenger"
+broadcasts = [{ opcode = 695, stream = "duel" }, { opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 695, path = ["countdown_ms"], value = { type = "unsigned", value = 3000 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [{ opcode = 695, stream = "duel" }, { opcode = 169, stream = "objects" }]
+
+# Teach the Tidal Charm effect directly so the same stun can land again after it expires.
+[[steps]]
+id = "full_stun"
+character = "challenger"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 835, target = { named_character = "challenged" } }
+[steps.checkpoint]
+window_ms = 3600
+[[steps.checkpoint.characters]]
+character = "challenger"
+replies = [305, 304, 306]
+expect = [{ opcode = 306, path = ["spell"], value = { type = "unsigned", value = 835 }, count = 1 }]
+broadcasts = [
+  { opcode = 169, stream = "objects" },
+  { opcode = 794, stream = "spline" },
+  { opcode = 772, stream = "spline" },
+]
+
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [
+  { opcode = 169, stream = "objects" },
+  { opcode = 305, stream = "combat" },
+  { opcode = 306, stream = "combat" },
+  { opcode = 794, stream = "spline" },
+  { opcode = 772, stream = "spline" },
+  { opcode = 232, stream = "movement" },
+  { opcode = 234, stream = "movement" },
+  { opcode = 311, stream = "duration" },
+]
+expect = [{ opcode = 311, path = ["duration"], value = { type = "time_ms", value = 3000 }, count = 1 }]
+
+[[steps]]
+id = "half_stun"
+character = "challenger"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 835, target = { named_character = "challenged" } }
+[steps.checkpoint]
+window_ms = 2100
+[[steps.checkpoint.characters]]
+character = "challenger"
+replies = [305, 304, 306]
+expect = [{ opcode = 306, path = ["spell"], value = { type = "unsigned", value = 835 }, count = 1 }]
+broadcasts = [
+  { opcode = 169, stream = "objects" },
+  { opcode = 794, stream = "spline" },
+  { opcode = 772, stream = "spline" },
+]
+
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [
+  { opcode = 169, stream = "objects" },
+  { opcode = 305, stream = "combat" },
+  { opcode = 306, stream = "combat" },
+  { opcode = 794, stream = "spline" },
+  { opcode = 772, stream = "spline" },
+  { opcode = 232, stream = "movement" },
+  { opcode = 234, stream = "movement" },
+  { opcode = 311, stream = "duration" },
+]
+expect = [{ opcode = 311, path = ["duration"], value = { type = "time_ms", value = 1500 }, count = 1 }]
+
+[[steps]]
+id = "quarter_stun"
+character = "challenger"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 835, target = { named_character = "challenged" } }
+[steps.checkpoint]
+window_ms = 1350
+[[steps.checkpoint.characters]]
+character = "challenger"
+replies = [305, 304, 306]
+expect = [{ opcode = 306, path = ["spell"], value = { type = "unsigned", value = 835 }, count = 1 }]
+broadcasts = [
+  { opcode = 169, stream = "objects" },
+  { opcode = 794, stream = "spline" },
+  { opcode = 772, stream = "spline" },
+]
+
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [
+  { opcode = 169, stream = "objects" },
+  { opcode = 305, stream = "combat" },
+  { opcode = 306, stream = "combat" },
+  { opcode = 794, stream = "spline" },
+  { opcode = 772, stream = "spline" },
+  { opcode = 232, stream = "movement" },
+  { opcode = 234, stream = "movement" },
+  { opcode = 311, stream = "duration" },
+]
+expect = [{ opcode = 311, path = ["duration"], value = { type = "time_ms", value = 750 }, count = 1 }]

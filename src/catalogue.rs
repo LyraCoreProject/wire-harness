@@ -45,6 +45,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/auction_house.json"),
     },
     Entry {
+        id: "backstab_slice_and_dice",
+        scenario: include_str!("../scenarios/backstab_slice_and_dice.toml"),
+        trace: include_str!("../traces/backstab_slice_and_dice.json"),
+    },
+    Entry {
         id: "bag_management",
         scenario: include_str!("../scenarios/bag_management.toml"),
         trace: include_str!("../traces/bag_management.json"),
@@ -150,6 +155,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "client_telemetry",
         scenario: include_str!("../scenarios/client_telemetry.toml"),
         trace: include_str!("../traces/client_telemetry.json"),
+    },
+    Entry {
+        id: "combo_target_switch",
+        scenario: include_str!("../scenarios/combo_target_switch.toml"),
+        trace: include_str!("../traces/combo_target_switch.json"),
     },
     Entry {
         id: "connection_identity",
@@ -310,6 +320,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "friends_and_ignores",
         scenario: include_str!("../scenarios/friends_and_ignores.toml"),
         trace: include_str!("../traces/friends_and_ignores.json"),
+    },
+    Entry {
+        id: "frost_nova_shared_cooldown",
+        scenario: include_str!("../scenarios/frost_nova_shared_cooldown.toml"),
+        trace: include_str!("../traces/frost_nova_shared_cooldown.json"),
     },
     Entry {
         id: "game_event_39_start",
@@ -755,6 +770,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "readable_pages",
         scenario: include_str!("../scenarios/readable_pages.toml"),
         trace: include_str!("../traces/readable_pages.json"),
+    },
+    Entry {
+        id: "repeated_tidal_stun",
+        scenario: include_str!("../scenarios/repeated_tidal_stun.toml"),
+        trace: include_str!("../traces/repeated_tidal_stun.json"),
     },
     Entry {
         id: "reputation_gain",
