@@ -416,6 +416,14 @@ pub enum ClientPacket {
     // World, connection and account preference requests.
     #[serde(rename = "CMSG_PLAYED_TIME")]
     PlayedTime,
+    #[serde(rename = "CMSG_SET_SELECTION")]
+    SetSelection { target: Target },
+    #[serde(rename = "CMSG_GAMEOBJ_USE_SUMMONING_PORTAL")]
+    UseSummoningPortal,
+    #[serde(rename = "CMSG_FAR_SIGHT")]
+    FarSight { enabled: bool },
+    #[serde(rename = "CMSG_SUMMON_RESPONSE")]
+    SummonResponse { target: Target },
     #[serde(rename = "CMSG_AREATRIGGER")]
     AreaTrigger { trigger_id: u32 },
     #[serde(rename = "CMSG_ZONEUPDATE")]
@@ -952,6 +960,12 @@ pub enum Target {
     Character,
     NamedCharacter(String),
     Fixture(String),
+    /// A patch-pinned world spawn, including when its event is inactive.
+    Spawn {
+        entry: u32,
+        guid: u32,
+        gameobject: bool,
+    },
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1538,7 +1552,7 @@ impl Scenario {
                         match player {
                             Target::Character => true,
                             Target::NamedCharacter(id) => ids.contains(id),
-                            Target::Fixture(_) | Target::Pet => false,
+                            Target::Fixture(_) | Target::Pet | Target::Spawn { .. } => false,
                         },
                         "master loot goes to a known Character"
                     );
@@ -1955,6 +1969,16 @@ impl ClientPacket {
 
     /// A gameobject use, a mailbox request and a meeting stone join name a gameobject fixture,
     /// and no other request does.
+    fn validate_spawn(&self, entry: u32, guid: u32) -> Result<()> {
+        ensure!(
+            matches!(self, Self::QuestgiverStatus { .. })
+                && (1..=0xffffff).contains(&entry)
+                && (1..=0xffffff).contains(&guid),
+            "spawn targets require a status query and nonzero 24-bit entry and GUID"
+        );
+        Ok(())
+    }
+
     fn validate_gameobject_target(&self, fixtures: &[FixtureVerb]) -> Result<()> {
         let gameobject = |id: &str| {
             fixtures
@@ -1975,6 +1999,7 @@ impl ClientPacket {
                 | Self::MeetingStoneJoin { .. }
         );
         match self.target() {
+            Some(Target::Spawn { entry, guid, .. }) => self.validate_spawn(*entry, *guid)?,
             Some(Target::Fixture(id)) if names_gameobject => ensure!(
                 gameobject(id),
                 "request names an unknown gameobject fixture"
@@ -2020,6 +2045,8 @@ impl ClientPacket {
     /// - An `unhandled` request is discarded before it reaches a queue.
     /// - `CMSG_GOSSIP_HELLO` and `CMSG_GOSSIP_SELECT_OPTION` are `PACKET_PROCESS_MAP` too
     ///   (`Opcodes.cpp:464-465`).
+    /// - Questgiver status is map-queued (Opcodes.cpp:471). A missing spawn returns
+    ///   immediately without a reply in HandleQuestgiverStatusQueryOpcode.
     /// - `CMSG_STANDSTATECHANGE` is `PACKET_PROCESS_MAP` (`Opcodes.cpp:338`), and a refused state
     ///   returns before it touches the Character.
     /// - `CMSG_BUG` is `STATUS_NEVER` and `PACKET_PROCESS_MAP` (`Opcodes.cpp:543`): the session
@@ -2039,6 +2066,9 @@ impl ClientPacket {
         matches!(
             self,
             Self::Unhandled { .. }
+                | Self::QuestgiverStatus {
+                    target: Target::Spawn { .. }
+                }
                 | Self::Bug { .. }
                 | Self::GossipHello { .. }
                 | Self::GossipSelectOption { .. }
@@ -2380,7 +2410,11 @@ impl ClientPacket {
             Self::CharCreate { .. } => Some(0x003a),
             Self::CharDelete { .. } => Some(0x003c),
             Self::CharRename { .. } => Some(0x02c8),
-            Self::AreaTrigger { .. }
+            Self::SummonResponse { .. } => Some(0x00c7),
+            Self::SetSelection { .. }
+            | Self::UseSummoningPortal
+            | Self::FarSight { .. }
+            | Self::AreaTrigger { .. }
             | Self::ZoneUpdate { .. }
             | Self::SetFactionAtWar { .. }
             | Self::SetFactionInactive { .. }
@@ -2599,6 +2633,8 @@ impl ClientPacket {
             | Self::BattlegroundPlayerPositions
             | Self::WorldportAck
             | Self::PlayedTime
+            | Self::UseSummoningPortal
+            | Self::FarSight { .. }
             | Self::AreaTrigger { .. }
             | Self::ZoneUpdate { .. }
             | Self::SetFactionAtWar { .. }
@@ -2699,6 +2735,8 @@ impl ClientPacket {
             | Self::ActivateTaxiExpress { target, .. }
             | Self::ReclaimCorpse { target }
             | Self::QuestPushResult { target, .. }
+            | Self::SetSelection { target }
+            | Self::SummonResponse { target }
             | Self::GroupUninviteGuid { target }
             | Self::GroupSetLeader { target }
             | Self::RequestPartyMemberStats { target }
@@ -2816,6 +2854,15 @@ impl ClientPacket {
         let guid = match self.target() {
             None => 0,
             Some(Target::Pet) => pet()?,
+            Some(Target::Spawn {
+                entry,
+                guid,
+                gameobject,
+            }) => {
+                self.validate_spawn(*entry, *guid)?;
+                let high = if *gameobject { 0xf110_u64 } else { 0xf130_u64 };
+                (high << 48) | (u64::from(*entry) << 24) | u64::from(*guid)
+            }
             Some(Target::Character) => character_guid,
             Some(Target::NamedCharacter(id)) => {
                 *characters.get(id).context("unbound Character target")?
@@ -3330,6 +3377,13 @@ impl ClientPacket {
             Self::BattlegroundPlayerPositions => (0x02e9, vec![]),
             Self::WorldportAck => (0x00dc, vec![]),
             Self::PlayedTime => (0x01cc, vec![]),
+            Self::SetSelection { .. } => (0x013d, guid.to_le_bytes().to_vec()),
+            Self::UseSummoningPortal => {
+                let portal = handle(fixtures, "summoning_portal")?;
+                (0x00b1, portal.to_le_bytes().to_vec())
+            }
+            Self::FarSight { enabled } => (0x027a, vec![u8::from(*enabled)]),
+            Self::SummonResponse { .. } => (0x02ac, guid.to_le_bytes().to_vec()),
             Self::AreaTrigger { trigger_id } => (0x00b4, trigger_id.to_le_bytes().to_vec()),
             Self::ZoneUpdate { zone_id } => (0x01f4, zone_id.to_le_bytes().to_vec()),
             Self::SetFactionAtWar {
@@ -3403,7 +3457,7 @@ impl ClientPacket {
                     Target::NamedCharacter(id) => {
                         *characters.get(id).context("unbound Character target")?
                     }
-                    Target::Fixture(_) | Target::Pet => {
+                    Target::Fixture(_) | Target::Pet | Target::Spawn { .. } => {
                         anyhow::bail!("master loot goes to a Character")
                     }
                 };

@@ -1,0 +1,71 @@
+schema_version = 3
+id = "gossip_skill_condition"
+behavior = "gossip_conditions"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Soravelle"
+race = "human"
+class = "warrior"
+level = 5
+at = { map = 1, x = 15660.0, y = 16252.1, z = 200.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "money"
+copper = 1000
+
+[[fixtures]]
+verb = "creature"
+id = "trainer"
+entry = 1355
+offset = 2.0
+
+[[fixtures]]
+verb = "creature"
+id = "henry"
+entry = 8696
+offset = -2.0
+
+[[steps]]
+id = "buy_apprentice"
+send = { opcode = "CMSG_TRAINER_BUY_SPELL", target = { fixture = "trainer" }, spell_id = 2551 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [305, 306, 299, 299, 299, 299, 299, 435]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 2550 }, count = 1 },
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 818 }, count = 1 },
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 2538 }, count = 1 },
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 2540 }, count = 1 },
+  { opcode = 299, path = ["spell"], value = { type = "unsigned", value = 8604 }, count = 1 },
+  { opcode = 435, path = ["spell"], value = { type = "unsigned", value = 2551 }, count = 1 },
+]
+
+[[steps]]
+id = "henry_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "henry" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 2113 }, count = 1 },
+]
+
+[[steps]]
+id = "henry_submenu"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "henry" }, index = 0 }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 2173 }, count = 1 },
+]
+

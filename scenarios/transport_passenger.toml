@@ -1,0 +1,42 @@
+# Ship 176244 is announced on Kalimdor at login. The second heartbeat
+# reports the same world point at sea, changing only the offset on deck.
+# The server uses the ship position and discovers the area under the rider.
+schema_version = 3
+id = "transport_passenger"
+behavior = "transport_routes"
+
+[opening]
+window_ms = 1500
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Shipwalker"
+race = "human"
+class = "mage"
+level = 60
+at = { map = 1, x = 15300.0, y = 14500.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "select"
+send = { opcode = "CMSG_SET_ACTIVE_MOVER", target = "character" }
+checkpoint = { window_ms = 1000 }
+
+[[steps]]
+id = "board"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = 15300.0, y = 14501.0, z = 500.0, orientation = 0.0, transport = { guid = 2287828610704388212, x = 6.21, y = 0.12, z = 14.05, orientation = 1.5 } } }
+[steps.checkpoint]
+window_ms = 1000
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "move_on_deck"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = 15300.0, y = 14501.0, z = 500.0, orientation = 0.0, transport = { guid = 2287828610704388212, x = 7.21, y = 0.12, z = 14.05, orientation = 1.5 } } }
+[steps.checkpoint]
+window_ms = 1500
+replies = [504]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+expect = [{ opcode = 504, path = ["experience"], value = { type = "unsigned", value = 0 }, count = 1 }]

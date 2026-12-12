@@ -1,0 +1,38 @@
+schema_version = 4
+id = "zone_weather"
+behavior = "zone_weather"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+# Champions' Hall (zone 2918) has no game_weather row. Weather::ReGenerate
+# selects fine weather without a seasonal roll when the zone has no chances.
+[[characters]]
+id = "visitor"
+fixtures = [{ verb = "character", name = "Skywatcher", race = "human", class = "warrior", level = 1, at = { map = 449, x = 16300.0, y = 13500.0, z = 500.0, orientation = 0.0 } }]
+
+# SMSG_WEATHER carries no zone. Check the preceding SMSG_INIT_WORLD_STATES
+# on the same session when the visitor enters the world again.
+[[steps]]
+id = "reenter_champions_hall"
+character = "visitor"
+action = { kind = "reconnect" }
+
+[steps.checkpoint]
+window_ms = 3000
+
+[[steps.checkpoint.characters]]
+character = "visitor"
+replies = [706, 756]
+expect = [
+  { opcode = 706, path = ["map"], value = { type = "unsigned", value = 449 }, count = 1 },
+  { opcode = 706, path = ["zone"], value = { type = "unsigned", value = 2918 }, count = 1 },
+  { opcode = 756, path = ["weather_type"], value = { type = "unsigned", value = 0 }, count = 1 },
+  { opcode = 756, path = ["grade"], value = { type = "float", value = 0.0 }, count = 1 },
+  { opcode = 756, path = ["sound"], value = { type = "unsigned", value = 0 }, count = 1 },
+  { opcode = 756, path = ["instant"], value = { type = "unsigned", value = 0 }, count = 1 },
+]

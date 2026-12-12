@@ -1,0 +1,83 @@
+schema_version = 3
+id = "gossip_world_conditions"
+behavior = "gossip_conditions"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Greeter"
+race = "human"
+class = "warrior"
+level = 10
+at = { map = 1, x = 16200.0, y = 16500.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "map_event"
+entry = 7766
+offset = 2.0
+
+[[fixtures]]
+verb = "creature"
+id = "instance_data"
+entry = 10917
+offset = -2.0
+
+[[fixtures]]
+verb = "creature"
+id = "object"
+entry = 14394
+offset = 2.5
+
+[[fixtures]]
+verb = "creature"
+id = "script"
+entry = 15378
+offset = -2.5
+
+[[steps]]
+id = "map_event_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "map_event" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 2393 }, count = 1 },
+]
+
+[[steps]]
+id = "instance_data_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "instance_data" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 3755 }, count = 1 },
+]
+
+[[steps]]
+id = "object_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "object" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 6936 }, count = 1 },
+]
+
+[[steps]]
+id = "script_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "script" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 8079 }, count = 1 },
+]
+

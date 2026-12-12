@@ -1,0 +1,67 @@
+schema_version = 3
+id = "eventai_flee_zalazane"
+behavior = "creature_script_behavior"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "combat_object_updates"
+reason = "Compare each object's updates independently of their grouping into packets."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Eventprobe"
+race = "undead"
+class = "mage"
+level = 60
+at = { map = 450, x = 16800.0, y = 14300.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "subject"
+entry = 3205
+offset = 24.0
+
+[[fixtures]]
+verb = "spell"
+spell_id = 19136
+
+[[steps]]
+id = "pull"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 19136, target = { fixture = "subject" } }
+[steps.checkpoint]
+window_ms = 1400
+replies = [305]
+broadcasts = [
+  { opcode = 794, stream = "root" },
+  { opcode = 772, stream = "root" },
+  { opcode = 311, stream = "aura" },
+  { opcode = 150, stream = "chat" },
+  { opcode = 169, stream = "objects" },
+  { opcode = 221, stream = "motion" },
+  { opcode = 304, stream = "cast_result" },
+  { opcode = 306, stream = "cast" },
+  { opcode = 316, stream = "aggro" },
+  { opcode = 323, stream = "aggro" },
+  { opcode = 592, stream = "damage" },
+  { opcode = 766, stream = "movement_speed" },
+  { opcode = 781, stream = "aggro" },
+  { opcode = 782, stream = "aggro" },
+]
+expect = [
+  { opcode = 150, path = ["kind"], value = { type = "unsigned", value = 13 }, count = 1 },
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 19136 }, count = 1 },
+]
+
+[[rules.identities]]
+name = "combat_target_guid_word"
+reason = "Compare full target GUIDs across each participant's object updates. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_16"]

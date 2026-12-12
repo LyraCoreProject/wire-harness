@@ -65,6 +65,13 @@ World Session until a `connect` step. Every checkpoint lists each Character once
 field `expect` assertions and optional `creates` assertions. A `creates` name requires a CREATE
 object update for that Character in that recipient's stream.
 
+A `CMSG_QUESTGIVER_STATUS_QUERY` can name a world database spawn directly with
+`target = { spawn = { entry = 16107, guid = 3494, gameobject = false } }`. Use the template
+entry and low GUID from the pinned database. Both are nonzero 24-bit values. Set
+`gameobject = true` for a GameObject. To check that an event removes a spawn, query the
+same GUID in both states. The absent state requires a silent checkpoint with the ordered
+name-query reply. A missing CREATE alone does not establish absence.
+
 `walk` moves the actor from its current scenario position to `to` at `speed` yards per second,
 at most 7. It sends start, heartbeat every 200 ms, and stop packets. The runner receives from all
 connected Characters between sends. Its checkpoint window must exceed the walk duration.

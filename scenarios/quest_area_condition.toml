@@ -1,0 +1,47 @@
+schema_version = 3
+id = "quest_area_condition"
+behavior = "quest_offers"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Questreader"
+race = "human"
+class = "warrior"
+level = 30
+at = { map = 1, x = 16200.0, y = 16500.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "giver"
+entry = 738
+offset = 2.0
+
+[[steps]]
+id = "status"
+send = { opcode = "CMSG_QUESTGIVER_STATUS_QUERY", target = { fixture = "giver" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [387]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 387, path = ["status"], value = { type = "unsigned", value = 5 }, count = 1 },
+]
+
+[[steps]]
+id = "hello"
+send = { opcode = "CMSG_QUESTGIVER_HELLO", target = { fixture = "giver" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 381, path = ["quests", "0", "entry"], value = { type = "unsigned", value = 215 }, count = 1 },
+]
+

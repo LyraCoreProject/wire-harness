@@ -1,0 +1,49 @@
+schema_version = 3
+id = "gossip_nearby_condition"
+behavior = "gossip_conditions"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Greeter"
+race = "human"
+class = "warrior"
+level = 60
+at = { map = 1, x = 16200.0, y = 16500.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "cyrus"
+entry = 9459
+offset = 2.0
+
+[[fixtures]]
+verb = "quest"
+entry = 4023
+state = "incomplete"
+
+[[steps]]
+id = "cyrus_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "cyrus" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 2493 }, count = 1 },
+]
+
+[[steps]]
+id = "without_guard"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "cyrus" }, index = 0 }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 2494 }, count = 1 },
+]

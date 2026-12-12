@@ -1,0 +1,67 @@
+schema_version = 3
+id = "gossip_state_conditions"
+behavior = "gossip_conditions"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Greeter"
+race = "human"
+class = "warrior"
+level = 10
+at = { map = 1, x = 16200.0, y = 16500.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "flag"
+entry = 14871
+offset = 2.0
+
+[[fixtures]]
+verb = "creature"
+id = "variable"
+entry = 15458
+offset = -2.0
+
+[[fixtures]]
+verb = "creature"
+id = "available"
+entry = 3442
+offset = 2.5
+
+[[steps]]
+id = "flag_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "flag" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 7400 }, count = 1 },
+]
+
+[[steps]]
+id = "variable_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "variable" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 7949 }, count = 1 },
+]
+
+[[steps]]
+id = "available_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "available" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 519 }, count = 1 },
+]
+
