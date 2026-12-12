@@ -1,0 +1,39 @@
+schema_version = 3
+id = "game_event_gandling_2_stop"
+behavior = "game_events"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Idleprobe"
+race = "undead"
+class = "mage"
+level = 60
+at = { map = 450, x = 16800.0, y = 14300.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "game_event"
+event = 2
+state = "stop"
+
+[[fixtures]]
+verb = "creature"
+id = "subject"
+entry = 1853
+offset = 29.5
+
+
+[[steps]]
+id = "idle"
+send = { opcode = "CMSG_PING", sequence = 1, latency_ms = 0 }
+
+[steps.checkpoint]
+window_ms = 500
+replies = [477]
+expect = [{ opcode = 477, path = ["sequence"], value = { type = "unsigned", value = 1 }, count = 1 }]
