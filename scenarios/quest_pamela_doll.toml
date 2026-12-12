@@ -1,0 +1,47 @@
+schema_version = 3
+id = "quest_pamela_doll"
+behavior = "quest_reward"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Dollprobe"
+race = "human"
+class = "warrior"
+level = 55
+at = { map = 0, x = 1452.0, y = -3594.62, z = 86.95, orientation = 0.0 }
+
+[[fixtures]]
+verb = "quest"
+entry = 5149
+state = "complete"
+
+[[fixtures]]
+verb = "item"
+id = "doll"
+entry = 12885
+count = 1
+
+[[fixtures]]
+verb = "creature"
+id = "pamela"
+entry = 10926
+offset = 2.0
+
+[[steps]]
+id = "reward"
+send = { opcode = "CMSG_QUESTGIVER_CHOOSE_REWARD", target = { fixture = "pamela" }, entry = 5149, choice = 0 }
+[steps.checkpoint]
+window_ms = 1500
+replies = [170, 464, 401]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 150, stream = "chat" }]
+expect = [
+  { opcode = 401, path = ["entry"], value = { type = "unsigned", value = 5149 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_3"], value = { type = "unsigned", value = 176247 }, count = 1 },
+]
