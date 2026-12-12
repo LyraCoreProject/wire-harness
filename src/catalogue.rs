@@ -1283,6 +1283,11 @@ pub const ENTRIES: &[Entry] = &[
         scenario: include_str!("../scenarios/wyvern_break.toml"),
         trace: include_str!("../traces/wyvern_break.json"),
     },
+    Entry {
+        id: "zone_weather",
+        scenario: include_str!("../scenarios/zone_weather.toml"),
+        trace: include_str!("../traces/zone_weather.json"),
+    },
 ];
 
 pub fn get(id: &str) -> Result<GoldenTrace> {
