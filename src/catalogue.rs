@@ -722,6 +722,16 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/loot_plugger_spazzring.json"),
     },
     Entry {
+        id: "loot_weavil_control",
+        scenario: include_str!("../scenarios/loot_weavil_control.toml"),
+        trace: include_str!("../traces/loot_weavil_control.json"),
+    },
+    Entry {
+        id: "loot_weavil_diary",
+        scenario: include_str!("../scenarios/loot_weavil_diary.toml"),
+        trace: include_str!("../traces/loot_weavil_diary.json"),
+    },
+    Entry {
         id: "lottery_requests",
         scenario: include_str!("../scenarios/lottery_requests.toml"),
         trace: include_str!("../traces/lottery_requests.json"),
