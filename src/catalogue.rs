@@ -377,6 +377,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/eventai_root_dispel.json"),
     },
     Entry {
+        id: "eventai_sethir",
+        scenario: include_str!("../scenarios/eventai_sethir.toml"),
+        trace: include_str!("../traces/eventai_sethir.json"),
+    },
+    Entry {
         id: "eventai_soul_drain",
         scenario: include_str!("../scenarios/eventai_soul_drain.toml"),
         trace: include_str!("../traces/eventai_soul_drain.json"),
@@ -1005,6 +1010,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "quest_lore_event",
         scenario: include_str!("../scenarios/quest_lore_event.toml"),
         trace: include_str!("../traces/quest_lore_event.json"),
+    },
+    Entry {
+        id: "quest_morrison",
+        scenario: include_str!("../scenarios/quest_morrison.toml"),
+        trace: include_str!("../traces/quest_morrison.json"),
     },
     Entry {
         id: "quest_offers",
