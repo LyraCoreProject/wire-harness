@@ -1,0 +1,104 @@
+schema_version = 3
+id = "spell_whirlwind"
+behavior = "spell_cast_kinds"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "fixture_object_updates"
+reason = "Compare every Character, creature and item update, preserving the order of each field."
+all_objects = true
+packets = []
+
+[[rules.identities]]
+name = "target_guid_word"
+reason = "The struck egg targets the allocated Character GUID. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_16"]
+
+[[fixtures]]
+verb = "character"
+name = "Whirlwind"
+race = "human"
+class = "rogue"
+level = 60
+at = { map = 0, x = -1155.0, y = 1652.0, z = 54.1667, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 9633
+
+[[fixtures]]
+verb = "creature"
+id = "victim"
+entry = 12276
+offset = 6.0
+
+# This dagger's minimum and maximum damage are both 1.
+[[fixtures]]
+verb = "item"
+id = "dagger"
+entry = 2184
+count = 1
+
+[[steps]]
+id = "equip_dagger"
+send = { opcode = "CMSG_SWAP_INV_ITEM", source_slot = 25, destination_slot = 15 }
+[steps.checkpoint]
+window_ms = 1600
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_440"], value = { type = "unsigned", value = 2184 }, count = 1 },
+]
+
+[[steps]]
+id = "whirlwind"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 9633 }
+[steps.checkpoint]
+window_ms = 650
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 316, stream = "target_reaction" },
+  { opcode = 592, stream = "damage_log" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 9633 }, count = 1 },
+  { opcode = 592, path = ["spell"], value = { type = "unsigned", value = 9633 }, count = 1 },
+]
+
+[[rules.identities]]
+name = "main_hand_guid_word"
+reason = "The main hand links the allocated dagger by the low word of its allocated GUID. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_516"]
+
+[[rules.identities]]
+name = "backpack_guid_word"
+reason = "The backpack slot links the starting dagger by the low word of its allocated GUID. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_536"]
+
+[[rules.identities]]
+name = "item_low_word"
+reason = "Each item repeats its allocated GUID."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "owner_low_word"
+reason = "The owner is the Character assigned for this recording."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
+
+[[rules.identities]]
+name = "container_low_word"
+reason = "Both items are contained by the Character assigned for this recording."
+opcode = 169
+path = ["objects", "0", "values", "field_8"]

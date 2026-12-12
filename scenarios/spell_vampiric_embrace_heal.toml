@@ -1,0 +1,42 @@
+# Cast the party heal directly, without damage to provide a healing amount.
+schema_version = 3
+id = "spell_vampiric_embrace_heal"
+behavior = "spell_cast_kinds"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "character_updates"
+reason = "Compare every Character field in order across object update packets."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Embraceheal"
+race = "human"
+class = "priest"
+level = 60
+at = { map = 0, x = -1155.0, y = 1652.0, z = 54.1667, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 15290
+
+[[steps]]
+id = "party_heal_without_damage"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 15290 }
+[steps.checkpoint]
+window_ms = 1200
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 15290 }, count = 1 },
+]

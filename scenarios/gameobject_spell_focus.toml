@@ -1,0 +1,66 @@
+schema_version = 3
+id = "gameobject_spell_focus"
+behavior = "gameobject_interaction"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Waterbearer"
+race = "human"
+class = "mage"
+level = 1
+at = { map = 449, x = 16000.0, y = 14300.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 4976
+
+# Filling requires focus 11. The Shadowglen Moonwell provides it for the phial.
+[[fixtures]]
+verb = "gameobject"
+id = "moonwell"
+entry = 19549
+offset = 2.0
+
+[[steps]]
+id = "fill"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 4976 }
+[steps.checkpoint]
+window_ms = 5000
+replies = [305, 304, 306, 358, 588]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 4976 }, count = 1 },
+  { opcode = 358, path = ["entry"], value = { type = "unsigned", value = 5184 }, count = 1 },
+  { opcode = 358, path = ["count"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
+
+[[rules.identities]]
+name = "phial_guid"
+reason = "The phial CREATE repeats its allocated item GUID. The low GUID word varies with allocation. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "phial_owner"
+reason = "The phial owner is the Character. The low GUID word varies with allocation. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
+
+[[rules.identities]]
+name = "phial_container"
+reason = "The backpack container is the Character. The low GUID word varies with allocation. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_8"]
+
+[[rules.identities]]
+name = "phial_slot"
+reason = "The backpack slot holds the newly allocated phial. The low GUID word varies with allocation. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_538"]

@@ -2692,7 +2692,17 @@ fn compare_traces(
                         &Field::Guid(expected_guid),
                         &Field::Guid(actual_guid),
                     );
+                    // A chair teleports its user and changes the user's stand state. The
+                    // opening still binds the chair, but the VALUES update names the sitter.
+                    let seat = matches!(step.send, Some(ClientPacket::GameobjUse { .. }))
+                        && character.is_none()
+                        && step.checkpoint.replies.starts_with(&[669, 199]);
                     for (trace, guid) in [(expected, expected_guid), (actual, actual_guid)] {
+                        let guid = if seat {
+                            trace.header.character_guid
+                        } else {
+                            guid
+                        };
                         for packet in trace.packets.iter().filter(|packet| {
                             packet.checkpoint == step.id
                                 && packet.character.as_deref() == character

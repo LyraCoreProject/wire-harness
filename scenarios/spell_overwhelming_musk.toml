@@ -1,0 +1,57 @@
+schema_version = 3
+id = "spell_overwhelming_musk"
+behavior = "spell_cast_kinds"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "fixture_object_updates"
+reason = "Compare every update field of the Character and the fixture creatures, each field in its own order. vmangos puts their updates in one packet or in two."
+all_objects = true
+packets = []
+
+[[rules.identities]]
+name = "target_guid_word"
+reason = "The struck egg's target repeats the server-assigned Character GUID word; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_16"]
+
+[[fixtures]]
+verb = "character"
+name = "Overwhelming"
+race = "human"
+class = "mage"
+level = 60
+at = { map = 0, x = -1155.0, y = 1652.0, z = 54.1667, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 8714
+
+[[fixtures]]
+verb = "creature"
+id = "victim"
+entry = 12276
+offset = 6.0
+
+[[steps]]
+id = "overwhelming_musk"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 8714 }
+[steps.checkpoint]
+window_ms = 1200
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 316, stream = "target_reaction" },
+  { opcode = 592, stream = "damage_log" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 8714 }, count = 1 },
+  { opcode = 592, path = ["spell"], value = { type = "unsigned", value = 8714 }, count = 1 },
+  { opcode = 592, path = ["damage"], value = { type = "unsigned", value = 25 }, count = 1 },
+]

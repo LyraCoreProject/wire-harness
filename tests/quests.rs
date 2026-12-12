@@ -51,6 +51,27 @@ fn quest_details_decode_rewards_and_require_complete_bodies() {
 }
 
 #[test]
+fn quest_credit_decodes_the_target_progress_and_full_guid() {
+    let mut body = Vec::new();
+    for word in [4921u32, 10668, 1, 3] {
+        body.extend(word.to_le_bytes());
+    }
+    let guid = 0xf130_0029_ac00_0001u64;
+    body.extend(guid.to_le_bytes());
+    let decoded = decode(0x0199, &body).unwrap();
+    assert_eq!(decoded.fields["entry"], Field::Unsigned(4921));
+    assert_eq!(decoded.fields["target"], Field::Unsigned(10668));
+    assert_eq!(decoded.fields["count"], Field::Unsigned(1));
+    assert_eq!(decoded.fields["required"], Field::Unsigned(3));
+    assert_eq!(decoded.fields["guid"], Field::Guid(guid));
+    for end in 0..body.len() {
+        assert!(decode(0x0199, &body[..end]).is_err());
+    }
+    body.push(0);
+    assert!(decode(0x0199, &body).is_err());
+}
+
+#[test]
 fn quest_status_and_gossip_close_have_fixed_layouts() {
     let body = [9, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0];
     let decoded = decode(0x0183, &body).unwrap();

@@ -1,0 +1,153 @@
+schema_version = 3
+id = "spell_totem_elements"
+behavior = "spell_cast_kinds"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "fixture_object_updates"
+reason = "Compare every update field of the Character and nearby objects, each field in its own order. vmangos puts their updates in one packet or in two."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Totemcaller"
+race = "orc"
+class = "shaman"
+level = 60
+at = { map = 0, x = -1155.0, y = 1652.0, z = 54.1667, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 8181
+
+[[fixtures]]
+verb = "spell"
+spell_id = 8071
+
+[[fixtures]]
+verb = "spell"
+spell_id = 8184
+
+[[fixtures]]
+verb = "spell"
+spell_id = 10595
+
+[[fixtures]]
+verb = "item"
+id = "earth"
+entry = 5175
+count = 1
+
+[[fixtures]]
+verb = "item"
+id = "fire"
+entry = 5176
+count = 1
+
+[[fixtures]]
+verb = "item"
+id = "water"
+entry = 5177
+count = 1
+
+[[fixtures]]
+verb = "item"
+id = "air"
+entry = 5178
+count = 1
+
+[[steps]]
+id = "frost_resistance"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 8181 }
+[steps.checkpoint]
+window_ms = 1900
+replies = [305, 304, 306, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 311, stream = "aura_duration" },
+  { opcode = 532, stream = "summon" },
+  { opcode = 588, stream = "spell_log" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 8181 }, count = 1 },
+]
+
+[[steps]]
+id = "stoneskin"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 8071 }
+[steps.checkpoint]
+window_ms = 1900
+replies = [305, 304, 306, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 311, stream = "aura_duration" },
+  { opcode = 532, stream = "summon" },
+  { opcode = 588, stream = "spell_log" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 8071 }, count = 1 },
+]
+
+[[steps]]
+id = "fire_resistance"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 8184 }
+[steps.checkpoint]
+window_ms = 1900
+replies = [305, 304, 306, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 311, stream = "aura_duration" },
+  { opcode = 532, stream = "summon" },
+  { opcode = 588, stream = "spell_log" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 8184 }, count = 1 },
+]
+
+[[steps]]
+id = "nature_resistance"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 10595 }
+[steps.checkpoint]
+window_ms = 1900
+replies = [305, 304, 306, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 311, stream = "aura_duration" },
+  { opcode = 532, stream = "summon" },
+  { opcode = 588, stream = "spell_log" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 10595 }, count = 1 },
+]
+
+[[rules.clocks]]
+name = "totem_create_clock"
+reason = "Totem CREATE timestamps use the server clock. Compare elapsed time between summons."
+opcode = 169
+path = ["objects", "0", "movement", "timestamp"]
+tolerance_ms = 100
+
+[[rules.identities]]
+name = "summon_guid_word_0"
+reason = "Totem CREATE carries the allocated low GUID word of the totem (field 0) or its summoner (fields 12 and 14). Require a bijection across all four summons."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "summon_guid_word_12"
+reason = "Totem CREATE carries the allocated low GUID word of the totem (field 0) or its summoner (fields 12 and 14). Require a bijection across all four summons."
+opcode = 169
+path = ["objects", "0", "values", "field_12"]
+
+[[rules.identities]]
+name = "summon_guid_word_14"
+reason = "Totem CREATE carries the allocated low GUID word of the totem (field 0) or its summoner (fields 12 and 14). Require a bijection across all four summons."
+opcode = 169
+path = ["objects", "0", "values", "field_14"]

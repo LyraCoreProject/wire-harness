@@ -1,0 +1,77 @@
+schema_version = 3
+id = "spell_paladin_aura"
+behavior = "spell_cast_kinds"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "character_updates"
+reason = "Compare every Character field in order across object update packets."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Auraspell"
+race = "human"
+class = "paladin"
+level = 60
+at = { map = 0, x = -1155.0, y = 1652.0, z = 54.1667, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 19746
+
+[[fixtures]]
+verb = "spell"
+spell_id = 20162
+
+[[fixtures]]
+verb = "spell"
+spell_id = 19742
+
+[[steps]]
+id = "concentration_aura"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 19746 }
+[steps.checkpoint]
+window_ms = 1800
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 19746 }, count = 1 },
+]
+
+[[steps]]
+id = "seal_of_the_crusader"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 20162 }
+[steps.checkpoint]
+window_ms = 1800
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 311, stream = "aura_duration" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 20162 }, count = 1 },
+]
+
+[[steps]]
+id = "blessing_of_wisdom"
+send = { opcode = "CMSG_CAST_SPELL", target = "character", spell_id = 19742 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 311, stream = "aura_duration" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 19742 }, count = 1 },
+]
