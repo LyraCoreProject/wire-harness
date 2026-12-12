@@ -300,3 +300,19 @@ fn roll_replies_keep_vote_markers_apart_from_die_rolls() {
     candidates.push(0);
     assert!(decode(0x02a4, &candidates).is_err());
 }
+
+#[test]
+fn party_kill_log_identifies_killer_and_victim_with_full_guids() {
+    let killer = 0x1234_0000_0000_0001u64;
+    let victim = 0xf130_000e_5304_a26bu64;
+    let mut body = killer.to_le_bytes().to_vec();
+    body.extend(victim.to_le_bytes());
+    let packet = decode(501, &body).unwrap();
+    assert_eq!(packet.fields["killer"], Field::Guid(killer));
+    assert_eq!(packet.fields["victim"], Field::Guid(victim));
+    for end in 0..body.len() {
+        assert!(decode(501, &body[..end]).is_err());
+    }
+    body.push(0);
+    assert!(decode(501, &body).is_err());
+}
