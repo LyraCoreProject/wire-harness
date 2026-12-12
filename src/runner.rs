@@ -559,6 +559,12 @@ fn reply_handles(
             else {
                 continue;
             };
+            if observation.character.as_deref() == Some(actor)
+                && matches!(object.get("kind"), Some(Field::Unsigned(2 | 3)))
+                && subject >> 24 == ((0xf110_u64 << 24) | 36727)
+            {
+                handles.insert("summoning_portal".into(), *subject);
+            }
             if values.get("field_3") == Some(&Field::Unsigned(5863)) {
                 handles.insert(CHARTER_HANDLE.into(), *subject);
             }
@@ -878,4 +884,29 @@ fn record_multi_frame(
     }
     observations.push(observation);
     Ok(())
+}
+
+#[cfg(test)]
+mod ritual_tests {
+    use super::*;
+
+    #[test]
+    fn only_the_helper_who_saw_the_portal_can_use_it() {
+        let portal = (0xf110_u64 << 48) | (36727 << 24) | 9;
+        let mut create = Observation::opening(0x00a9, &[]);
+        create.character = Some("left".into());
+        create.packet.fields.insert(
+            "objects".into(),
+            Field::List(vec![Field::Object(BTreeMap::from([
+                ("kind".into(), Field::Unsigned(2)),
+                ("guid".into(), Field::Guid(portal)),
+                ("values".into(), Field::Object(BTreeMap::new())),
+            ]))]),
+        );
+        let mut handles = BTreeMap::new();
+        reply_handles(std::slice::from_ref(&create), "right", 1, &mut handles);
+        assert!(!handles.contains_key("summoning_portal"));
+        reply_handles(&[create], "left", 2, &mut handles);
+        assert_eq!(handles["summoning_portal"], portal);
+    }
 }

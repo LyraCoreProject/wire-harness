@@ -927,6 +927,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/reflect_magic.json"),
     },
     Entry {
+        id: "remote_camera",
+        scenario: include_str!("../scenarios/remote_camera.toml"),
+        trace: include_str!("../traces/remote_camera.json"),
+    },
+    Entry {
         id: "repeated_tidal_stun",
         scenario: include_str!("../scenarios/repeated_tidal_stun.toml"),
         trace: include_str!("../traces/repeated_tidal_stun.json"),
@@ -1162,6 +1167,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/stun_effect_immunity.json"),
     },
     Entry {
+        id: "summon_ritual_accept",
+        scenario: include_str!("../scenarios/summon_ritual_accept.toml"),
+        trace: include_str!("../traces/summon_ritual_accept.json"),
+    },
+    Entry {
         id: "talent_learning",
         scenario: include_str!("../scenarios/talent_learning.toml"),
         trace: include_str!("../traces/talent_learning.json"),
@@ -1217,9 +1227,19 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/trainer_purchases.json"),
     },
     Entry {
+        id: "transport_boarding",
+        scenario: include_str!("../scenarios/transport_boarding.toml"),
+        trace: include_str!("../traces/transport_boarding.json"),
+    },
+    Entry {
         id: "transport_movement",
         scenario: include_str!("../scenarios/transport_movement.toml"),
         trace: include_str!("../traces/transport_movement.json"),
+    },
+    Entry {
+        id: "transport_passenger",
+        scenario: include_str!("../scenarios/transport_passenger.toml"),
+        trace: include_str!("../traces/transport_passenger.json"),
     },
     Entry {
         id: "two_character_visibility",

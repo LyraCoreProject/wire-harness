@@ -1547,7 +1547,7 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                         ("targets", Field::List(targets))
                     }
                     24 => ("items", body.records(count, &["entry"])?),
-                    28 | 38 | 56 | 63 | 79 | 87..=90 | 102 | 104 | 108 => {
+                    28 | 38 | 50 | 56 | 63 | 79 | 87..=90 | 102 | 104 | 108 => {
                         ensure!(count <= 16, "too many spell execute targets");
                         let targets = (0..count)
                             .map(|_| Ok(Field::Guid(u64::from_le_bytes(body.bytes()?))))
@@ -1883,6 +1883,11 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             let instant = body.u8()?;
             ensure!(instant <= 1, "invalid weather instant-change flag");
             fields.insert("instant".into(), Field::Unsigned(instant.into()));
+        }
+        0x02ab => {
+            fields.insert("summoner".into(), body.guid()?);
+            fields.insert("zone".into(), Field::Unsigned(body.u32()?.into()));
+            fields.insert("delay".into(), Field::TimeMs(body.u32()?.into()));
         }
         0x00c7 => {
             fields.insert("guid".into(), body.packed_guid()?);
