@@ -1,0 +1,44 @@
+schema_version = 3
+id = "game_event_calendar_envoys"
+behavior = "game_events"
+
+[opening]
+window_ms = 750
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Envoywatch"
+race = "human"
+class = "warrior"
+level = 10
+at = { map = 0, x = -8411.89, y = 575.031, z = 92.3179, orientation = 0.0 }
+
+# These three emissaries occupy the same spot in Stormwind on different weekends.
+[[steps]]
+id = "before"
+send = { opcode = "CMSG_QUERY_TIME" }
+checkpoint = { window_ms = 200, replies = [463] }
+
+[[steps]]
+id = "warsong"
+send = { opcode = "CMSG_QUESTGIVER_STATUS_QUERY", target = { spawn = { entry = 15102, guid = 18765, gameobject = false } } }
+checkpoint = { window_ms = 200, silent = true, replies = [81] }
+
+[[steps]]
+id = "alterac"
+send = { opcode = "CMSG_QUESTGIVER_STATUS_QUERY", target = { spawn = { entry = 15103, guid = 17125, gameobject = false } } }
+checkpoint = { window_ms = 200, replies = [387] }
+
+[[steps]]
+id = "arathi"
+send = { opcode = "CMSG_QUESTGIVER_STATUS_QUERY", target = { spawn = { entry = 14991, guid = 28629, gameobject = false } } }
+checkpoint = { window_ms = 200, silent = true, replies = [81] }
+
+[[steps]]
+id = "after"
+send = { opcode = "CMSG_QUERY_TIME" }
+checkpoint = { window_ms = 200, replies = [463] }
