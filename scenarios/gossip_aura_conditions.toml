@@ -1,0 +1,53 @@
+schema_version = 3
+id = "gossip_aura_conditions"
+behavior = "gossip_conditions"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Storytime"
+race = "orc"
+class = "warrior"
+level = 10
+at = { map = 1, x = 16200.0, y = 16500.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "john"
+entry = 9563
+offset = 2.0
+
+[[steps]]
+id = "john_greeting"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "john" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 2713 }, count = 1 },
+]
+
+# Without the aura only the Horde story is available. Refuse the next index first.
+[[steps]]
+id = "missing_aura"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "john" }, index = 1 }
+[steps.checkpoint]
+window_ms = 1000
+silent = true
+replies = [81]
+
+[[steps]]
+id = "john_submenu"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "john" }, index = 0 }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 3074 }, count = 1 },
+]

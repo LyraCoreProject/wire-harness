@@ -1397,6 +1397,17 @@ pub fn analyze(golden: &GoldenTrace) -> Result<StrictnessReport> {
             if transport_path(packet, &path) {
                 continue;
             }
+            // A mixed update loses its transport GUIDs and resets this flag before
+            // comparison. Mutate the flag on the retained update so the mutation survives
+            // normalization. Keep original object indices for every other field.
+            let mut retained;
+            let packet = if packet.opcode == 169 && path.len() == 1 && path[0] == "has_transport" {
+                retained = packet.clone();
+                strip_transports(&mut retained);
+                &retained
+            } else {
+                packet
+            };
             let label = path.join(".");
             let mut changed = packet.clone();
             remove(&mut changed.fields, &path);
