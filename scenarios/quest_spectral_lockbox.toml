@@ -1,0 +1,67 @@
+schema_version = 3
+id = "quest_spectral_lockbox"
+behavior = "quest_progress"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+
+[[fixtures]]
+verb = "character"
+name = "Lockseeker"
+race = "human"
+class = "warlock"
+level = 58
+at = { map = 450, x = -10634.0, y = -2989.0, z = 28.5, orientation = 0.0 }
+
+[[fixtures]]
+verb = "quest"
+entry = 2702
+state = "complete"
+
+[[fixtures]]
+verb = "creature"
+id = "splithoof"
+entry = 7750
+offset = 2.0
+
+[[steps]]
+id = "reward_prerequisite"
+send = { opcode = "CMSG_QUESTGIVER_CHOOSE_REWARD", target = { fixture = "splithoof" }, entry = 2702, choice = 0 }
+checkpoint = { window_ms = 800, replies = [464, 401, 392], broadcasts = [{ opcode = 169, stream = "objects" }] }
+
+[[steps]]
+id = "accept"
+send = { opcode = "CMSG_QUESTGIVER_ACCEPT_QUEST", target = { fixture = "splithoof" }, entry = 2701 }
+[steps.checkpoint]
+window_ms = 1800
+replies = [382]
+broadcasts = [
+  { opcode = 169, stream = "objects" },
+  { opcode = 170, stream = "despawn" },
+  { opcode = 305, stream = "cast" },
+  { opcode = 306, stream = "spell" },
+  { opcode = 259, stream = "script_emote" },
+  { opcode = 150, stream = "script_text" },
+]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_3"], value = { type = "unsigned", value = 141980 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_3"], value = { type = "unsigned", value = 141981 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_198"], value = { type = "unsigned", value = 2701 }, count = 1 },
+]
+
+[[rules.identities]]
+name = "lockbox_guid_word"
+reason = "Require distinct allocated low GUID words for the lockbox and its particles."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "creator_guid_word"
+reason = "Both gameobjects carry the same allocated low GUID word for Corporal Thund Splithoof."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
