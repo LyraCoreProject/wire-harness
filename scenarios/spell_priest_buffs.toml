@@ -1,0 +1,78 @@
+schema_version = 3
+id = "spell_priest_buffs"
+behavior = "spell_cast_kinds"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "fixture_object_updates"
+reason = "Compare every update field of the Character and the fixture creatures, each field in its own order. vmangos puts their updates in one packet or in two."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Priestbuff"
+race = "human"
+class = "priest"
+level = 60
+at = { map = 0, x = -1155.0, y = 1652.0, z = 54.1667, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 976
+
+[[fixtures]]
+verb = "spell"
+spell_id = 17
+
+[[fixtures]]
+verb = "spell"
+spell_id = 139
+
+[[steps]]
+id = "shadow_protection"
+send = { opcode = "CMSG_CAST_SPELL", target = "character", spell_id = 976 }
+[steps.checkpoint]
+window_ms = 2000
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 311, stream = "aura_duration" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 976 }, count = 1 },
+]
+
+[[steps]]
+id = "shield"
+send = { opcode = "CMSG_CAST_SPELL", target = "character", spell_id = 17 }
+[steps.checkpoint]
+window_ms = 2000
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 311, stream = "aura_duration" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 17 }, count = 1 },
+]
+
+[[steps]]
+id = "renew"
+send = { opcode = "CMSG_CAST_SPELL", target = "character", spell_id = 139 }
+[steps.checkpoint]
+window_ms = 2000
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 311, stream = "aura_duration" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 139 }, count = 1 },
+]
