@@ -1,0 +1,98 @@
+schema_version = 3
+id = "combo_target_switch"
+behavior = "combo_points"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "fixture_object_updates"
+reason = "Compare every Character and creature update, preserving the order of each field."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Switcher"
+race = "human"
+class = "rogue"
+level = 20
+at = { map = 0, x = -1155.0, y = 1652.0, z = 54.1667, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 15250
+
+[[fixtures]]
+verb = "creature"
+id = "first"
+entry = 13838
+offset = 3.0
+
+[[fixtures]]
+verb = "creature"
+id = "second"
+entry = 13838
+offset = 4.0
+
+[[rules.identities]]
+name = "combo_target_guid_word"
+reason = "The low word of the allocated combo target GUID must change when the rogue switches targets."
+opcode = 169
+path = ["objects", "0", "values", "field_714"]
+
+[[rules.identities]]
+name = "target_guid_word"
+reason = "The creatures target the allocated Character. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_16"]
+
+# Teaching the Setup proc directly isolates the one-point effect from weapon damage and energy costs.
+[[steps]]
+id = "first_point"
+send = { opcode = "CMSG_CAST_SPELL", target = { fixture = "first" }, spell_id = 15250 }
+[steps.checkpoint]
+window_ms = 500
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 316, stream = "target_reaction" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 15250 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_1222"], value = { type = "unsigned", value = 256 }, count = 1 },
+]
+
+[[steps]]
+id = "second_point"
+send = { opcode = "CMSG_CAST_SPELL", target = { fixture = "first" }, spell_id = 15250 }
+[steps.checkpoint]
+window_ms = 500
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 316, stream = "target_reaction" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 15250 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_1222"], value = { type = "unsigned", value = 512 }, count = 1 },
+]
+
+[[steps]]
+id = "switch_target"
+send = { opcode = "CMSG_CAST_SPELL", target = { fixture = "second" }, spell_id = 15250 }
+[steps.checkpoint]
+window_ms = 500
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 316, stream = "target_reaction" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 15250 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_1222"], value = { type = "unsigned", value = 256 }, count = 1 },
+]
