@@ -173,8 +173,12 @@ supply a replacement tolerance or random range to `compare`. General rule kinds 
   and packets without that subject remain differences. The packet remains recorded, and the rule
   must not name a declared reply or broadcast. The connection
   scenario names ambient `SMSG_MONSTER_MOVE` as independent of its ping and name queries.
-- Random fields require a name, reason, opcode, path, numeric type and inclusive range. Both values
-  must have that type and fall in the range. Random rules cannot override GUID or timestamp types.
+- Random fields require a name, reason, opcode, path and typed range. For numeric ranges both
+  values must have the declared type and fall within the inclusive bounds. A range of type
+  `single_unsigned_object` enumerates complete `choices` with identical keys and unsigned values.
+  Each trace must contain a list of exactly one object matching one choice in full. This keeps
+  correlated fields such as a rolled item and its display together. Random rules cannot override
+  GUID or timestamp types.
   An optional `same_as` on a rule (the linked rule) names another random rule without `same_as`
   (the named rule). Each value the linked rule covers must then equal, in both traces and for the
   same Character, some value the named rule matched. The link is neither ordered nor one-to-one:
