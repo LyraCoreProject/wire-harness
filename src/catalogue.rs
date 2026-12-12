@@ -502,6 +502,16 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/spell_learning_links.json"),
     },
     Entry {
+        id: "spell_mage_buffs",
+        scenario: include_str!("../scenarios/spell_mage_buffs.toml"),
+        trace: include_str!("../traces/spell_mage_buffs.json"),
+    },
+    Entry {
+        id: "spell_priest_buffs",
+        scenario: include_str!("../scenarios/spell_priest_buffs.toml"),
+        trace: include_str!("../traces/spell_priest_buffs.json"),
+    },
+    Entry {
         id: "stand_state",
         scenario: include_str!("../scenarios/stand_state.toml"),
         trace: include_str!("../traces/stand_state.json"),
