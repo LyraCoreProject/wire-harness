@@ -247,6 +247,21 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/eventai_aggro_talk.json"),
     },
     Entry {
+        id: "eventai_emote_taruc",
+        scenario: include_str!("../scenarios/eventai_emote_taruc.toml"),
+        trace: include_str!("../traces/eventai_emote_taruc.json"),
+    },
+    Entry {
+        id: "eventai_flee_zalazane",
+        scenario: include_str!("../scenarios/eventai_flee_zalazane.toml"),
+        trace: include_str!("../traces/eventai_flee_zalazane.json"),
+    },
+    Entry {
+        id: "eventai_hit_gelk",
+        scenario: include_str!("../scenarios/eventai_hit_gelk.toml"),
+        trace: include_str!("../traces/eventai_hit_gelk.json"),
+    },
+    Entry {
         id: "eventai_hp_rejuvenation",
         scenario: include_str!("../scenarios/eventai_hp_rejuvenation.toml"),
         trace: include_str!("../traces/eventai_hp_rejuvenation.json"),
@@ -260,6 +275,21 @@ pub const ENTRIES: &[Entry] = &[
         id: "eventai_range_corruption",
         scenario: include_str!("../scenarios/eventai_range_corruption.toml"),
         trace: include_str!("../traces/eventai_range_corruption.json"),
+    },
+    Entry {
+        id: "eventai_root_dispel",
+        scenario: include_str!("../scenarios/eventai_root_dispel.toml"),
+        trace: include_str!("../traces/eventai_root_dispel.json"),
+    },
+    Entry {
+        id: "eventai_spawn_dorius",
+        scenario: include_str!("../scenarios/eventai_spawn_dorius.toml"),
+        trace: include_str!("../traces/eventai_spawn_dorius.json"),
+    },
+    Entry {
+        id: "eventai_spawn_zumrah",
+        scenario: include_str!("../scenarios/eventai_spawn_zumrah.toml"),
+        trace: include_str!("../traces/eventai_spawn_zumrah.json"),
     },
     Entry {
         id: "eventai_timer_cat",

@@ -1,0 +1,61 @@
+schema_version = 3
+id = "eventai_hit_gelk"
+behavior = "creature_script_behavior"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "combat_object_updates"
+reason = "Compare each object's updates independently of their grouping into packets."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Eventprobe"
+race = "undead"
+class = "mage"
+level = 60
+at = { map = 450, x = 16800.0, y = 14300.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "subject"
+entry = 12239
+offset = 4.0
+
+[[fixtures]]
+verb = "spell"
+spell_id = 21960
+
+[[steps]]
+id = "pull"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 21960, target = { fixture = "subject" } }
+[steps.checkpoint]
+window_ms = 6000
+replies = [305]
+broadcasts = [
+  { opcode = 769, stream = "movement_modes" },
+  { opcode = 170, stream = "destroy" },
+  { opcode = 533, stream = "destroy" },
+  { opcode = 150, stream = "chat" },
+  { opcode = 169, stream = "objects" },
+  { opcode = 221, stream = "motion" },
+  { opcode = 304, stream = "cast_result" },
+  { opcode = 306, stream = "cast" },
+  { opcode = 316, stream = "aggro" },
+  { opcode = 323, stream = "aggro" },
+  { opcode = 592, stream = "damage" },
+  { opcode = 766, stream = "movement_speed" },
+  { opcode = 781, stream = "aggro" },
+  { opcode = 782, stream = "aggro" },
+]
+expect = [
+
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 21960 }, count = 1 },
+]
