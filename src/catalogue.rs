@@ -782,6 +782,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/pet_stables.json"),
     },
     Entry {
+        id: "plaguelands_towers",
+        scenario: include_str!("../scenarios/plaguelands_towers.toml"),
+        trace: include_str!("../traces/plaguelands_towers.json"),
+    },
+    Entry {
         id: "portal_entry",
         scenario: include_str!("../scenarios/portal_entry.toml"),
         trace: include_str!("../traces/portal_entry.json"),
@@ -935,6 +940,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "seal_swing",
         scenario: include_str!("../scenarios/seal_swing.toml"),
         trace: include_str!("../traces/seal_swing.json"),
+    },
+    Entry {
+        id: "silithyst_competition",
+        scenario: include_str!("../scenarios/silithyst_competition.toml"),
+        trace: include_str!("../traces/silithyst_competition.json"),
     },
     Entry {
         id: "skill_enchant_bracer",

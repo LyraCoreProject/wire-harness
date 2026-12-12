@@ -1869,6 +1869,7 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                 .collect::<Result<Vec<_>>>()?;
             fields.insert("states".into(), Field::List(states));
         }
+        0x02c3 => body.unsigned_fields(&mut fields, &["id", "value"])?,
         0x02f4 => {
             fields.insert("weather_type".into(), Field::Unsigned(body.u32()?.into()));
             fields.insert("grade".into(), body.float()?);
