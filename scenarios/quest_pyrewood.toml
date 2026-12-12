@@ -1,0 +1,64 @@
+schema_version = 3
+id = "quest_pyrewood"
+behavior = "quest_progress"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Ambushwalk"
+race = "undead"
+class = "warrior"
+level = 23
+at = { map = 450, x = -8750.0, y = -2187.0, z = 140.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "pyrewood"
+entry = 2058
+offset = 2.0
+
+[[steps]]
+id = "select"
+send = { opcode = "CMSG_SET_ACTIVE_MOVER", target = "character" }
+[steps.checkpoint]
+window_ms = 500
+replies = []
+broadcasts = [{ opcode = 169, stream = "objects" }]
+expect = []
+
+[[steps]]
+id = "accept"
+send = { opcode = "CMSG_QUESTGIVER_ACCEPT_QUEST", target = { fixture = "pyrewood" }, entry = 452 }
+[steps.checkpoint]
+window_ms = 2100
+replies = [382]
+broadcasts = [
+  { opcode = 169, stream = "objects" },
+  { opcode = 221, stream = "script_movement" },
+  { opcode = 259, stream = "script_emote" },
+  { opcode = 150, stream = "script_text" },
+]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_198"], value = { type = "unsigned", value = 452 }, count = 1 },
+]
+
+[[steps]]
+id = "leave"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = -8680.0, y = -2187.0, z = 140.0, orientation = 0.0 } }
+[steps.checkpoint]
+window_ms = 4500
+replies = [406]
+broadcasts = [
+  { opcode = 504, stream = "explore" },
+  { opcode = 169, stream = "objects" },
+]
+expect = [
+  { opcode = 406, path = ["entry"], value = { type = "unsigned", value = 452 }, count = 1 },
+  { opcode = 169, path = ["objects", "1", "values", "field_199"], value = { type = "unsigned", value = 33554432 }, count = 1 },
+]
