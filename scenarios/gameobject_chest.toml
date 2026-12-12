@@ -1,0 +1,41 @@
+schema_version = 3
+id = "gameobject_chest"
+behavior = "gameobject_interaction"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Gravekeeper"
+race = "human"
+class = "mage"
+level = 1
+at = { map = 449, x = 16000.0, y = 14300.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 10731
+
+# Awaken Zul'Farrak Zombie targets the Shallow Grave and despawns it.
+[[fixtures]]
+verb = "gameobject"
+id = "grave"
+entry = 128403
+offset = 2.0
+
+[[steps]]
+id = "awaken"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 10731 }
+[steps.checkpoint]
+window_ms = 1200
+replies = [305, 304, 306]
+broadcasts = [{ opcode = 169, stream = "values" }, { opcode = 170, stream = "destroy" }, { opcode = 533, stream = "despawn" }]
+expect = [
+  { opcode = 304, path = ["result"], value = { type = "unsigned", value = 0 }, count = 1 },
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 10731 }, count = 1 },
+]

@@ -1,0 +1,35 @@
+schema_version = 3
+id = "gameobject_questgiver"
+behavior = "gameobject_interaction"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Postreader"
+race = "human"
+class = "warrior"
+level = 30
+at = { map = 449, x = 16000.0, y = 14300.0, z = 500.0, orientation = 0.0 }
+
+# The wanted poster offers Lieutenant Fangore (quest 180) to an Alliance player.
+[[fixtures]]
+verb = "gameobject"
+id = "poster"
+entry = 47
+offset = 2.0
+
+[[steps]]
+id = "read"
+send = { opcode = "CMSG_GAMEOBJ_USE", target = { fixture = "poster" } }
+[steps.checkpoint]
+window_ms = 1000
+replies = [392]
+expect = [
+  { opcode = 392, path = ["entry"], value = { type = "unsigned", value = 180 }, count = 1 },
+]

@@ -1,0 +1,137 @@
+schema_version = 3
+id = "equipment_accessories"
+behavior = "bag_management"
+
+[opening]
+window_ms = 2500
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "equipment_updates"
+reason = "Compare every Character and item update, preserving the order of each field."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Gemkeeper"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 1, x = 13900.0, y = 15200.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "item"
+id = "necklace"
+entry = 9333 # Tarnished Silver Necklace
+count = 1
+
+[[fixtures]]
+verb = "item"
+id = "ring"
+entry = 7338 # Mood Ring
+count = 1
+
+[[fixtures]]
+verb = "item"
+id = "ward"
+entry = 12065 # Ward of the Elements
+count = 1
+
+[[fixtures]]
+verb = "item"
+id = "tabard"
+entry = 5976 # Guild Tabard
+count = 1
+
+# Food and the Hearthstone occupy backpack slots 23 and 24. Each swap must
+# put the fixture entry in the visible item field of the chosen equipment slot.
+
+[[steps]]
+id = "equip_necklace"
+send = { opcode = "CMSG_SWAP_INV_ITEM", source_slot = 25, destination_slot = 1 }
+[steps.checkpoint]
+window_ms = 750
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_272"], value = { type = "unsigned", value = 9333 }, count = 1 },
+]
+
+[[steps]]
+id = "equip_ring"
+send = { opcode = "CMSG_SWAP_INV_ITEM", source_slot = 26, destination_slot = 10 }
+[steps.checkpoint]
+window_ms = 750
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_380"], value = { type = "unsigned", value = 7338 }, count = 1 },
+]
+
+[[steps]]
+id = "equip_ward"
+send = { opcode = "CMSG_SWAP_INV_ITEM", source_slot = 27, destination_slot = 12 }
+[steps.checkpoint]
+window_ms = 750
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_404"], value = { type = "unsigned", value = 12065 }, count = 1 },
+]
+
+[[steps]]
+id = "equip_tabard"
+send = { opcode = "CMSG_SWAP_INV_ITEM", source_slot = 28, destination_slot = 18 }
+[steps.checkpoint]
+window_ms = 750
+replies = []
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_476"], value = { type = "unsigned", value = 5976 }, count = 1 },
+]
+
+[[rules.identities]]
+name = "item_low_word"
+reason = "The item repeats its allocated GUID word."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "owner_low_word"
+reason = "The owner is the Character assigned for this recording."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
+
+[[rules.identities]]
+name = "contained_low_word"
+reason = "These items are contained by the Character assigned for this recording."
+opcode = 169
+path = ["objects", "0", "values", "field_8"]
+
+[[rules.identities]]
+name = "equipment_slot_1"
+reason = "The equipment slot links the allocated item GUID. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_488"]
+
+[[rules.identities]]
+name = "equipment_slot_10"
+reason = "The equipment slot links the allocated item GUID. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_506"]
+
+[[rules.identities]]
+name = "equipment_slot_12"
+reason = "The equipment slot links the allocated item GUID. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_510"]
+
+[[rules.identities]]
+name = "equipment_slot_18"
+reason = "The equipment slot links the allocated item GUID. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_522"]

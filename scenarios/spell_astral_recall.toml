@@ -1,0 +1,59 @@
+schema_version = 3
+id = "spell_astral_recall"
+behavior = "spell_cast_kinds"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "shaman_updates"
+reason = "Compare the shaman's own fields in order per object, independent of update packet grouping."
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Recallshaman"
+race = "orc"
+class = "shaman"
+level = 60
+at = { map = 1, x = 16500.0, y = 14100.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 556
+
+[[fixtures]]
+verb = "creature"
+id = "innkeeper"
+entry = 6929
+offset = 2.0
+
+[[steps]]
+id = "bind"
+send = { opcode = "CMSG_BINDER_ACTIVATE", target = { fixture = "innkeeper" } }
+[steps.checkpoint]
+window_ms = 1500
+replies = [306, 341, 344, 588, 382]
+expect = [
+  { opcode = 341, path = ["map"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
+
+[[steps]]
+id = "recall"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 556 }
+[steps.checkpoint]
+window_ms = 11500
+replies = [305, 304, 306, 63, 62]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 588, stream = "execute_log" },
+  { opcode = 334, stream = "combat_clear" },
+  { opcode = 811, stream = "instance_saves" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 556 }, count = 1 },
+]

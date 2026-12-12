@@ -1,0 +1,35 @@
+schema_version = 3
+id = "gameobject_goober"
+behavior = "gameobject_interaction"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Seedwatcher"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 449, x = 16000.0, y = 14300.0, z = 500.0, orientation = 0.0 }
+
+# The Demon Seed stays active for 1000 s. Expect GO_STATE_ACTIVE.
+[[fixtures]]
+verb = "gameobject"
+id = "seed"
+entry = 3524
+offset = 2.0
+
+[[steps]]
+id = "activate"
+send = { opcode = "CMSG_GAMEOBJ_USE", target = { fixture = "seed" } }
+[steps.checkpoint]
+window_ms = 1000
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_14"], value = { type = "unsigned", value = 0 }, count = 1 },
+]

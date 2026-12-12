@@ -1,0 +1,44 @@
+schema_version = 3
+id = "spell_bloodrage"
+behavior = "spell_cast_kinds"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "fixture_object_updates"
+reason = "Compare every update field of the Character and nearby objects, each field in its own order. vmangos puts their updates in one packet or in two."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Rageguard"
+race = "human"
+class = "warrior"
+level = 60
+at = { map = 0, x = -1155.0, y = 1652.0, z = 54.1667, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 2687
+
+[[steps]]
+id = "bloodrage"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 2687 }
+[steps.checkpoint]
+window_ms = 600
+replies = [305, 304, 306, 306]
+broadcasts = [
+  { opcode = 337, stream = "energize" },
+  { opcode = 169, stream = "values" },
+  { opcode = 311, stream = "aura_duration" },
+  { opcode = 308, stream = "cooldown" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 2687 }, count = 1 },
+]

@@ -1,0 +1,60 @@
+schema_version = 3
+id = "spell_druid_buffs"
+behavior = "spell_cast_kinds"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "character_updates"
+reason = "Compare every Character field in order across object update packets."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Druidward"
+race = "nightelf"
+class = "druid"
+level = 60
+at = { map = 0, x = -1155.0, y = 1652.0, z = 54.1667, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 467
+
+[[fixtures]]
+verb = "spell"
+spell_id = 29166
+
+[[steps]]
+id = "thorns"
+send = { opcode = "CMSG_CAST_SPELL", target = "character", spell_id = 467 }
+[steps.checkpoint]
+window_ms = 1800
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 311, stream = "aura_duration" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 467 }, count = 1 },
+]
+
+[[steps]]
+id = "innervate"
+send = { opcode = "CMSG_CAST_SPELL", target = "character", spell_id = 29166 }
+[steps.checkpoint]
+window_ms = 900
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 311, stream = "aura_duration" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 29166 }, count = 1 },
+]

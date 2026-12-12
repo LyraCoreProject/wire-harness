@@ -1,0 +1,54 @@
+schema_version = 3
+id = "spell_radiation_cloud"
+behavior = "spell_cast_kinds"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "fixture_object_updates"
+reason = "Compare every Character and dynamic object update, preserving the order of each field."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Radiationclo"
+race = "human"
+class = "mage"
+level = 60
+at = { map = 0, x = -1155.0, y = 1652.0, z = 54.1667, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 10341
+
+[[steps]]
+id = "radiation_cloud"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 10341 }
+[steps.checkpoint]
+window_ms = 750
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 10341 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_9"], value = { type = "unsigned", value = 10341 }, count = 1 },
+]
+
+[[rules.identities]]
+name = "cloud_low_word"
+reason = "The cloud is assigned its own GUID. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "caster_low_word"
+reason = "The cloud names the allocated Character as its caster. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]

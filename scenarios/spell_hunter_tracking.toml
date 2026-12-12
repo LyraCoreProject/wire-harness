@@ -1,0 +1,92 @@
+schema_version = 3
+id = "spell_hunter_tracking"
+behavior = "spell_cast_kinds"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "character_updates"
+reason = "Compare every Character field in order across object update packets."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Trackspell"
+race = "dwarf"
+class = "hunter"
+level = 60
+at = { map = 0, x = -1155.0, y = 1652.0, z = 54.1667, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 1494
+
+[[fixtures]]
+verb = "spell"
+spell_id = 19885
+
+[[fixtures]]
+verb = "spell"
+spell_id = 13165
+
+[[fixtures]]
+verb = "spell"
+spell_id = 13161
+
+[[steps]]
+id = "track_beasts"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 1494 }
+[steps.checkpoint]
+window_ms = 1800
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 1494 }, count = 1 },
+]
+
+[[steps]]
+id = "track_hidden"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 19885 }
+[steps.checkpoint]
+window_ms = 1800
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 19885 }, count = 1 },
+]
+
+[[steps]]
+id = "aspect_of_the_hawk"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 13165 }
+[steps.checkpoint]
+window_ms = 1800
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 13165 }, count = 1 },
+]
+
+[[steps]]
+id = "aspect_of_the_beast"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 13161 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [305, 304, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 13161 }, count = 1 },
+]

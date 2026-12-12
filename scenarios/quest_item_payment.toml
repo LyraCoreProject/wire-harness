@@ -1,0 +1,63 @@
+# Mold Rhymes With... supplies the Imbued Skeletal Fragments (14628) on grant.
+# Krinkle Goodsteel takes those fragments and 150,000 copper at turn-in.
+schema_version = 3
+id = "quest_item_payment"
+behavior = "quest_reward"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Moldbuyer"
+race = "dwarf"
+class = "warrior"
+level = 57
+at = { map = 1, x = 15700.0, y = 16600.0, z = 200.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "money"
+copper = 150000
+
+[[fixtures]]
+verb = "quest"
+entry = 5514
+state = "complete"
+
+[[fixtures]]
+verb = "creature"
+id = "krinkle"
+entry = 5411
+offset = 2.0
+
+[[steps]]
+id = "requirements"
+send = { opcode = "CMSG_QUESTGIVER_COMPLETE_QUEST", target = { fixture = "krinkle" }, entry = 5514 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [395]
+expect = [
+  { opcode = 395, path = ["entry"], value = { type = "unsigned", value = 5514 }, count = 1 },
+  { opcode = 395, path = ["money"], value = { type = "unsigned", value = 150000 }, count = 1 },
+  { opcode = 395, path = ["items", "0", "entry"], value = { type = "unsigned", value = 14628 }, count = 1 },
+  { opcode = 395, path = ["items", "0", "count"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
+
+[[steps]]
+id = "turn_in"
+send = { opcode = "CMSG_QUESTGIVER_CHOOSE_REWARD", target = { fixture = "krinkle" }, entry = 5514, choice = 0 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [170, 464, 401, 392]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 401, path = ["entry"], value = { type = "unsigned", value = 5514 }, count = 1 },
+  { opcode = 401, path = ["xp"], value = { type = "unsigned", value = 600 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_198"], value = { type = "unsigned", value = 0 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_536"], value = { type = "unsigned", value = 0 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_1176"], value = { type = "unsigned", value = 0 }, count = 1 },
+]

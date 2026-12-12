@@ -1,0 +1,63 @@
+schema_version = 3
+id = "gossip_service_options"
+behavior = "gossip_menu"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Gossipguest"
+race = "human"
+class = "warrior"
+level = 1
+at = { map = 0, x = -8900.0, y = 1400.0, z = 500.0, orientation = 0.0 }
+
+# Teach Stormwind's flight node during setup so the flight master sends the menu on hello.
+[[fixtures]]
+verb = "known_flight_node"
+node_id = 2
+
+[[fixtures]]
+verb = "creature"
+id = "innkeeper"
+entry = 6740
+offset = 2.0
+
+[[fixtures]]
+verb = "creature"
+id = "flight_master"
+entry = 523
+offset = -2.0
+
+# Allison's menu offers "Make this inn your home." and "Let me browse your goods."
+[[steps]]
+id = "innkeeper_menu"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "innkeeper" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 820 }, count = 1 },
+  { opcode = 381, path = ["options", "0", "icon"], value = { type = "unsigned", value = 5 }, count = 1 },
+  { opcode = 381, path = ["options", "0", "text"], value = { type = "text_sha256", value = "6243735f28102ba91b311667a6004510b00c0b85a09678fc4d2b3df7f08d5e1c" }, count = 1 },
+  { opcode = 381, path = ["options", "1", "icon"], value = { type = "unsigned", value = 1 }, count = 1 },
+  { opcode = 381, path = ["options", "1", "text"], value = { type = "text_sha256", value = "3e639a0d436530c2ffb09e3afb29b4acbeb6d27fdbaedd7e08a9622980f273d8" }, count = 1 },
+]
+
+# Thor's menu offers "I need a ride."
+[[steps]]
+id = "flight_master_menu"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "flight_master" } }
+[steps.checkpoint]
+window_ms = 500
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 5009 }, count = 1 },
+  { opcode = 381, path = ["options", "0", "icon"], value = { type = "unsigned", value = 2 }, count = 1 },
+  { opcode = 381, path = ["options", "0", "text"], value = { type = "text_sha256", value = "98797742440707d71822885eda3f2b698b7882d7e349417b06f0012c2dcd7b28" }, count = 1 },
+]
