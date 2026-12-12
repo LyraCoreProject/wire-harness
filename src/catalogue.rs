@@ -322,6 +322,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/eventai_hp_rejuvenation.json"),
     },
     Entry {
+        id: "eventai_keever",
+        scenario: include_str!("../scenarios/eventai_keever.toml"),
+        trace: include_str!("../traces/eventai_keever.json"),
+    },
+    Entry {
         id: "eventai_los_dreamscythe",
         scenario: include_str!("../scenarios/eventai_los_dreamscythe.toml"),
         trace: include_str!("../traces/eventai_los_dreamscythe.json"),
@@ -335,6 +340,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "eventai_ooc_talk",
         scenario: include_str!("../scenarios/eventai_ooc_talk.toml"),
         trace: include_str!("../traces/eventai_ooc_talk.json"),
+    },
+    Entry {
+        id: "eventai_phase_lasher",
+        scenario: include_str!("../scenarios/eventai_phase_lasher.toml"),
+        trace: include_str!("../traces/eventai_phase_lasher.json"),
     },
     Entry {
         id: "eventai_player_condition",
@@ -565,6 +575,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "gossip_greeting_conditions",
         scenario: include_str!("../scenarios/gossip_greeting_conditions.toml"),
         trace: include_str!("../traces/gossip_greeting_conditions.json"),
+    },
+    Entry {
+        id: "gossip_holograms",
+        scenario: include_str!("../scenarios/gossip_holograms.toml"),
+        trace: include_str!("../traces/gossip_holograms.json"),
     },
     Entry {
         id: "gossip_menu",
@@ -975,6 +990,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "quest_offers",
         scenario: include_str!("../scenarios/quest_offers.toml"),
         trace: include_str!("../traces/quest_offers.json"),
+    },
+    Entry {
+        id: "quest_pamela_doll",
+        scenario: include_str!("../scenarios/quest_pamela_doll.toml"),
+        trace: include_str!("../traces/quest_pamela_doll.json"),
     },
     Entry {
         id: "quest_progress",

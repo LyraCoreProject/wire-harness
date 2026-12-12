@@ -1,0 +1,158 @@
+schema_version = 3
+id = "gossip_holograms"
+behavior = "gossip_menu"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Lorewatcher"
+race = "human"
+class = "warrior"
+level = 10
+at = { map = 449, x = 16200.0, y = 16500.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "creature"
+id = "keeper"
+entry = 7172
+offset = 2.0
+
+[[fixtures]]
+verb = "gameobject"
+id = "trogg"
+entry = 142488
+offset = 4.0
+
+[[fixtures]]
+verb = "gameobject"
+id = "dwarf"
+entry = 170353
+offset = 6.0
+
+[[steps]]
+id = "hello"
+send = { opcode = "CMSG_GOSSIP_HELLO", target = { fixture = "keeper" } }
+[steps.checkpoint]
+window_ms = 350
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 1079 }, count = 1 },
+]
+
+[[steps]]
+id = "page_2"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "keeper" }, index = 0 }
+[steps.checkpoint]
+window_ms = 350
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 1080 }, count = 1 },
+]
+
+[[steps]]
+id = "page_3"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "keeper" }, index = 0 }
+[steps.checkpoint]
+window_ms = 350
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 1081 }, count = 1 },
+]
+
+[[steps]]
+id = "page_4"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "keeper" }, index = 0 }
+[steps.checkpoint]
+window_ms = 350
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 1082 }, count = 1 },
+]
+
+[[steps]]
+id = "page_5"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "keeper" }, index = 0 }
+[steps.checkpoint]
+window_ms = 350
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 1083 }, count = 1 },
+]
+
+[[steps]]
+id = "page_6"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "keeper" }, index = 0 }
+[steps.checkpoint]
+window_ms = 350
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 1084 }, count = 1 },
+]
+
+[[steps]]
+id = "page_7"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "keeper" }, index = 0 }
+[steps.checkpoint]
+window_ms = 350
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 1085 }, count = 1 },
+]
+
+[[steps]]
+id = "page_8"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "keeper" }, index = 0 }
+[steps.checkpoint]
+window_ms = 350
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 1086 }, count = 1 },
+]
+
+[[steps]]
+id = "page_9"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "keeper" }, index = 0 }
+[steps.checkpoint]
+window_ms = 350
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 1087 }, count = 1 },
+]
+
+[[steps]]
+id = "trogg"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "keeper" }, index = 0 }
+[steps.checkpoint]
+window_ms = 700
+replies = [381]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 533, stream = "reset" }]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 1088 }, count = 1 },
+]
+
+[[steps]]
+id = "page_11"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "keeper" }, index = 0 }
+[steps.checkpoint]
+window_ms = 350
+replies = [381]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 1089 }, count = 1 },
+]
+
+[[steps]]
+id = "dwarf"
+send = { opcode = "CMSG_GOSSIP_SELECT_OPTION", target = { fixture = "keeper" }, index = 0 }
+[steps.checkpoint]
+window_ms = 700
+replies = [381]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 533, stream = "reset" }]
+expect = [
+  { opcode = 381, path = ["text_id"], value = { type = "unsigned", value = 1090 }, count = 1 },
+]
