@@ -1,0 +1,70 @@
+# Cross from Un'Goro into Silithus at y = -533.33 and return.
+# OutdoorPvPSI initializes Alliance and Horde totals and the collection cap.
+# Leaving clears all three. No Silithyst is picked up or delivered here.
+# At altitude the terrain still determines the zone. Player::SendInitWorldStates
+# appends the zone fields after 109 default pairs. Compare the complete state lists.
+schema_version = 3
+id = "silithyst_competition"
+behavior = "silithyst_competition"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Dustwatch"
+race = "human"
+class = "warrior"
+level = 60
+at = { map = 1, x = -8350.0, y = -535.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "take_control"
+send = { opcode = "CMSG_SET_ACTIVE_MOVER", target = "character" }
+checkpoint = { window_ms = 1000 }
+
+[[steps]]
+id = "enter"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = -8350.0, y = -531.0, z = 500.0, orientation = 0.0 } }
+[steps.checkpoint]
+window_ms = 2200
+broadcasts = [
+  { opcode = 706, stream = "zone" },
+  { opcode = 707, stream = "zone" },
+  { opcode = 756, stream = "zone" },
+  { opcode = 169, stream = "values" },
+  { opcode = 504, stream = "explore" },
+]
+expect = [
+  { opcode = 706, path = ["zone"], value = { type = "unsigned", value = 1377 }, count = 1 },
+  { opcode = 706, path = ["states", "109", "id"], value = { type = "unsigned", value = 2313 }, count = 1 },
+  { opcode = 706, path = ["states", "109", "value"], value = { type = "signed", value = 0 }, count = 1 },
+  { opcode = 706, path = ["states", "110", "id"], value = { type = "unsigned", value = 2314 }, count = 1 },
+  { opcode = 706, path = ["states", "110", "value"], value = { type = "signed", value = 0 }, count = 1 },
+  { opcode = 706, path = ["states", "111", "id"], value = { type = "unsigned", value = 2317 }, count = 1 },
+  { opcode = 706, path = ["states", "111", "value"], value = { type = "signed", value = 200 }, count = 1 },
+]
+
+[[steps]]
+id = "leave"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = -8350.0, y = -535.0, z = 500.0, orientation = 0.0 } }
+[steps.checkpoint]
+window_ms = 2200
+broadcasts = [
+  { opcode = 706, stream = "zone" },
+  { opcode = 707, stream = "zone" },
+  { opcode = 756, stream = "zone" },
+  { opcode = 169, stream = "values" },
+  { opcode = 504, stream = "explore" },
+]
+expect = [
+  { opcode = 706, path = ["zone"], value = { type = "unsigned", value = 490 }, count = 1 },
+  { opcode = 707, path = ["id"], value = { type = "unsigned", value = 2313 }, count = 1 },
+  { opcode = 707, path = ["id"], value = { type = "unsigned", value = 2314 }, count = 1 },
+  { opcode = 707, path = ["id"], value = { type = "unsigned", value = 2317 }, count = 1 },
+  { opcode = 707, path = ["value"], value = { type = "unsigned", value = 0 }, count = 3 },
+]
