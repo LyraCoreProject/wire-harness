@@ -1906,7 +1906,7 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
         0x018f => {
             fields.insert("reason".into(), Field::Unsigned(body.u32()?.into()));
         }
-        0x0198 => {
+        0x0196 | 0x0198 => {
             fields.insert("entry".into(), Field::Unsigned(body.u32()?.into()));
         }
         0x0199 => {

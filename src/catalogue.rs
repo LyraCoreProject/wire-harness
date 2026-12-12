@@ -357,6 +357,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/eventai_nearby_object.json"),
     },
     Entry {
+        id: "eventai_nullifier",
+        scenario: include_str!("../scenarios/eventai_nullifier.toml"),
+        trace: include_str!("../traces/eventai_nullifier.json"),
+    },
+    Entry {
         id: "eventai_ooc_talk",
         scenario: include_str!("../scenarios/eventai_ooc_talk.toml"),
         trace: include_str!("../traces/eventai_ooc_talk.json"),
@@ -382,9 +387,19 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/eventai_reflection.json"),
     },
     Entry {
+        id: "eventai_rend_winter_veil",
+        scenario: include_str!("../scenarios/eventai_rend_winter_veil.toml"),
+        trace: include_str!("../traces/eventai_rend_winter_veil.json"),
+    },
+    Entry {
         id: "eventai_root_dispel",
         scenario: include_str!("../scenarios/eventai_root_dispel.toml"),
         trace: include_str!("../traces/eventai_root_dispel.json"),
+    },
+    Entry {
+        id: "eventai_sethir",
+        scenario: include_str!("../scenarios/eventai_sethir.toml"),
+        trace: include_str!("../traces/eventai_sethir.json"),
     },
     Entry {
         id: "eventai_soul_drain",
@@ -597,6 +612,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/gossip_conditions.json"),
     },
     Entry {
+        id: "gossip_dwarf_reset",
+        scenario: include_str!("../scenarios/gossip_dwarf_reset.toml"),
+        trace: include_str!("../traces/gossip_dwarf_reset.json"),
+    },
+    Entry {
         id: "gossip_event_conditions",
         scenario: include_str!("../scenarios/gossip_event_conditions.toml"),
         trace: include_str!("../traces/gossip_event_conditions.json"),
@@ -610,6 +630,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "gossip_holograms",
         scenario: include_str!("../scenarios/gossip_holograms.toml"),
         trace: include_str!("../traces/gossip_holograms.json"),
+    },
+    Entry {
+        id: "gossip_mathredis",
+        scenario: include_str!("../scenarios/gossip_mathredis.toml"),
+        trace: include_str!("../traces/gossip_mathredis.json"),
     },
     Entry {
         id: "gossip_menu",
@@ -1012,6 +1037,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/quest_keeshan.json"),
     },
     Entry {
+        id: "quest_keeshan_respawn",
+        scenario: include_str!("../scenarios/quest_keeshan_respawn.toml"),
+        trace: include_str!("../traces/quest_keeshan_respawn.json"),
+    },
+    Entry {
         id: "quest_log",
         scenario: include_str!("../scenarios/quest_log.toml"),
         trace: include_str!("../traces/quest_log.json"),
@@ -1020,6 +1050,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "quest_lore_event",
         scenario: include_str!("../scenarios/quest_lore_event.toml"),
         trace: include_str!("../traces/quest_lore_event.json"),
+    },
+    Entry {
+        id: "quest_morrison",
+        scenario: include_str!("../scenarios/quest_morrison.toml"),
+        trace: include_str!("../traces/quest_morrison.json"),
     },
     Entry {
         id: "quest_offers",
@@ -1035,6 +1070,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "quest_progress",
         scenario: include_str!("../scenarios/quest_progress.toml"),
         trace: include_str!("../traces/quest_progress.json"),
+    },
+    Entry {
+        id: "quest_pyrewood",
+        scenario: include_str!("../scenarios/quest_pyrewood.toml"),
+        trace: include_str!("../traces/quest_pyrewood.json"),
     },
     Entry {
         id: "quest_reward",
@@ -1055,6 +1095,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "quest_spectral_lockbox",
         scenario: include_str!("../scenarios/quest_spectral_lockbox.toml"),
         trace: include_str!("../traces/quest_spectral_lockbox.json"),
+    },
+    Entry {
+        id: "quest_tammra_reload",
+        scenario: include_str!("../scenarios/quest_tammra_reload.toml"),
+        trace: include_str!("../traces/quest_tammra_reload.json"),
     },
     Entry {
         id: "quest_tammra_sapling",

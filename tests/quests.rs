@@ -135,3 +135,16 @@ fn spawn_status_preserves_both_guid_parts_and_rejects_other_requests() {
             .is_err());
     }
 }
+
+#[test]
+fn quest_failed_and_complete_require_exactly_one_entry() {
+    let body = [0xc4, 0x01, 0, 0, 0];
+    for opcode in [0x0196, 0x0198] {
+        let decoded = decode(opcode, &body[..4]).unwrap();
+        assert_eq!(decoded.fields["entry"], Field::Unsigned(452));
+        for end in 0..4 {
+            assert!(decode(opcode, &body[..end]).is_err());
+        }
+        assert!(decode(opcode, &body).is_err());
+    }
+}
