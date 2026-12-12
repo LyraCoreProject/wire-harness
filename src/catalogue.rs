@@ -497,6 +497,16 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/game_event_amorous_8_stop.json"),
     },
     Entry {
+        id: "game_event_calendar_envoys",
+        scenario: include_str!("../scenarios/game_event_calendar_envoys.toml"),
+        trace: include_str!("../traces/game_event_calendar_envoys.json"),
+    },
+    Entry {
+        id: "game_event_darkmoon_elwynn",
+        scenario: include_str!("../scenarios/game_event_darkmoon_elwynn.toml"),
+        trace: include_str!("../traces/game_event_darkmoon_elwynn.json"),
+    },
+    Entry {
         id: "game_event_gandling_2_start",
         scenario: include_str!("../scenarios/game_event_gandling_2_start.toml"),
         trace: include_str!("../traces/game_event_gandling_2_start.json"),
