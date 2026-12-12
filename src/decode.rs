@@ -1944,6 +1944,10 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             );
             fields.insert("reaction".into(), Field::Unsigned(body.u32()?.into()));
         }
+        0x01f5 => {
+            fields.insert("killer".into(), body.guid()?);
+            fields.insert("victim".into(), body.guid()?);
+        }
         0x0143 => {
             fields.insert(
                 "attacker".into(),
