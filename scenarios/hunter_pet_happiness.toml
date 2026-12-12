@@ -1,0 +1,36 @@
+# The idle pet starts with 166500 happiness. At loyalty level 1 each 7.5 s tick
+# costs (140 >> 1) * 125 = 8750. UNIT_FIELD_POWER5 is field 27.
+schema_version = 3
+id = "hunter_pet_happiness"
+behavior = "pet_progression"
+
+[opening]
+window_ms = 5000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Petkeeper"
+race = "dwarf"
+class = "hunter"
+level = 60
+at = { map = 1, x = 15700.0, y = 14400.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "pet"
+entry = 299
+
+[[steps]]
+id = "idle_decay"
+send = { opcode = "CMSG_PING", sequence = 1, latency_ms = 0 }
+[steps.checkpoint]
+window_ms = 13000
+replies = [477]
+broadcasts = [{ opcode = 169, stream = "happiness" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_27"], value = { type = "unsigned", value = 157750 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_27"], value = { type = "unsigned", value = 149000 }, count = 1 },
+]
