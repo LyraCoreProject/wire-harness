@@ -347,6 +347,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/eventai_nearby_object.json"),
     },
     Entry {
+        id: "eventai_nullifier",
+        scenario: include_str!("../scenarios/eventai_nullifier.toml"),
+        trace: include_str!("../traces/eventai_nullifier.json"),
+    },
+    Entry {
         id: "eventai_ooc_talk",
         scenario: include_str!("../scenarios/eventai_ooc_talk.toml"),
         trace: include_str!("../traces/eventai_ooc_talk.json"),
@@ -370,6 +375,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "eventai_reflection",
         scenario: include_str!("../scenarios/eventai_reflection.toml"),
         trace: include_str!("../traces/eventai_reflection.json"),
+    },
+    Entry {
+        id: "eventai_rend_winter_veil",
+        scenario: include_str!("../scenarios/eventai_rend_winter_veil.toml"),
+        trace: include_str!("../traces/eventai_rend_winter_veil.json"),
     },
     Entry {
         id: "eventai_root_dispel",
@@ -595,6 +605,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "gossip_holograms",
         scenario: include_str!("../scenarios/gossip_holograms.toml"),
         trace: include_str!("../traces/gossip_holograms.json"),
+    },
+    Entry {
+        id: "gossip_mathredis",
+        scenario: include_str!("../scenarios/gossip_mathredis.toml"),
+        trace: include_str!("../traces/gossip_mathredis.json"),
     },
     Entry {
         id: "gossip_menu",
@@ -997,6 +1012,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/quest_keeshan.json"),
     },
     Entry {
+        id: "quest_keeshan_respawn",
+        scenario: include_str!("../scenarios/quest_keeshan_respawn.toml"),
+        trace: include_str!("../traces/quest_keeshan_respawn.json"),
+    },
+    Entry {
         id: "quest_log",
         scenario: include_str!("../scenarios/quest_log.toml"),
         trace: include_str!("../traces/quest_log.json"),
@@ -1020,6 +1040,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "quest_progress",
         scenario: include_str!("../scenarios/quest_progress.toml"),
         trace: include_str!("../traces/quest_progress.json"),
+    },
+    Entry {
+        id: "quest_pyrewood",
+        scenario: include_str!("../scenarios/quest_pyrewood.toml"),
+        trace: include_str!("../traces/quest_pyrewood.json"),
     },
     Entry {
         id: "quest_reward",
