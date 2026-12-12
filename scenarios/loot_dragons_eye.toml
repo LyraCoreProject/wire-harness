@@ -1,0 +1,42 @@
+schema_version = 3
+id = "loot_dragons_eye"
+behavior = "world_loot"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+
+[[fixtures]]
+verb = "character"
+name = "Shardfinder"
+race = "human"
+class = "warrior"
+level = 60
+at = { map = 1, x = 16860.0, y = 14100.0, z = 500.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "item"
+id = "eye"
+entry = 10829
+count = 1
+
+[[fixtures]]
+verb = "spell"
+spell_id = 13262
+
+[[steps]]
+id = "disenchant"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 13262, item_target = "eye" }
+[steps.checkpoint]
+window_ms = 5000
+replies = [305, 304, 306, 352]
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 352, path = ["loot_type"], value = { type = "unsigned", value = 4 }, count = 1 },
+  { opcode = 352, path = ["items", "0", "entry"], value = { type = "unsigned", value = 14344 }, count = 1 },
+  { opcode = 352, path = ["items", "0", "count"], value = { type = "unsigned", value = 1 }, count = 1 },
+]

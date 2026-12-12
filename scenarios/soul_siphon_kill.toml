@@ -1,0 +1,107 @@
+schema_version = 3
+id = "soul_siphon_kill"
+behavior = "spell_cast_kinds"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "fixture_object_updates"
+reason = "Compare every update field of the Character and the fixture creatures, each field in its own order. vmangos puts their updates in one packet or in two."
+all_objects = true
+packets = []
+
+[[rules.identities]]
+name = "target_guid_word"
+reason = "The struck egg's target repeats the server-assigned Character GUID word; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_16"]
+
+[[rules.identities]]
+name = "channel_object_guid_word"
+reason = "The low word of the channelled creature's allocated GUID differs between fixtures; require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_20"]
+
+[[fixtures]]
+verb = "character"
+name = "Drainsoul"
+race = "human"
+class = "warlock"
+level = 24
+at = { map = 0, x = -1155.0, y = 1652.0, z = 54.1667, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 11675
+
+[[fixtures]]
+verb = "spell"
+spell_id = 18372
+
+[[fixtures]]
+verb = "creature"
+id = "victim"
+entry = 12276
+offset = 25.0
+
+[[steps]]
+id = "drain_soul"
+send = { opcode = "CMSG_CAST_SPELL", target = { fixture = "victim" }, spell_id = 11675 }
+[steps.checkpoint]
+window_ms = 3800
+replies = [305, 304, 306, 313]
+broadcasts = [
+  { opcode = 464, stream = "xp" },
+  { opcode = 501, stream = "xp" },
+  { opcode = 678, stream = "channel_end" },
+  { opcode = 324, stream = "combat" },
+  { opcode = 323, stream = "combat" },
+  { opcode = 221, stream = "motion" },
+  { opcode = 358, stream = "item" },
+  { opcode = 314, stream = "channel" },
+  { opcode = 588, stream = "spell_log" },
+  { opcode = 781, stream = "combat" },
+  { opcode = 782, stream = "combat" },
+
+  { opcode = 169, stream = "values" },
+  { opcode = 316, stream = "target_reaction" },
+  { opcode = 816, stream = "chain_targets" },
+  { opcode = 590, stream = "periodic_log" },
+  { opcode = 311, stream = "aura_duration" },
+]
+expect = [
+  { opcode = 590, path = ["aura"], value = { type = "unsigned", value = 3 }, count = 1 },
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 11675 }, count = 1 },
+  { opcode = 313, path = ["duration"], value = { type = "time_ms", value = 15000 }, count = 1 },
+  { opcode = 590, path = ["spell"], value = { type = "unsigned", value = 11675 }, count = 1 },
+  { opcode = 590, path = ["damage"], value = { type = "unsigned", value = 91 }, count = 1 },
+]
+
+[[rules.identities]]
+name = "shard_guid_word"
+reason = "The shard link repeats the allocated item GUID low word. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "owner_guid_word"
+reason = "The owner link repeats the allocated Character GUID low word. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
+
+[[rules.identities]]
+name = "container_guid_word"
+reason = "The container link repeats the allocated Character GUID low word. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_8"]
+
+[[rules.identities]]
+name = "backpack_guid_word"
+reason = "The backpack link repeats the allocated item GUID low word. Require a 32-bit bijection. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_538"]

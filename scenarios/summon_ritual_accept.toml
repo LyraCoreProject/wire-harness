@@ -1,0 +1,209 @@
+schema_version = 4
+id = "summon_ritual_accept"
+behavior = "summon_response"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "scenario_characters"
+reason = "Compare every object field across updates, including each participant's own fields."
+all_objects = true
+packets = []
+
+
+[[characters]]
+id = "subject"
+fixtures = [
+    { verb = "character", name = "Callsubject", race = "human", class = "warrior", level = 60, at = { map = 1, x = 16015.0, y = 12000.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "left"
+fixtures = [
+    { verb = "character", name = "Callwest", race = "human", class = "warrior", level = 60, at = { map = 1, x = 16002.0, y = 12000.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "right"
+fixtures = [
+    { verb = "character", name = "Callright", race = "human", class = "warrior", level = 60, at = { map = 1, x = 16003.0, y = 12000.0, z = 500.0, orientation = 0.0 } },
+]
+
+[[characters]]
+id = "caster"
+fixtures = [
+    { verb = "character", name = "Callcaster", race = "human", class = "warlock", level = 60, at = { map = 1, x = 16000.0, y = 12000.0, z = 500.0, orientation = 0.0 } },
+    { verb = "spell", spell_id = 698 },
+    { verb = "item", id = "shard", entry = 6265, count = 1 },
+    { verb = "party", members = ["subject", "left", "right"] },
+]
+
+[[steps]]
+id = "select"
+character = "caster"
+send = { opcode = "CMSG_SET_SELECTION", target = { named_character = "subject" } }
+
+[steps.checkpoint]
+window_ms = 600
+
+[[steps.checkpoint.characters]]
+character = "subject"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }]
+
+[[steps.checkpoint.characters]]
+character = "left"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }]
+
+[[steps.checkpoint.characters]]
+character = "right"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }]
+
+[[steps.checkpoint.characters]]
+character = "caster"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }]
+expect = [{ opcode = 169, path = ["objects", "0", "kind"], value = { type = "unsigned", value = 0 }, count = 2 }]
+
+[[steps]]
+id = "ritual"
+character = "caster"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 698 }
+
+[steps.checkpoint]
+window_ms = 6500
+
+[[steps.checkpoint.characters]]
+character = "subject"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }, { opcode = 305, stream = "start" }, { opcode = 304, stream = "cast" }, { opcode = 306, stream = "go" }, { opcode = 311, stream = "aura" }, { opcode = 313, stream = "channel" }, { opcode = 314, stream = "end" }, { opcode = 588, stream = "execute" }, { opcode = 816, stream = "targets" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "left"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }, { opcode = 305, stream = "start" }, { opcode = 304, stream = "cast" }, { opcode = 306, stream = "go" }, { opcode = 311, stream = "aura" }, { opcode = 313, stream = "channel" }, { opcode = 314, stream = "end" }, { opcode = 588, stream = "execute" }, { opcode = 816, stream = "targets" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "right"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }, { opcode = 305, stream = "start" }, { opcode = 304, stream = "cast" }, { opcode = 306, stream = "go" }, { opcode = 311, stream = "aura" }, { opcode = 313, stream = "channel" }, { opcode = 314, stream = "end" }, { opcode = 588, stream = "execute" }, { opcode = 816, stream = "targets" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "caster"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }, { opcode = 305, stream = "start" }, { opcode = 304, stream = "cast" }, { opcode = 306, stream = "go" }, { opcode = 311, stream = "aura" }, { opcode = 313, stream = "channel" }, { opcode = 314, stream = "end" }, { opcode = 588, stream = "execute" }, { opcode = 816, stream = "targets" }, { opcode = 170, stream = "destroy" }]
+expect = [{ opcode = 306, path = ["spell"], value = { type = "unsigned", value = 698 }, count = 1 }]
+
+[[steps]]
+id = "join_left"
+character = "left"
+send = { opcode = "CMSG_GAMEOBJ_USE_SUMMONING_PORTAL" }
+
+[steps.checkpoint]
+window_ms = 1200
+
+[[steps.checkpoint.characters]]
+character = "subject"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }, { opcode = 305, stream = "start" }, { opcode = 304, stream = "cast" }, { opcode = 306, stream = "go" }, { opcode = 311, stream = "aura" }, { opcode = 313, stream = "channel" }, { opcode = 314, stream = "end" }, { opcode = 588, stream = "execute" }, { opcode = 816, stream = "targets" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "left"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }, { opcode = 305, stream = "start" }, { opcode = 304, stream = "cast" }, { opcode = 306, stream = "go" }, { opcode = 311, stream = "aura" }, { opcode = 313, stream = "channel" }, { opcode = 314, stream = "end" }, { opcode = 588, stream = "execute" }, { opcode = 816, stream = "targets" }, { opcode = 170, stream = "destroy" }]
+expect = [{ opcode = 313, path = ["spell"], value = { type = "unsigned", value = 698 }, count = 1 }]
+
+[[steps.checkpoint.characters]]
+character = "right"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }, { opcode = 305, stream = "start" }, { opcode = 304, stream = "cast" }, { opcode = 306, stream = "go" }, { opcode = 311, stream = "aura" }, { opcode = 313, stream = "channel" }, { opcode = 314, stream = "end" }, { opcode = 588, stream = "execute" }, { opcode = 816, stream = "targets" }, { opcode = 170, stream = "destroy" }]
+
+[[steps.checkpoint.characters]]
+character = "caster"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }, { opcode = 305, stream = "start" }, { opcode = 304, stream = "cast" }, { opcode = 306, stream = "go" }, { opcode = 311, stream = "aura" }, { opcode = 313, stream = "channel" }, { opcode = 314, stream = "end" }, { opcode = 588, stream = "execute" }, { opcode = 816, stream = "targets" }, { opcode = 170, stream = "destroy" }]
+
+[[steps]]
+id = "join_right"
+character = "right"
+send = { opcode = "CMSG_GAMEOBJ_USE_SUMMONING_PORTAL" }
+
+[steps.checkpoint]
+window_ms = 6500
+
+[[steps.checkpoint.characters]]
+character = "subject"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }, { opcode = 305, stream = "start" }, { opcode = 304, stream = "cast" }, { opcode = 306, stream = "go" }, { opcode = 311, stream = "aura" }, { opcode = 313, stream = "channel" }, { opcode = 314, stream = "end" }, { opcode = 588, stream = "execute" }, { opcode = 816, stream = "targets" }, { opcode = 170, stream = "destroy" }, { opcode = 533, stream = "despawn" }, { opcode = 678, stream = "interrupt" }, { opcode = 683, stream = "summon" }]
+expect = [{ opcode = 683, path = ["delay"], value = { type = "time_ms", value = 120000 }, count = 1 }]
+
+[[steps.checkpoint.characters]]
+character = "left"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }, { opcode = 305, stream = "start" }, { opcode = 304, stream = "cast" }, { opcode = 306, stream = "go" }, { opcode = 311, stream = "aura" }, { opcode = 313, stream = "channel" }, { opcode = 314, stream = "end" }, { opcode = 588, stream = "execute" }, { opcode = 816, stream = "targets" }, { opcode = 170, stream = "destroy" }, { opcode = 533, stream = "despawn" }, { opcode = 678, stream = "interrupt" }]
+
+[[steps.checkpoint.characters]]
+character = "right"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }, { opcode = 305, stream = "start" }, { opcode = 304, stream = "cast" }, { opcode = 306, stream = "go" }, { opcode = 311, stream = "aura" }, { opcode = 313, stream = "channel" }, { opcode = 314, stream = "end" }, { opcode = 588, stream = "execute" }, { opcode = 816, stream = "targets" }, { opcode = 170, stream = "destroy" }, { opcode = 533, stream = "despawn" }, { opcode = 678, stream = "interrupt" }]
+expect = [{ opcode = 313, path = ["spell"], value = { type = "unsigned", value = 698 }, count = 1 }]
+
+[[steps.checkpoint.characters]]
+character = "caster"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }, { opcode = 305, stream = "start" }, { opcode = 304, stream = "cast" }, { opcode = 306, stream = "go" }, { opcode = 311, stream = "aura" }, { opcode = 313, stream = "channel" }, { opcode = 314, stream = "end" }, { opcode = 588, stream = "execute" }, { opcode = 816, stream = "targets" }, { opcode = 170, stream = "destroy" }, { opcode = 533, stream = "despawn" }, { opcode = 678, stream = "interrupt" }]
+
+[[steps]]
+id = "accept"
+character = "subject"
+send = { opcode = "CMSG_SUMMON_RESPONSE", target = { named_character = "caster" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "subject"
+replies = [199]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }, { opcode = 334, stream = "combat_clear" }]
+expect = [{ opcode = 199, path = ["position", "y"], value = { type = "float", value = 12000.0 }, count = 1 }]
+
+[[steps.checkpoint.characters]]
+character = "left"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }, { opcode = 197, stream = "movement" }]
+
+[[steps.checkpoint.characters]]
+character = "right"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }, { opcode = 197, stream = "movement" }]
+
+[[steps.checkpoint.characters]]
+character = "caster"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 125, stream = "group" }, { opcode = 126, stream = "stats" }, { opcode = 197, stream = "movement" }]
+
+[[rules.clocks]]
+name = "summon_clock_origin"
+reason = "The server timestamps the summon teleport with its own process clock. Clock consistency is unchecked: single sample."
+opcode = 199
+path = ["timestamp"]
+tolerance_ms = 100
+
+[[rules.identities]]
+name = "guid_word_0"
+reason = "Require a bijection for the allocated GUID word in the object, target or channel link. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "guid_word_16"
+reason = "Require a bijection for the allocated GUID word in the object, target or channel link. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_16"]
+
+[[rules.identities]]
+name = "guid_word_20"
+reason = "Require a bijection for the allocated GUID word in the object, target or channel link. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_20"]
+
+[[rules.identities]]
+name = "portal_creator"
+reason = "The portal's OBJECT_FIELD_CREATED_BY holds the warlock's allocated GUID word. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
+
+[[rules.clocks]]
+name = "observer_teleport_clock"
+reason = "The teleport movement broadcast uses the server process clock. Clock consistency is unchecked: single sample."
+opcode = 197
+path = ["timestamp"]
+tolerance_ms = 100

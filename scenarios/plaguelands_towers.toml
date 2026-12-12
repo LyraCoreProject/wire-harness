@@ -1,0 +1,89 @@
+# Cross the Western/Eastern Plaguelands boundary at y = -2300 and return.
+# OutdoorPvPEP initializes two counts, the slider and four neutral towers.
+# On leaving, four capture points hide the slider before the zone clears all 33 fields.
+# This checks the neutral map display and cleanup, without capturing a tower.
+# At altitude the terrain still determines the zone. Player::SendInitWorldStates
+# appends the zone fields after 109 default pairs. Compare the complete state lists.
+schema_version = 3
+id = "plaguelands_towers"
+behavior = "plaguelands_towers"
+
+[opening]
+window_ms = 2000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Towerwatch"
+race = "human"
+class = "warrior"
+level = 60
+at = { map = 0, x = 2916.67, y = -2298.0, z = 500.0, orientation = 0.0 }
+
+[[steps]]
+id = "take_control"
+send = { opcode = "CMSG_SET_ACTIVE_MOVER", target = "character" }
+checkpoint = { window_ms = 1000 }
+
+[[steps]]
+id = "enter"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = 2916.67, y = -2302.0, z = 500.0, orientation = 0.0 } }
+[steps.checkpoint]
+window_ms = 2200
+broadcasts = [
+  { opcode = 706, stream = "zone" },
+  { opcode = 707, stream = "zone" },
+  { opcode = 756, stream = "zone" },
+  { opcode = 169, stream = "values" },
+  { opcode = 504, stream = "explore" },
+]
+expect = [
+  { opcode = 706, path = ["zone"], value = { type = "unsigned", value = 139 }, count = 1 },
+  { opcode = 706, path = ["states", "109", "id"], value = { type = "unsigned", value = 2327 }, count = 1 },
+  { opcode = 706, path = ["states", "109", "value"], value = { type = "signed", value = 0 }, count = 1 },
+  { opcode = 706, path = ["states", "110", "id"], value = { type = "unsigned", value = 2328 }, count = 1 },
+  { opcode = 706, path = ["states", "110", "value"], value = { type = "signed", value = 0 }, count = 1 },
+  { opcode = 706, path = ["states", "111", "id"], value = { type = "unsigned", value = 2426 }, count = 1 },
+  { opcode = 706, path = ["states", "111", "value"], value = { type = "signed", value = 0 }, count = 1 },
+  { opcode = 706, path = ["states", "112", "id"], value = { type = "unsigned", value = 2427 }, count = 1 },
+  { opcode = 706, path = ["states", "112", "value"], value = { type = "signed", value = 50 }, count = 1 },
+  { opcode = 706, path = ["states", "113", "id"], value = { type = "unsigned", value = 2428 }, count = 1 },
+  { opcode = 706, path = ["states", "113", "value"], value = { type = "signed", value = 100 }, count = 1 },
+  { opcode = 706, path = ["states", "120", "id"], value = { type = "unsigned", value = 2361 }, count = 1 },
+  { opcode = 706, path = ["states", "120", "value"], value = { type = "signed", value = 1 }, count = 1 },
+  { opcode = 706, path = ["states", "127", "id"], value = { type = "unsigned", value = 2353 }, count = 1 },
+  { opcode = 706, path = ["states", "127", "value"], value = { type = "signed", value = 1 }, count = 1 },
+  { opcode = 706, path = ["states", "134", "id"], value = { type = "unsigned", value = 2355 }, count = 1 },
+  { opcode = 706, path = ["states", "134", "value"], value = { type = "signed", value = 1 }, count = 1 },
+  { opcode = 706, path = ["states", "141", "id"], value = { type = "unsigned", value = 2352 }, count = 1 },
+  { opcode = 706, path = ["states", "141", "value"], value = { type = "signed", value = 1 }, count = 1 },
+]
+
+[[steps]]
+id = "leave"
+send = { opcode = "MSG_MOVE_HEARTBEAT", movement = { x = 2916.67, y = -2298.0, z = 500.0, orientation = 0.0 } }
+[steps.checkpoint]
+window_ms = 2200
+broadcasts = [
+  { opcode = 706, stream = "zone" },
+  { opcode = 707, stream = "zone" },
+  { opcode = 756, stream = "zone" },
+  { opcode = 169, stream = "values" },
+  { opcode = 504, stream = "explore" },
+]
+expect = [
+  { opcode = 706, path = ["zone"], value = { type = "unsigned", value = 28 }, count = 1 },
+  { opcode = 707, path = ["id"], value = { type = "unsigned", value = 2327 }, count = 1 },
+  { opcode = 707, path = ["id"], value = { type = "unsigned", value = 2328 }, count = 1 },
+  { opcode = 707, path = ["id"], value = { type = "unsigned", value = 2426 }, count = 5 },
+  { opcode = 707, path = ["id"], value = { type = "unsigned", value = 2427 }, count = 1 },
+  { opcode = 707, path = ["id"], value = { type = "unsigned", value = 2428 }, count = 1 },
+  { opcode = 707, path = ["id"], value = { type = "unsigned", value = 2361 }, count = 1 },
+  { opcode = 707, path = ["id"], value = { type = "unsigned", value = 2353 }, count = 1 },
+  { opcode = 707, path = ["id"], value = { type = "unsigned", value = 2355 }, count = 1 },
+  { opcode = 707, path = ["id"], value = { type = "unsigned", value = 2352 }, count = 1 },
+  { opcode = 707, path = ["value"], value = { type = "unsigned", value = 0 }, count = 37 },
+]

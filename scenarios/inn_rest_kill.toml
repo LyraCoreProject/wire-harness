@@ -1,0 +1,69 @@
+schema_version = 3
+id = "inn_rest_kill"
+behavior = "rested_experience"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "all_object_updates"
+reason = "Compare every field of every object in sequence. The server may batch the Dummy and Character updates together or separately."
+all_objects = true
+packets = []
+
+[[fixtures]]
+verb = "character"
+name = "Innguest"
+race = "human"
+class = "warlock"
+level = 55
+at = { map = 1, x = 2716.6, y = 1496.82, z = 236.828, orientation = 0.0 }
+
+[[fixtures]]
+verb = "spell"
+spell_id = 18761
+
+[[fixtures]]
+verb = "creature"
+id = "dummy"
+entry = 15151
+offset = 5.0
+
+# At level 55 the first ten seconds inside trigger 4090 yield
+# floor(10 * 180800 / 1152000) = 1 point of rested experience.
+[[steps]]
+id = "enter_inn"
+send = { opcode = "CMSG_AREATRIGGER", trigger_id = 4090 }
+[steps.checkpoint]
+window_ms = 12000
+broadcasts = [{ opcode = 169, stream = "values" }]
+expect = [
+  { opcode = 169, path = ["objects", "0", "values", "field_190"], value = { type = "unsigned", value = 32 }, count = 1 },
+  { opcode = 169, path = ["objects", "0", "values", "field_1175"], value = { type = "unsigned", value = 1 }, count = 1 },
+]
+
+# Swallow Soul kills a level 55 Outlands Test Dummy Warrior. The one rested point adds to 320 base XP.
+[[steps]]
+id = "solo_kill"
+send = { opcode = "CMSG_CAST_SPELL", target = { fixture = "dummy" }, spell_id = 18761 }
+[steps.checkpoint]
+window_ms = 1000
+replies = [305, 304, 815, 501, 464, 306]
+broadcasts = [
+  { opcode = 169, stream = "values" },
+  { opcode = 324, stream = "death" },
+  { opcode = 782, stream = "death" },
+  { opcode = 221, stream = "death" },
+]
+expect = [
+  { opcode = 306, path = ["spell"], value = { type = "unsigned", value = 18761 }, count = 1 },
+  { opcode = 815, path = ["spell"], value = { type = "unsigned", value = 18761 }, count = 1 },
+  { opcode = 464, path = ["kind"], value = { type = "unsigned", value = 0 }, count = 1 },
+  { opcode = 464, path = ["base_xp"], value = { type = "unsigned", value = 320 }, count = 1 },
+  { opcode = 464, path = ["xp"], value = { type = "unsigned", value = 321 }, count = 1 },
+  { opcode = 464, path = ["group_bonus"], value = { type = "float", value = 1.0 }, count = 1 },
+]

@@ -1412,6 +1412,38 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             }
             fields.insert("standings".into(), Field::List(standings));
         }
+        0x032f => {
+            fields.insert("victim".into(), body.guid()?);
+            fields.insert("spell".into(), body.uint32()?);
+        }
+        0x01d9 => {
+            body.unsigned_fields(&mut fields, &["timer", "remaining", "duration"])?;
+            fields.insert("scale".into(), body.i32()?);
+            fields.insert("paused".into(), body.uint8()?);
+            fields.insert("spell".into(), body.uint32()?);
+        }
+        0x01db => {
+            fields.insert("timer".into(), body.uint32()?);
+        }
+        0x01d4 => {
+            // SMSG_LEVELUP_INFO carries all five power gains, even for non-mana classes.
+            for name in [
+                "level",
+                "health",
+                "mana",
+                "rage",
+                "focus",
+                "energy",
+                "happiness",
+                "strength",
+                "agility",
+                "stamina",
+                "intellect",
+                "spirit",
+            ] {
+                fields.insert(name.into(), body.uint32()?);
+            }
+        }
         0x01d0 => {
             fields.insert(
                 "guid".into(),
@@ -1515,7 +1547,7 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                         ("targets", Field::List(targets))
                     }
                     24 => ("items", body.records(count, &["entry"])?),
-                    28 | 38 | 56 | 63 | 79 | 87..=90 | 102 | 104 | 108 => {
+                    28 | 38 | 50 | 56 | 63 | 79 | 87..=90 | 102 | 104 | 108 => {
                         ensure!(count <= 16, "too many spell execute targets");
                         let targets = (0..count)
                             .map(|_| Ok(Field::Guid(u64::from_le_bytes(body.bytes()?))))
@@ -1837,6 +1869,7 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                 .collect::<Result<Vec<_>>>()?;
             fields.insert("states".into(), Field::List(states));
         }
+        0x02c3 => body.unsigned_fields(&mut fields, &["id", "value"])?,
         0x02f4 => {
             fields.insert("weather_type".into(), Field::Unsigned(body.u32()?.into()));
             fields.insert("grade".into(), body.float()?);
@@ -1850,6 +1883,11 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
             let instant = body.u8()?;
             ensure!(instant <= 1, "invalid weather instant-change flag");
             fields.insert("instant".into(), Field::Unsigned(instant.into()));
+        }
+        0x02ab => {
+            fields.insert("summoner".into(), body.guid()?);
+            fields.insert("zone".into(), Field::Unsigned(body.u32()?.into()));
+            fields.insert("delay".into(), Field::TimeMs(body.u32()?.into()));
         }
         0x00c7 => {
             fields.insert("guid".into(), body.packed_guid()?);
@@ -1943,6 +1981,10 @@ pub fn decode(opcode: u16, body: &[u8]) -> Result<Packet> {
                 Field::Guid(u64::from_le_bytes(body.bytes()?)),
             );
             fields.insert("reaction".into(), Field::Unsigned(body.u32()?.into()));
+        }
+        0x01f5 => {
+            fields.insert("killer".into(), body.guid()?);
+            fields.insert("victim".into(), body.guid()?);
         }
         0x0143 => {
             fields.insert(

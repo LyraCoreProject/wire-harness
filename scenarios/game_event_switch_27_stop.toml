@@ -1,0 +1,34 @@
+schema_version = 3
+id = "game_event_switch_27_stop"
+behavior = "game_events"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Eventtester"
+race = "human"
+class = "warrior"
+level = 10
+at = { map = 1, x = -1030.0, y = -50.0, z = 657.49, orientation = 0.0 }
+
+[[fixtures]]
+verb = "game_event"
+event = 27
+state = "stop"
+
+[[steps]]
+id = "day_object"
+send = { opcode = "CMSG_QUESTGIVER_STATUS_QUERY", target = { spawn = { entry = 178571, guid = 20556, gameobject = true } } }
+checkpoint = { window_ms = 500, replies = [387] }
+
+[[steps]]
+id = "night_object"
+send = { opcode = "CMSG_QUESTGIVER_STATUS_QUERY", target = { spawn = { entry = 178571, guid = 20557, gameobject = true } } }
+checkpoint = { window_ms = 500, silent = true, replies = [81] }
+
