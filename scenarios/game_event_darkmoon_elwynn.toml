@@ -1,0 +1,44 @@
+schema_version = 3
+id = "game_event_darkmoon_elwynn"
+behavior = "game_events"
+
+[opening]
+window_ms = 750
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Fairewatch"
+race = "human"
+class = "warrior"
+level = 60
+at = { map = 0, x = -9542.45, y = 282.37, z = 253.0858, orientation = 0.0 }
+
+# Two installation workers flank a stationary fair vendor in the same grid.
+[[steps]]
+id = "before"
+send = { opcode = "CMSG_QUERY_TIME" }
+checkpoint = { window_ms = 125, replies = [463] }
+
+[[steps]]
+id = "setup_west"
+send = { opcode = "CMSG_QUESTGIVER_STATUS_QUERY", target = { spawn = { entry = 14849, guid = 38004, gameobject = false } } }
+checkpoint = { window_ms = 125, silent = true, replies = [81] }
+
+[[steps]]
+id = "faire"
+send = { opcode = "CMSG_QUESTGIVER_STATUS_QUERY", target = { spawn = { entry = 14822, guid = 56615, gameobject = false } } }
+checkpoint = { window_ms = 125, replies = [387] }
+
+[[steps]]
+id = "setup_east"
+send = { opcode = "CMSG_QUESTGIVER_STATUS_QUERY", target = { spawn = { entry = 14849, guid = 44187, gameobject = false } } }
+checkpoint = { window_ms = 125, silent = true, replies = [81] }
+
+[[steps]]
+id = "after"
+send = { opcode = "CMSG_QUERY_TIME" }
+checkpoint = { window_ms = 125, replies = [463] }
