@@ -582,6 +582,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/gossip_conditions.json"),
     },
     Entry {
+        id: "gossip_dwarf_reset",
+        scenario: include_str!("../scenarios/gossip_dwarf_reset.toml"),
+        trace: include_str!("../traces/gossip_dwarf_reset.json"),
+    },
+    Entry {
         id: "gossip_event_conditions",
         scenario: include_str!("../scenarios/gossip_event_conditions.toml"),
         trace: include_str!("../traces/gossip_event_conditions.json"),
@@ -1035,6 +1040,11 @@ pub const ENTRIES: &[Entry] = &[
         id: "quest_spectral_lockbox",
         scenario: include_str!("../scenarios/quest_spectral_lockbox.toml"),
         trace: include_str!("../traces/quest_spectral_lockbox.json"),
+    },
+    Entry {
+        id: "quest_tammra_reload",
+        scenario: include_str!("../scenarios/quest_tammra_reload.toml"),
+        trace: include_str!("../traces/quest_tammra_reload.json"),
     },
     Entry {
         id: "quest_tammra_sapling",

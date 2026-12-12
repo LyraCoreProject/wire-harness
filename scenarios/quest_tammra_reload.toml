@@ -1,0 +1,52 @@
+schema_version = 3
+id = "quest_tammra_reload"
+behavior = "quest_reward"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[[fixtures]]
+verb = "character"
+name = "Seedkeeper"
+race = "tauren"
+class = "warrior"
+level = 55
+at = { map = 1, x = 1077.0, y = 991.0, z = 107.0, orientation = 0.0 }
+
+[[fixtures]]
+verb = "quest"
+entry = 6301
+state = "complete"
+
+[[fixtures]]
+verb = "item"
+id = "seeds"
+entry = 16205
+count = 10
+
+[[fixtures]]
+verb = "creature"
+id = "tammra"
+entry = 11864
+offset = 2.0
+
+[[steps]]
+id = "reward"
+send = { opcode = "CMSG_QUESTGIVER_CHOOSE_REWARD", target = { fixture = "tammra" }, entry = 6301, choice = 0 }
+[steps.checkpoint]
+window_ms = 24500
+replies = [170, 464, 401, 170]
+broadcasts = [{ opcode = 533, stream = "despawn_anim" }, { opcode = 305, stream = "cast" }, { opcode = 306, stream = "spell" }, { opcode = 221, stream = "movement" }, { opcode = 292, stream = "reputation" }, { opcode = 169, stream = "objects" }, { opcode = 150, stream = "chat" }]
+expect = [
+  { opcode = 401, path = ["entry"], value = { type = "unsigned", value = 6301 }, count = 1 },
+]
+
+[[rules.identities]]
+name = "spline_identity"
+reason = "Require distinct server-assigned spline IDs for Tammra's two turns."
+opcode = 221
+path = ["spline_id"]
