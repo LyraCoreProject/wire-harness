@@ -1132,6 +1132,11 @@ pub const ENTRIES: &[Entry] = &[
         trace: include_str!("../traces/readable_pages.json"),
     },
     Entry {
+        id: "rear_offhand_swing",
+        scenario: include_str!("../scenarios/rear_offhand_swing.toml"),
+        trace: include_str!("../traces/rear_offhand_swing.json"),
+    },
+    Entry {
         id: "reflect_magic",
         scenario: include_str!("../scenarios/reflect_magic.toml"),
         trace: include_str!("../traces/reflect_magic.json"),

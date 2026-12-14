@@ -1,0 +1,190 @@
+schema_version = 4
+id = "rear_offhand_swing"
+behavior = "auto_attack"
+
+[opening]
+window_ms = 1000
+
+[rules]
+time_tolerance_ms = 100
+wall_clock_tolerance_ms = 2000
+
+[rules.character_scope]
+name = "duel_object_updates"
+reason = "The server can split or combine the duelists' updates. Compare each field in order."
+all_characters = true
+all_objects = true
+packets = []
+
+[[rules.identities]]
+name = "flag_guid_word"
+reason = "The server assigns the object GUID. Match its low word across updates. With one observation per recipient, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_0"]
+
+[[rules.identities]]
+name = "flag_creator_word"
+reason = "The flag creator and the item owner repeat the Character GUID low word. With one observation per recipient, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_6"]
+
+[[rules.identities]]
+name = "arbiter_guid_word"
+reason = "PLAYER_DUEL_ARBITER repeats the flag GUID low word. With one observation per recipient, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_188"]
+
+[[characters]]
+id = "challenger"
+fixtures = [
+  { verb = "character", name = "Rearswing", race = "human", class = "warrior", level = 1, at = { map = 1, x = 16100.0, y = 14700.0, z = 500.0, orientation = 0.0 } },
+  { verb = "spell", spell_id = 16551 },
+  { verb = "spell", spell_id = 674 },
+  { verb = "item", id = "scimitar", entry = 4560, count = 1 },
+]
+
+[[characters]]
+id = "challenged"
+fixtures = [
+  { verb = "character", name = "Rearward", race = "human", class = "priest", level = 1, at = { map = 1, x = 16103.0, y = 14700.0, z = 500.0, orientation = 0.0 } },
+  { verb = "spell", spell_id = 17540 },
+]
+
+[[steps]]
+id = "store_shield"
+character = "challenger"
+send = { opcode = "CMSG_SWAP_INV_ITEM", source_slot = 16, destination_slot = 31 }
+[steps.checkpoint]
+window_ms = 1000
+[[steps.checkpoint.characters]]
+character = "challenger"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+expect = [{ opcode = 169, path = ["objects", "0", "values", "field_452"], value = { type = "unsigned", value = 0 }, count = 1 }]
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "equip_offhand"
+character = "challenger"
+send = { opcode = "CMSG_SWAP_INV_ITEM", source_slot = 25, destination_slot = 16 }
+[steps.checkpoint]
+window_ms = 1000
+[[steps.checkpoint.characters]]
+character = "challenger"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+expect = [{ opcode = 169, path = ["objects", "0", "values", "field_452"], value = { type = "unsigned", value = 4560 }, count = 1 }]
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [{ opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "challenge"
+character = "challenger"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 7266, target = { named_character = "challenged" } }
+
+[steps.checkpoint]
+window_ms = 1500
+
+[[steps.checkpoint.characters]]
+character = "challenger"
+replies = [305, 304, 306, 359]
+broadcasts = [{ opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 304, path = ["result"], value = { type = "unsigned", value = 0 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [{ opcode = 305, stream = "duel" }, { opcode = 306, stream = "duel" }, { opcode = 359, stream = "duel" }, { opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "accept"
+character = "challenged"
+send = { opcode = "CMSG_DUEL_ACCEPTED" }
+
+[steps.checkpoint]
+window_ms = 5000
+
+[[steps.checkpoint.characters]]
+character = "challenger"
+broadcasts = [{ opcode = 695, stream = "duel" }, { opcode = 169, stream = "objects" }]
+expect = [
+  { opcode = 695, path = ["countdown_ms"], value = { type = "unsigned", value = 3000 }, count = 1 },
+]
+
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [{ opcode = 695, stream = "duel" }, { opcode = 169, stream = "objects" }]
+
+[[steps]]
+id = "stoneshield"
+character = "challenged"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 17540 }
+[steps.checkpoint]
+window_ms = 1800
+[[steps.checkpoint.characters]]
+character = "challenger"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 305, stream = "spell" }, { opcode = 306, stream = "spell" }]
+
+[[steps.checkpoint.characters]]
+character = "challenged"
+replies = [305, 304, 306]
+expect = [{ opcode = 305, path = ["spell"], value = { type = "unsigned", value = 17540 }, count = 1 }]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 311, stream = "duration" }]
+
+[[steps]]
+id = "felstriker"
+character = "challenger"
+send = { opcode = "CMSG_CAST_SPELL", spell_id = 16551 }
+[steps.checkpoint]
+window_ms = 450
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 305, stream = "spell" }, { opcode = 306, stream = "spell" }]
+
+[[steps.checkpoint.characters]]
+character = "challenger"
+replies = [305, 304, 306]
+expect = [{ opcode = 305, path = ["spell"], value = { type = "unsigned", value = 16551 }, count = 1 }]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 311, stream = "duration" }]
+
+[[steps]]
+id = "swing"
+character = "challenger"
+send = { opcode = "CMSG_ATTACKSWING", target = { named_character = "challenged" } }
+[steps.checkpoint]
+window_ms = 3400
+[[steps.checkpoint.characters]]
+character = "challenger"
+replies = [323]
+expect = [{ opcode = 330, path = ["hit_info"], value = { type = "unsigned", value = 262278 }, count = 1 }]
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 330, stream = "combat" }, { opcode = 259, stream = "emote" }]
+
+[[steps.checkpoint.characters]]
+character = "challenged"
+broadcasts = [{ opcode = 169, stream = "objects" }, { opcode = 323, stream = "combat" }, { opcode = 330, stream = "combat" }, { opcode = 259, stream = "emote" }]
+
+[[rules.identities]]
+name = "attack_target_guid_word"
+reason = "UNIT_FIELD_TARGET repeats the other duelist's assigned GUID low word. Require a 32-bit bijection across the two recipients. With one observation per recipient, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_16"]
+
+[[rules.identities]]
+name = "item_container"
+reason = "Each item names its owner as its container. With one observation per recipient, identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_8"]
+
+[[rules.identities]]
+name = "stored_shield"
+reason = "Backpack slot 31 holds the shield GUID after removal. Its low word appears once. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_548"]
+
+[[rules.identities]]
+name = "equipped_offhand"
+reason = "Equipment slot 16 holds the new item GUID. Its low word appears once. Identity consistency is unchecked: single sample."
+opcode = 169
+path = ["objects", "0", "values", "field_518"]
