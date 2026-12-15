@@ -131,9 +131,17 @@ a reviewed re-pin. The script does not build vmangos from source.
 ## Client extracts and scope
 
 The release's MapExtractor, VMapExtractor and VMapAssembler produce maps, DBCs and vmaps from the
-client's MPQs. MoveMapGenerator produces map 0 tile 32,48, which contains the initial Character
-fixture. Map, collision and navigation settings remain enabled. This setup does not claim
-navigation coverage outside that tile. Generate additional mmaps before adding scenarios that need ground navigation elsewhere.
+client's MPQs. MoveMapGenerator uses two workers, the release's configuration and off-mesh
+connections to build navigation for both continents, instances and transport decks. Allow many
+hours for the first run. Follow progress in `logs/MoveMapGenerator.log` under instance 1.
+Maps, collision and navigation remain enabled. Areas without walkable geometry can lack tiles.
+
+For an older installation with only the starting tile, stop all instances before running the
+instance 1 setup command again. It reuses the client extracts and generates navigation. Other
+instances require that step to finish. A successful run writes `data/mmaps/.full` with the
+binary pin. Remove that marker before rerunning setup if you delete or replace tiles.
+Keep recordings and matching imports on the same snapshot of `data/mmaps`.
+
 The taxi scenario follows a DBC flight spline and does not claim ground-navigation coverage.
 The commands are in `setup.py`; tools and logs stay in the runtime directory. A completed run reuses
 its extracts for the same binary pin.

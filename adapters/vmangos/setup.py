@@ -142,7 +142,7 @@ def extractor(executable, args=(), data=None, input_text=None):
         run(command, input=input_text, text=True, stdout=log, stderr=subprocess.STDOUT)
 
 
-def extract(args):
+def extract_client(args):
     marker = SHARED / 'data/.extracted'
     if marker.exists():
         if marker.read_text() != PINS['binary_sha256']:
@@ -157,17 +157,37 @@ def extract(args):
     extractor('VMapExtractor', data=data, input_text='\n\n')
     (SHARED / 'data/vmaps').mkdir(exist_ok=True)
     extractor('VMapAssembler', ['Buildings', 'vmaps'], input_text='\n\n')
-    (SHARED / 'data/mmaps').mkdir(exist_ok=True)
-    extractor('MoveMapGenerator', ['0', '--tile', '32,48', '--threads', '2', '--silent',
-              '--offMeshInput', '/opt/vmangos/bin/Extractors/offmesh.txt',
-              '--configInputPath', '/opt/vmangos/bin/Extractors/config.json'])
     (SHARED / 'data/5875').mkdir(exist_ok=True)
     dbc = SHARED / 'data/5875/dbc'
     if not dbc.exists():
         dbc.symlink_to('../dbc')
-    for relative in ['maps/0004832.map', 'vmaps/000.vmtree', 'mmaps/000.mmap', 'mmaps/0004832.mmtile', '5875/dbc/Map.dbc']:
+    for relative in ['maps/0004832.map', 'vmaps/000.vmtree', 'vmaps/001.vmtree', '5875/dbc/Map.dbc']:
         if not (SHARED / 'data' / relative).is_file():
             raise RuntimeError(f'extractor did not produce {relative}')
+    marker.write_text(PINS['binary_sha256'])
+
+
+def extract(args):
+    extract_client(args)
+    # Older installations have .extracted but only the starting tile.
+    mmaps = SHARED / 'data/mmaps'
+    marker = mmaps / '.full'
+    if marker.is_file() and marker.read_text() == PINS['binary_sha256']:
+        return
+    if ROOT != SHARED:
+        raise RuntimeError('run setup for instance 1 first to generate shared navigation')
+    mmaps.mkdir(exist_ok=True)
+    print('Generating navigation for all maps and transports. This can take many hours.', flush=True)
+    # With no map or tile selector the generator also builds transport decks.
+    extractor('MoveMapGenerator', ['--threads', '2', '--silent',
+              '--offMeshInput', '/opt/vmangos/bin/Extractors/offmesh.txt',
+              '--configInputPath', '/opt/vmangos/bin/Extractors/config.json'])
+    for name in ['000.mmap', '0004832.mmtile', '001.mmap', '036.mmap']:
+        if not (mmaps / name).is_file():
+            raise RuntimeError(f'MoveMapGenerator did not produce {name}')
+    for pattern in ['001????.mmtile', '036????.mmtile', 'go*.mmtile']:
+        if not any(mmaps.glob(pattern)):
+            raise RuntimeError(f'MoveMapGenerator produced no files matching {pattern}')
     marker.write_text(PINS['binary_sha256'])
 
 
