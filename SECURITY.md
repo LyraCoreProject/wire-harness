@@ -23,9 +23,9 @@ per account. Using them on anything reachable from a network is the misuse, not 
 
 ## Reporting a vulnerability
 
-Open a [private security advisory](https://github.com/LyraCoreProject/wire-harness/security/advisories/new)
-on this repository. Please do not open a public issue for anything in the categories above until
-there is a fix.
+Join the [LyraCore Discord](https://discord.gg/Gakp3XF3D4) and send a private message to a maintainer.
+If GitHub offers private vulnerability reporting for this repository, you can also use that option.
+Keep details out of public channels and issues until there is a fix.
 
 Include: what you did, what happened, and what you expected. A packet capture or the raw bytes is
 worth more than a description.

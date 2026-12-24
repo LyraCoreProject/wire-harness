@@ -4,6 +4,8 @@ Speaks the real vanilla protocol — SRP6 logon, then the encrypted world sessio
 drive `CMSG` and assert on decoded `SMSG` without a game client in the loop. No wine, no async, no
 game install: `cargo run`, a reachable server, and credentials.
 
+You do not need this test client to play on LyraCore.
+
 It is **server-agnostic**. Anything that implements **build 5875** will do.
 [LyraCore](https://github.com/LyraCoreProject/LyraCore) is simply the server it is developed
 against, and everything LyraCore-specific is quarantined under `adapters/lyracore/`.
@@ -227,3 +229,9 @@ conditions.
 Packet-layout references for the conformance decoder are vmangos
 [`Query.cpp`](https://github.com/vmangos/core/blob/d9173eca3ea08dd985c52dabbcc826898d1d0b77/src/game/Server/Packets/Query.cpp)
 and the independent gtker build-5875 definitions in `wow_world_messages` 0.3.0.
+
+## LyraCore community
+
+[Website](https://lyracoreproject.github.io/) · [Docs](https://lyracoreproject.github.io/docs/) · [Discord](https://discord.gg/Gakp3XF3D4)
+
+LyraCore is not affiliated with, endorsed by or sponsored by Blizzard Entertainment, Inc. World of Warcraft is a trademark of Blizzard Entertainment, Inc. LyraCore ships no game client and no game files: you need your own 1.12.1 client.
