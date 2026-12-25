@@ -1,6 +1,6 @@
 # Taxi pilot cost log — 2026-11-04
 
-The check started from harness main `53b34bdd558aae99d5e4e9da8495b9f035b5e4cc`. The base taxi
+The check started from harness main `e99eacf7031ac11ef20466ee0e6230f99e9acb76`. The base taxi
 scenario still lacked the creature-subject emote rule at `nodes`. Both generated variants already
 had that rule. The change moves it into the base and lets the variants inherit it.
 
