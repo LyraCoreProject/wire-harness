@@ -174,7 +174,9 @@ client-observed movement latency and throughput. Its inputs are documented in
 Its one non-generic surface is `--metrics`/`--db`/`--witness-db`: server-side writer, transaction
 and table counters, scraped from a Prometheus endpoint whose series names are SpacetimeDB's. That
 is the benchmark's server adapter — flagged as such in `--help`, switchable off with
-`--metrics none`, and separate from the load generation, which is pure protocol.
+`--metrics none`, and separate from the load generation, which is pure protocol. A LyraCore Host
+answers its Operator only, so set `WIRE_OPERATOR_TOKEN_FILE` to the Realm's
+`.lyracore/native-owner-token`.
 
 ## Conformance prerelease tags
 

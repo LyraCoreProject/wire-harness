@@ -352,6 +352,8 @@ TARGET (re-runnable per shard):
                           --metrics none runs the generic half only: the ramp still drives real
                           5875 sessions and still reports client-observed movement latency and
                           throughput, and the server-side columns are reported as unmeasured.
+                          A LyraCore Host answers its Operator only: WIRE_OPERATOR_TOKEN_FILE names
+                          the file with their token, .lyracore/native-owner-token in the Realm.
                                                                    [http://127.0.0.1:3000/v1/metrics]
   --db PREFIX             db= label prefix selecting ONE database  [required if the node hosts >1]
   --witness-db PREFIX     a SECOND database sampled over the same measured windows and reported
@@ -1175,6 +1177,15 @@ fn main() -> Result<()> {
     // still a real load test (client-observed movement latency and throughput) against a server
     // that exposes no such endpoint at all.
     let metrics_off = metrics_url.is_empty() || metrics_url.eq_ignore_ascii_case("none");
+    let operator_token = match std::env::var_os("WIRE_OPERATOR_TOKEN_FILE") {
+        Some(file) if !metrics_off => Some(
+            std::fs::read_to_string(&file)
+                .with_context(|| format!("read the Operator token file {file:?}"))?
+                .trim()
+                .to_owned(),
+        ),
+        _ => None,
+    };
     let db = args.str("db", "");
     let dbf = metrics::db_filter(&db);
     // #21: the second database, sampled but never driven. Empty = absent; the whole feature is one
@@ -1247,7 +1258,7 @@ fn main() -> Result<()> {
         if off {
             metrics::parse("")
         } else {
-            metrics::scrape(&metrics_url)
+            metrics::scrape(&metrics_url, operator_token.as_deref())
                 .with_context(|| format!("metrics preflight against {metrics_url}"))
         }
     };

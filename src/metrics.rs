@@ -14,8 +14,9 @@ use anyhow::{anyhow, bail, Context, Result};
 #[derive(Clone, Debug, Default)]
 pub struct Snapshot(pub BTreeMap<String, f64>);
 
-/// Fetch a `http://host[:port]/path` URL. No TLS, no redirects, no deps.
-pub fn http_get(url: &str) -> Result<String> {
+/// Fetch a `http://host[:port]/path` URL, with a bearer token if there is one. No TLS, no redirects,
+/// no deps.
+pub fn http_get(url: &str, token: Option<&str>) -> Result<String> {
     let rest = url
         .strip_prefix("http://")
         .ok_or_else(|| anyhow!("only http:// URLs are supported (got {url:?})"))?;
@@ -28,11 +29,19 @@ pub fn http_get(url: &str) -> Result<String> {
     } else {
         format!("{hostport}:80")
     };
+    let authorization = match token {
+        // Nothing encrypts the token, so it must not leave this machine.
+        Some(_) if !addr.starts_with("127.0.0.1:") => {
+            bail!("the Operator's token goes to http://127.0.0.1:PORT only, not to {url:?}")
+        }
+        Some(token) => format!("Authorization: Bearer {token}\r\n"),
+        None => String::new(),
+    };
     let mut s = TcpStream::connect(&addr).with_context(|| format!("connect metrics {addr}"))?;
     s.set_read_timeout(Some(Duration::from_secs(30)))?;
     write!(
         s,
-        "GET {path} HTTP/1.1\r\nHost: {hostport}\r\nAccept: text/plain\r\nConnection: close\r\n\r\n"
+        "GET {path} HTTP/1.1\r\nHost: {hostport}\r\nAccept: text/plain\r\n{authorization}Connection: close\r\n\r\n"
     )?;
     let mut buf = Vec::new();
     s.read_to_end(&mut buf).context("read metrics response")?;
@@ -191,8 +200,8 @@ fn parse_labels(text: &str) -> Result<BTreeMap<String, String>> {
 }
 
 /// Fetch and parse a scrape. The caller retains the raw body when it needs an audit artifact.
-pub fn scrape(url: &str) -> Result<Snapshot> {
-    parse(&http_get(url)?)
+pub fn scrape(url: &str, token: Option<&str>) -> Result<Snapshot> {
+    parse(&http_get(url, token)?)
 }
 
 /// Counter families consumed by the benchmark. Keep this list in step with its report fields.
@@ -449,6 +458,35 @@ mod tests {
 
     fn parse(text: &str) -> Snapshot {
         super::parse(text).expect("valid fixture metrics")
+    }
+
+    #[test]
+    fn a_scrape_sends_the_token_it_has_and_only_to_this_machine() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/v1/metrics", listener.local_addr().unwrap());
+        let server = std::thread::spawn(move || {
+            [(); 2].map(|()| {
+                let (mut stream, _) = listener.accept().unwrap();
+                let mut request = Vec::new();
+                while !request.ends_with(b"\r\n\r\n") {
+                    let mut byte = [0];
+                    stream.read_exact(&mut byte).unwrap();
+                    request.push(byte[0]);
+                }
+                stream.write_all(b"HTTP/1.1 200 OK\r\n\r\nup 1\n").unwrap();
+                String::from_utf8(request).unwrap()
+            })
+        });
+        assert_eq!(scrape(&url, Some("secret")).unwrap().0["up"], 1.0);
+        scrape(&url, None).unwrap();
+        let [with, without] = server.join().unwrap();
+        assert!(
+            with.contains("\r\nAuthorization: Bearer secret\r\n"),
+            "{with}"
+        );
+        assert!(!without.contains("Authorization"), "{without}");
+        let error = scrape("http://192.0.2.1:3000/v1/metrics", Some("secret")).unwrap_err();
+        assert!(error.to_string().contains("127.0.0.1"), "{error}");
     }
 
     const SAMPLE: &str = r#"
